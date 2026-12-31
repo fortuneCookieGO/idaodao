@@ -203,7 +203,7 @@ def prepare(r,packet,phase,context):
             distance=distance_total*i/3
             points.append(dict(key=f'entry-motion:{phase["generation"]}:{phase["flow"]}:{i}',
                 x=round(wire[0]+math.cos(direction+offset)*distance),y=round(wire[1]+math.sin(direction+offset)*distance),layer=wire[3]))
-        fast_local=(os.environ.get('TD_FAST_MOVEMENT')=='1' and roll_spell in ROLLS)
+        fast_local=(os.environ.get('TD_FAST_MOVEMENT')=='1' and geometry is None and not s.get('airborne'))
         error=None;instant_answer=None;ticket=None
         if fast_local:
             phys_z=s['physical_position'][2]

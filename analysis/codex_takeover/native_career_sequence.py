@@ -746,10 +746,15 @@ def charge_metadata(e,plan,mp,cd,context):
         reason=e.range_reason(root,p.plan['stages'][0]['row'],context)
         if reason:raise ValueError(reason)
         if context['position'][3]!=context['target_position'][3]:raise ValueError('target_out_of_layer')
+    _fast_range = __import__('os').environ.get('TD_FAST_MOVEMENT') == '1'
     if e.profile['id']==1 and root in (16101001,16107001,16109001) and context.get('target') and not context.get('target_is_player'):
         # 当前段已合并风雷增距及天峰续式。对怪物先验距，再扣费和消费无痕。
+        # 客户端测距扣除双方碰撞半径，实机模式对中心距补齐对应碰撞余量。
         selection=p.plan['stages'][0]['row']['selection']
-        if not selection['distanceMin']<=context['distance']<=selection['distanceMax']:
+        dmax=selection['distanceMax']
+        if _fast_range and dmax>0:
+            dmax=dmax+(120 if dmax>=400 else 45)
+        if not selection['distanceMin']<=context['distance']<=dmax:
             raise ValueError('target_out_of_range')
     if root in (18103001,18105001,18108001,18114001) and e.profile['id']==0 and context.get('target'):
         # 和光付款仍按原入口射程，强化子段可在付款后追至较远目标。
@@ -758,7 +763,10 @@ def charge_metadata(e,plan,mp,cd,context):
                    and not p.plan.get(FLAG) and pojun_area_enabled(e.profile))
         if aimed:
             selection=(e.row(root) if root==18108001 else p.plan['stages'][0]['row'])['selection']
-            if not selection['distanceMin']<=context['distance']<=selection['distanceMax']:
+            dmax=selection['distanceMax']
+            if _fast_range and dmax>0:
+                dmax=dmax+(120 if dmax>=400 else 45)
+            if not selection['distanceMin']<=context['distance']<=dmax:
                 raise ValueError('target_out_of_range')
             if 'heightMax' in selection:
                 from native_entry_skills import exceeds_selection_height
@@ -814,8 +822,9 @@ def encode_legacy_motion(e,plan,movement):
     for stage,packet in zip(plan['stages'],encoded):
         stage['default']=packet
         if not stage['delay']:stage['open']=packet
-    updated=replace(p,motion=_Motion(movement,tuple(movement.position),tuple(clone.position)),payload_sha256='')
-    plan['_career_sequence']=replace(updated,payload_sha256=_payload(updated));return plan
+    updated=replace(p,motion=_Motion(movement,tuple(movement.position),tuple(clone.position)),payload_sha256='',payload_snapshot=())
+    fields=_payload_fields(updated);sig=_canonical_sha(_canonical(fields))
+    plan['_career_sequence']=replace(updated,payload_sha256=sig,payload_snapshot=(_serialized_hash(fields),sig));return plan
 
 @dataclass(frozen=True)
 class PhaseSource:

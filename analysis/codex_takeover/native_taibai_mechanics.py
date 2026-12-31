@@ -510,7 +510,12 @@ def evaluate(event,profile,state,context):
         raise ValueError('Taibai mechanic requires current learned root')
     if event=='cast'and context.get('root')==PASSIVE:
         raise ValueError('Taibai passive is not an active cast')
-    before=copy.deepcopy(state.get(NAMESPACE,{}).get(str(CAREER),{}))
+    if event=='tick':
+        from native_career_state_patch import clone_plain
+        _own_raw=state.get(NAMESPACE,{}).get(str(CAREER),{})
+        before=dict(statuses=clone_plain(_own_raw.get('statuses',{})),scope=clone_plain(_own_raw.get('scope')),profile=_own_raw.get('profile'))
+    else:
+        before={}
     d=_init(event,profile,state,context)
     if d.duplicate:return finish_causal_sources(d)
     if event in('cast','hit','incoming','before_damage')and d.original.get(0,(1,1))[0]==0:

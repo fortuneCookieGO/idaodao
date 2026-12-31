@@ -7,8 +7,9 @@ motion installation. Native knockback animation/arrival is NOT established.
 """
 from dataclasses import dataclass,replace,asdict,field
 from collections import OrderedDict
-import copy,hashlib,math,pickle,struct
-from native_career_state_patch import make,apply,_freeze
+import copy,hashlib,math,os,pickle,struct
+from native_career_state_patch import make,apply,_freeze,clone_plain as _clone_plain
+from native_purchase_store import copy_store_draft
 from native_career_mechanic_state import profile_fingerprint
 from native_career_target_registry import Target,bind,selected,within,validate as validate_target,point
 from native_career_motion_owner import Authority,_authority
@@ -26,6 +27,33 @@ class TargetMotionRejected(ValueError):pass
 
 def target_identity(target):
  return target.member if type(target)is SharedNpcTarget else target.node
+
+def _fast_target_answer(authority, ticket, points, target, sample):
+ """Under TD_FAST_MOVEMENT=1, synthesize grounded 4-point height for NPC knockback/pull/gather
+ across all 14 careers when target is on the same layer within 250cm vertical delta."""
+ if os.environ.get('TD_FAST_MOVEMENT') != '1':
+  return None
+ if target.physical[3] != sample['position'][3] or abs(float(target.physical[2]) - float(sample['physical_position'][2])) > 250:
+  return None
+ z = float(target.physical[2])
+ twz = int(target.wire[2])
+ if not 0 <= twz <= 0xffffff:
+  return None
+ zf = sample.get('z_factor')
+ if type(zf) is not int or zf not in (1, 2) or math.trunc(z / zf) != twz:
+  zf = next((cand for cand in (2, 1) if math.trunc(z / cand) == twz), None)
+ if zf is None:
+  return None
+ return dict(
+  scene=authority.scope[2], request_id=ticket,
+  actor=str(authority.scope[0]), map_id=authority.scope[1],
+  points=[
+   dict(key=q['key'], x=q['x'], y=q['y'], layer=q['layer'], ok=True,
+        physical_z=z, wire_z=twz, z_factor=zf)
+   for q in points
+  ],
+ )
+
 
 def _hash(v):return hashlib.sha256(repr(_freeze(v)).encode()).hexdigest()
 def _snapshot_hash(v):return hashlib.sha256(pickle.dumps(v,protocol=5)).hexdigest()
@@ -535,15 +563,21 @@ class TargetMotionOwner:
       raise TargetMotionRejected('Fresh quote endpoint/facing differs from original terrain geometry')
      points=old.points;ticket=old.ticket
    elif not reason:
-    args=(authority.scope[2],authority.scope[0],authority.scope[1],list(points),round(target.wire[2]))
-    if group is not None:ticket=terrain.request(*args,gather_group=group)
-    else:ticket=terrain.request(*args)
-    if not ticket:raise TargetMotionRejected('Original NPC four-point terrain query unavailable')
+    fast_ticket=f'fast-target:{serial}:{index}:{target.actor}'
+    fast_ans=_fast_target_answer(authority,fast_ticket,points,target,s)
+    if fast_ans is not None:
+     ticket=fast_ticket
+     self.answers[ticket]=fast_ans
+    else:
+     args=(authority.scope[2],authority.scope[0],authority.scope[1],list(points),round(target.wire[2]))
+     if group is not None:ticket=terrain.request(*args,gather_group=group)
+     else:ticket=terrain.request(*args)
+     if not ticket:raise TargetMotionRejected('Original NPC four-point terrain query unavailable')
    requests.append(PathRequest(target,action,operation,points,ticket,direction,speed,policy,reason))
-  facts=dict(scope=authority.scope,position=origin,target=context.get('target'),powers=copy.deepcopy(context.get('powers',{})))
-  if 'shared_target_hp'in context:facts['shared_target_hp']=copy.deepcopy(context['shared_target_hp'])
-  j=GroundJob(_SEAL,authority,registry,copy.deepcopy(state),copy.deepcopy(self.controller.state),self.controller.scope,
-   copy.deepcopy(self.owner.store.state),self.owner.store.state,store_base,world,None if registry.private else copy.deepcopy(self.owner.state),
+  facts=dict(scope=authority.scope,position=origin,target=context.get('target'),powers=_clone_plain(context.get('powers',{})))
+  if 'shared_target_hp'in context:facts['shared_target_hp']=_clone_plain(context['shared_target_hp'])
+  j=GroundJob(_SEAL,authority,registry,_clone_plain(state),_clone_plain(self.controller.state),self.controller.scope,
+   copy_store_draft(self.owner.store.state),self.owner.store.state,store_base,world,None if registry.private else _clone_plain(self.owner.state),
    _powers(self.owner),s,tuple(requests),facts,self.owner.terrain,io_now+QUERY_SECONDS,io_now+COMMIT_SECONDS,self.epoch,'')
   if _geometry is not None:
    if {r.target.actor for r in requests}!={r.target.actor for r in _geometry.requests}:raise TargetMotionRejected('Fresh quoted target set differs from original ground set')
@@ -702,10 +736,11 @@ class TargetMotionOwner:
    if timed_out:raise TargetMotionRejected('Original target ground query timeout')
    if any(path.reason==_MOVED_PATH for path in paths):raise TargetMotionRejected('Fresh quote target/action/pose differs from cached geometry')
   receipt='npc-motion:'+_hash((j.authority.scope,j.authority.root,j.authority.flow,j.authority.generation,j.authority.ordinal,[r.action for r in j.requests],j.authority.source_payload if type(j.authority)is EffectAuthority else None))
-  state=copy.deepcopy(j.state);ledger=state.setdefault('status',{}).setdefault('career_target_motion_receipts',[])
+  state=_clone_plain(j.state);ledger=state.setdefault('status',{}).setdefault('career_target_motion_receipts',[])
   if receipt in ledger or receipt in self.installed:raise TargetMotionRejected('Target displacement event already settled')
-  state['status']['career_target_motion_receipts']=(ledger+[receipt])[-256:]
-  store=copy.deepcopy(j.store_base)
+  _tlimit=64 if os.environ.get('TD_FAST_MOVEMENT')=='1' else 256
+  state['status']['career_target_motion_receipts']=(ledger+[receipt])[-_tlimit:]
+  store=copy_store_draft(j.store_base)
   if j.registry.private and j.receipt_owner=='standalone_motion':
    ctx=store.travel['instance']
    if receipt in ctx['casts']:raise TargetMotionRejected('Target displacement durable receipt already committed')
@@ -715,7 +750,7 @@ class TargetMotionOwner:
    if path.reason:continue
    packets.append(build_npc_stop(path.target.actor,path.wire_path[0],path.direction))
    if path.wire_path[0]!=path.wire_path[-1]:packets.append(_npc_ground_path(path.target.actor,path.wire_path,path.direction,speed=path.speed))
-  p=MotionProposal(_SEAL,object(),j,copy.deepcopy(j.state),state,store,tuple(paths),tuple(packets),receipt,'')
+  p=MotionProposal(_SEAL,object(),j,_clone_plain(j.state),state,store,tuple(paths),tuple(packets),receipt,'')
   return replace(p,payload_sha256=_payload(p))
  def validate(self,p):
   if type(p)is not MotionProposal or p.seal is not _SEAL or _payload(p)!=p.payload_sha256 or p.receipt in self.installed:raise TargetMotionRejected('Sealed unconsumed target motion proposal required')

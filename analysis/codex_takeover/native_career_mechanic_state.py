@@ -161,7 +161,8 @@ class Draft:
     def once(self,key):
         token='once:'+str(key)
         if token in self.own['once']:return False
-        self.own['once'].append(token);self.own['once']=self.own['once'][-512:]
+        _limit=96 if __import__('os').environ.get('TD_FAST_MOVEMENT')=='1' else 512
+        self.own['once'].append(token);self.own['once']=self.own['once'][-_limit:]
         return True
 
     def status(self,tag):
@@ -228,7 +229,8 @@ class Draft:
         if self.duplicate:
             after=self.before;changes=();actions=[];modifiers={}
         else:
-            self.own['once']=(self.own['once']+[self.key])[-512:]
+            _limit=96 if __import__('os').environ.get('TD_FAST_MOVEMENT')=='1' else 512
+            self.own['once']=(self.own['once']+[self.key])[-_limit:]
             after=namespace_blob(self.data)
             changes=tuple((i,*v)for i,v in sorted(self.powers.items())if v!=self.original[i])
             actions=self.actions;modifiers=self.modifiers

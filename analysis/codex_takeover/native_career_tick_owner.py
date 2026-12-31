@@ -353,7 +353,8 @@ def _tick_ledger(state,after,batch):
         if key!='once'and grown[key]!=value:return None
     once=row.get('once');appended=grown.get('once')
     if type(once)is not list or type(appended)is not list:return None
-    if appended!=(once+[events[0][1]])[-512:]:return None
+    _once_limit=96 if os.environ.get('TD_FAST_MOVEMENT')=='1' else 512
+    if appended!=(once+[events[0][1]])[-_once_limit:]:return None
     return name,appended
 
 def _idle(e,owner,facts,state,after,batch,changed,routed,deferred,evaluation_deferred,motions,draft,shared_field):

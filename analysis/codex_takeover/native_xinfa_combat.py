@@ -320,6 +320,8 @@ class XinfaCombatRuntime:
         self._puppets: list[dict] = []                  # 安身: [{at, pos, radius_cm, atk_factor, skill_id}]
         self._feixian_stacks: int = 0
         self._feixian_serial: int = 0
+        self._feixian_until: float = 0.0
+        self._feixian_refreshed_at: float = 0.0
         self._feixian_replace_buff: tuple[int, int] | None = None  # (buff_id, serial)
         self._feixian_bursts: list[dict] = []           # 天外飞仙: [{next_at, remaining, interval_s, radius_cm, tick_factor, finisher_factor, skill_id}]
         self._target_debuffs: dict[tuple[int, int], float] = {}
@@ -377,8 +379,27 @@ class XinfaCombatRuntime:
             or self._dots
             or self._puppets
             or self._feixian_bursts
+            or self._feixian_until > 0.0
             or self._target_debuffs
         )
+
+    def _expire_feixian_if_due(self, now: float) -> list[bytes]:
+        if self._feixian_until <= 0.0 or now < self._feixian_until:
+            return []
+        from native_buff_protocol import build_buff_remove
+        actor = self._actor()
+        packets: list[bytes] = []
+        if actor and self._feixian_serial:
+            packets.append(build_buff_remove(actor, 1902211, self._feixian_serial))
+        if actor and self._feixian_replace_buff is not None:
+            rep_bid, rep_serial = self._feixian_replace_buff
+            packets.append(build_buff_remove(actor, rep_bid, rep_serial))
+        self._feixian_stacks = 0
+        self._feixian_serial = 0
+        self._feixian_until = 0.0
+        self._feixian_refreshed_at = 0.0
+        self._feixian_replace_buff = None
+        return packets
 
     def _get_power(self, idx: int) -> tuple[int, int]:
         store = self._store()
@@ -986,24 +1007,36 @@ class XinfaCombatRuntime:
                     visual_skill_id=FENGWU_EFFECT_SKILL,
                 ))
 
-        # 飞仙 / 天外飞仙 (stack to 50 -> replace Shayi button via career buff 1902212..1902251 -> Shayi burst)
+        # 飞仙 / 天外飞仙 (60s duration refreshed on hit; expires cleanly on both client & server)
+        packets.extend(self._expire_feixian_if_due(now))
         fx = passives.get('feixian_stack_shayi')
-        if any_hit and fx is not None:
+        if any_hit and fx is not None and not shayi and now >= self._passive_cds.get('feixian_stack_shayi', 0.0):
             max_s = int(fx.get('max_stacks', 50))
             bid = int(fx.get('stack_buff_id', 1902211))
-            if shayi and self._feixian_stacks >= max_s and now >= self._passive_cds.get('feixian_stack_shayi', 0.0):
-                packets.extend(self._trigger_feixian_burst(fx, now))
-            elif not shayi and self._feixian_stacks < max_s and now >= self._passive_cds.get('feixian_stack_shayi', 0.0):
+            dur_ms = 60000
+            if self._feixian_stacks < max_s:
                 self._feixian_stacks += 1
                 if not self._feixian_serial:
                     self._feixian_serial = self._next_serial()
-                packets.append(build_buff_add(actor, bid, actor, self._feixian_serial, 60000, layers=self._feixian_stacks))
+                self._feixian_until = now + dur_ms / 1000.0
+                self._feixian_refreshed_at = now
+                packets.append(build_buff_add(actor, bid, actor, self._feixian_serial, dur_ms, layers=self._feixian_stacks))
                 if self._feixian_stacks >= max_s and self._feixian_replace_buff is None:
                     career_id = int(self._profile().get('id', 1))
                     rep_bid = FEIXIAN_REPLACE_BUFF_BY_CAREER.get(career_id, 1902212)
                     rep_serial = self._next_serial()
                     self._feixian_replace_buff = (rep_bid, rep_serial)
-                    packets.append(build_buff_add(actor, rep_bid, actor, rep_serial, 60000))
+                    packets.append(build_buff_add(actor, rep_bid, actor, rep_serial, dur_ms))
+            else:
+                # Already at 50 stacks while actively hitting: refresh 60s timer (throttled to every 5s)
+                self._feixian_until = now + dur_ms / 1000.0
+                if now - self._feixian_refreshed_at >= 5.0:
+                    self._feixian_refreshed_at = now
+                    if self._feixian_serial:
+                        packets.append(build_buff_add(actor, bid, actor, self._feixian_serial, dur_ms, layers=self._feixian_stacks))
+                    if self._feixian_replace_buff is not None:
+                        rep_bid, rep_serial = self._feixian_replace_buff
+                        packets.append(build_buff_add(actor, rep_bid, actor, rep_serial, dur_ms))
 
         # Dart passives: 僵滞 (DoT) & 烈镖 (knockdown)
         if any_hit and target_actor and int(skill_id) in DART_SKILL_IDS:
@@ -1179,6 +1212,8 @@ class XinfaCombatRuntime:
         packets: list[bytes] = []
         bid = int(fx.get('stack_buff_id', 1902211))
         self._feixian_stacks = 0
+        self._feixian_until = 0.0
+        self._feixian_refreshed_at = 0.0
         if self._feixian_serial:
             packets.append(build_buff_remove(actor, bid, self._feixian_serial))
             self._feixian_serial = 0
@@ -1232,9 +1267,10 @@ class XinfaCombatRuntime:
         from skill_protocol import build_cast_visual_probe
         from skill_support import build_cast_failure
         now = self.clock()
+        expired_pkts = self._expire_feixian_if_due(now)
         fx = self._passives().get('feixian_stack_shayi')
         if fx is None or self._feixian_stacks < int(fx.get('max_stacks', 50)):
-            return [build_cast_failure(spell, flow), build_system_chat('飞仙层数未满50层', server_time=int(time.time()))]
+            return [*expired_pkts, build_cast_failure(spell, flow), build_system_chat('飞仙层数未满50层', server_time=int(time.time()))]
         if now < self._passive_cds.get('feixian_stack_shayi', 0.0):
             return [build_cast_failure(spell, flow), build_system_chat('杀意·天外飞仙 冷却中', server_time=int(time.time()))]
         packets: list[bytes] = []
@@ -1377,7 +1413,8 @@ class XinfaCombatRuntime:
                     keep_p.append(p)
             self._puppets = keep_p
 
-        # 7) 飞仙 AoE ticks
+        # 7) 飞仙 AoE ticks & 60s stack/override expiry
+        packets.extend(self._expire_feixian_if_due(now))
         if self._feixian_bursts:
             packets.extend(self._step_feixian_bursts(now))
 

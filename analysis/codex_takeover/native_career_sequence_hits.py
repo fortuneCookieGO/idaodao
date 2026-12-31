@@ -4,7 +4,7 @@ The caller's detached Builder and its one Store own this scene-local ledger.
 Only a sealed original sequence can prove its physical stage budget. A full
 hit requires one same living-spawn identity hit in every damaging stage.
 """
-import hashlib
+import hashlib, os
 from native_career_state_patch import _freeze
 from native_career_phase_sources import can_damage,profile_key
 import native_career_sequence as sequence
@@ -55,6 +55,7 @@ def record(e,phase,state,context,primary,*,budget=None):
         for i in expected:
             hits={a for a,v in node['stages'][str(i)]['targets'].items()if v is True}
             common=hits if common is None else common&hits
-    while len(ledger)>128:ledger.pop(next(iter(ledger)))
+    _limit=16 if os.environ.get('TD_FAST_MOVEMENT')=='1' else 128
+    while len(ledger)>_limit:ledger.pop(next(iter(ledger)))
     return dict(sequence_complete=complete,complete_hit=bool(complete and common),
         sequence_completion_origin='all actual source-bound damaging stages settled;complete_hit requires same target spawn in every stage')

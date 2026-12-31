@@ -5,7 +5,7 @@ mapping:only listed learned parent/actual issued native-child pairs enter.
 Complete original dimensions and current scalar overlays remain authoritative.
 """
 from dataclasses import replace
-import copy,hashlib,math
+import copy,hashlib,math,os
 from native_career_mechanic_state import profile_fingerprint
 from native_career_target_registry import within,selected,point
 from world_mob_targeting import decode_geometry
@@ -61,11 +61,14 @@ def select_targets(owner,e,packet,context,data):
         g['direction_policy_notes']=notes
         center=(source_origin[0]+math.cos(direction)*g['distanceOffset'],source_origin[1]+math.sin(direction)*g['distanceOffset'],source_origin[2],source_origin[3])
         candidates=within(registry,source_origin,g['scalar_max'])
+    _sel_max=g['scalar_max']
+    if shape=='selected_point' and os.environ.get('TD_FAST_MOVEMENT')=='1' and _sel_max>0:
+        _sel_max=_sel_max+(120 if _sel_max>=400 else 45)
     kept=[];excluded=[]
     for t in candidates:
         q=t.physical;reason=None;distance=math.dist(source_origin[:3],q[:3])
         if not registry.private and cast['generation_map'].get(t.actor)!=t.generation:reason='not_in_accepted_generation_lock'
-        elif q[3]!=source_origin[3]or not g['distanceMin']<=distance<=g['scalar_max']:reason='outside_same_layer_original_scalar_envelope'
+        elif q[3]!=source_origin[3]or not g['distanceMin']<=distance<=_sel_max:reason='outside_same_layer_original_scalar_envelope'
         elif shape!='selected_point' and not area.inside_shape(g,center,direction,q):
             reason='outside_original_full_shape'
         if reason:excluded.append((t.actor,reason))

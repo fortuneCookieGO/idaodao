@@ -46,6 +46,15 @@ def _buff_adds(packets):
     return out
 
 
+def _buff_removes(packets):
+    out = []
+    for p in packets:
+        if len(p) >= 32 and int.from_bytes(p[4:8], 'big') == 0x162:
+            # 12B hdr + 8B target + 4B count(1) + 4B instance + 4B buff_id
+            out.append(struct.unpack_from('>I', p, 28)[0])
+    return out
+
+
 def _cast_15f_info(packets):
     out = []
     for p in packets:
@@ -409,7 +418,7 @@ class TestShenweiLiveFixes(unittest.TestCase):
         return None
 
     def test_08_shiziqiang_cross_spear_combos_and_fulong_followups(self):
-        # 1) 伏龙枪两段 -> 烈风枪 -> 断龙枪 triggers 十字枪 (beh 153053, double Baqi cost!)
+        # 1) 伏龙枪两段 -> 烈风枪 -> 断龙枪 triggers 十字枪 (2 stages: 15302201/beh 154093 横扫 -> 15302301/beh 154094 敲头, double Baqi cost!)
         f, r, e = self._ready()
         f.effect.powers[9] = (7980, 7980)
         route(f, 15306001, 5801)
@@ -424,13 +433,18 @@ class TestShenweiLiveFixes(unittest.TestCase):
         baqi_before = f.effect.powers[9][0]
         dl_pkts = route(f, 15303001, 5803)
         self.assertTrue(e.last_result['accepted'], e.last_result)
-        self.assertTrue(any(_has_behavior_event(p, 153053) for _, _, _, p in _cast_15f_info(dl_pkts)), 'Cross-spear ack missing beh 153053')
+        self.assertTrue(any(_has_behavior_event(p, 154093) for _, _, _, p in _cast_15f_info(dl_pkts)), 'Cross-spear ack missing beh 154093 (横扫)')
         # Spends 2x 20% = 40% Baqi (3192)
         self.assertEqual(baqi_before - f.effect.powers[9][0], 3192)
-        pump(f, 0.5)
-        self.assertTrue(any(k == 'dungeon_player_hit' and v['spell'] == 15303001 and v['damage'] > 0 for k, v in f.events))
+        # Stage 1 (横扫 15302201 / beh 154093) fires immediately; Stage 2 (敲头 15302301 / beh 154094) fires at +0.5s
+        poll_dl = self._pump_with_terrain(f, 20, 0.05)
+        dl_cast_info = _cast_15f_info(poll_dl)
+        self.assertTrue(any(sp == 15302201 and _has_behavior_event(p, 154093) for sp, _, _, p in dl_cast_info), 'Cross-spear missing stage 1 (15302201 / beh 154093 横扫)')
+        self.assertTrue(any(sp == 15302301 and _has_behavior_event(p, 154094) for sp, _, _, p in dl_cast_info), 'Cross-spear missing stage 2 (15302301 / beh 154094 敲头)')
+        dl_hits = [v for k, v in f.events if k == 'dungeon_player_hit' and v['spell'] == 15303001 and v['damage'] > 0]
+        self.assertEqual(len(dl_hits), 2, f'Cross-spear must deal 2 hits (横扫 + 敲头), got {len(dl_hits)}')
 
-        # 2) 烈风枪 -> 疾风枪 -> 断龙枪 ALSO triggers 十字枪 (beh 153053) and hits even when facing away!
+        # 2) 烈风枪 -> 疾风枪 -> 断龙枪 ALSO triggers 十字枪 (横扫 154093 + 敲头 154094) and hits even when facing away!
         f2, r2, e2 = self._ready([15304100])
         f2.effect.powers[9] = (7980, 7980)
         x2, y2, z2, l2 = f2.f.terrain.point
@@ -445,8 +459,9 @@ class TestShenweiLiveFixes(unittest.TestCase):
         hp2_before = r2.boss['hp'][0]
         dl2 = route(f2, 15303001, 5812)
         self.assertTrue(e2.last_result['accepted'], e2.last_result)
-        self.assertTrue(any(_has_behavior_event(p, 153053) for _, _, _, p in _cast_15f_info(dl2)), 'Liefeng->Jifeng->Duanlong missing beh 153053')
-        pump(f2, 0.5)
+        self.assertTrue(any(_has_behavior_event(p, 154093) for _, _, _, p in _cast_15f_info(dl2)), 'Liefeng->Jifeng->Duanlong missing beh 154093 (横扫)')
+        poll_dl2 = self._pump_with_terrain(f2, 20, 0.05)
+        self.assertTrue(any(sp == 15302301 and _has_behavior_event(p, 154094) for sp, _, _, p in _cast_15f_info(poll_dl2)), 'Liefeng->Jifeng->Duanlong missing beh 154094 (敲头)')
         self.assertLess(r2.boss['hp'][0], hp2_before, 'Liefeng->Jifeng->Duanlong Cross Spear must not be clipped by front_halfplane!')
 
         # 3) 伏龙枪按1下不得衔接断龙枪(不重置断龙CD、不触发153045)；连按2下(15306101->15306201)才重置CD、触发153045(0x21+EV31 150cm -> 0x101)且无锁定可命中!
@@ -620,6 +635,97 @@ class TestShenweiLiveFixes(unittest.TestCase):
         cds_lf = _cd_rows(lf_pkts)
         self.assertIn((0, 0, 460, 460), cds_lf)
         self.assertIn((0, 9, 350, 350), cds_lf)
+
+    def test_15_instant_tianlong_emits_and_clears_native_zhanyi_buffs(self):
+        # 1) 贯甲箭·武曲命中 -> 0x161 战意 Buff 153028 (run_forever=True, ms=0) -> 天龙扑月瞬发消耗 -> 0x162 移除 153028
+        f, r, e = self._ready([15308100])
+        route(f, 15308001, 6501)
+        self.assertTrue(e.last_result['accepted'], e.last_result)
+        arrow_out = self._pump_with_terrain(f, 20, 0.05)
+        self.assertIn((153028, 0), _buff_adds(arrow_out), '贯甲箭·武曲命中未下发 153028 战意 Buff')
+        # 持有 153028 战意 Buff 时一段跳 (1101091) 必须能正常通过 IsHaveBuff Category 104 校验
+        f.clock.advance(0.6)
+        route(f, 1101091, 6509)
+        self.assertTrue(e.last_result['accepted'], f'持有 153028 战意 Buff 时一段跳被拒: {e.last_result}')
+        f.clock.advance(0.6)
+        tl_pkts = route(f, 15307001, 6502)
+        self.assertTrue(e.last_result['accepted'], e.last_result)
+        self.assertIn(153028, _buff_removes(tl_pkts), '瞬发天龙扑月施放后未移除 153028 Buff')
+        self.assertTrue(any(_has_behavior_event(p, 153081) for _, _, _, p in _cast_15f_info(tl_pkts)))
+
+        # 2) 云龙五现命中 -> 0x161 战意 Buff 153031 (5000ms) -> 天龙扑月瞬发消耗 -> 0x162 移除 153031，且不走 800ms 蓄力组0
+        f2, r2, e2 = self._ready()
+        route(f2, 15301001, 6511)
+        self.assertTrue(e2.last_result['accepted'], e2.last_result)
+        yl_out = self._pump_with_terrain(f2, 12, 0.05)
+        self.assertTrue(any(bid == 153031 and ms == 5000 for bid, ms in _buff_adds(yl_out)), '云龙五现命中未下发 153031 战意 Buff')
+        f2.clock.advance(1.0)
+        tl2_pkts = route(f2, 15307001, 6512)
+        self.assertTrue(e2.last_result['accepted'], e2.last_result)
+        self.assertIn(153031, _buff_removes(tl2_pkts), '云龙后瞬发天龙扑月未移除 153031 Buff')
+        self.assertNotIn((0, 0, 800, 800), _cd_rows(tl2_pkts), '云龙后瞬发天龙扑月不应下发 800ms 蓄力组0')
+
+        # 3) 猛虎破·七杀施放 -> 0x161 战意 Buff 153031 (25000ms)，施放天龙不提前移除
+        f3, r3, e3 = self._ready([15305200])
+        mh_pkts = route(f3, 15305001, 6521)
+        self.assertTrue(e3.last_result['accepted'], e3.last_result)
+        self.assertTrue(any(bid == 153031 and ms == 25000 for bid, ms in _buff_adds(mh_pkts)), '猛虎破·七杀未下发 25s 153031 战意 Buff')
+        f3.clock.advance(1.0)
+        tl3_pkts = route(f3, 15307001, 6522)
+        self.assertTrue(e3.last_result['accepted'], e3.last_result)
+        self.assertNotIn(153031, _buff_removes(tl3_pkts), '猛虎破·七杀 25s 持续期内施放天龙不应移除 153031')
+
+    def test_16_gm_dummy_receives_tag35_bati_hurt_and_zero_snapback(self):
+        from native_dungeon_packets import (
+            BATI_HURT_BEHAVIOR_ID, _cast_layout, append_damage_feedback,
+            npc_damage_feedback, with_hurt_behavior,
+        )
+        from native_world_mob_runtime import WorldMobRuntime
+        from native_yanwu import resources as yanwu_resources
+        from skill_protocol import build_cast_visual_probe
+
+        caster = (1 << 48) | 0x223344
+        dummy = (2 << 48) | 0x990001
+        ydata = yanwu_resources()
+
+        # 1) Both normal (10112320) and boss (10112322) GM dummies emit 1002 with E_ST_BIND (12, 1) and stay control_immune
+        for tid in (10112320, 10112322):
+            mob = dict(actor=dummy, point_id='990001', template_id=tid,
+                       original_definition=ydata['definitions'][str(tid)], alive=True, generation=1)
+            pkts = WorldMobRuntime._dummy_born_buffs(mob)
+            self.assertTrue(mob['control_immune'])
+            buff_1002 = [p for p in pkts if struct.unpack_from('>I', p, 24)[0] == 1002]
+            self.assertEqual(len(buff_1002), 1)
+            self.assertIn(b'\x01\x0c\x00\x01', buff_1002[0][46:])
+            self.assertEqual(bool(mob.get('super_armor')), tid == 10112322)
+
+        # 2) WorldMobRuntime._apply_control_immune_hurt_behavior injects native tag 35 (8004, strike_type=0)
+        #    for control_immune / GM dummy targets while preserving event 37 damage + 灼魂 extra split
+        fake_w = WorldMobRuntime.__new__(WorldMobRuntime)
+        fake_w.state = {'mobs': {dummy: {'actor': dummy, 'point_id': '990001', 'control_immune': True, 'alive': True, 'generation': 1}}}
+        fake_w._dummy_pos_resync = {}
+        fake_w._schedule_dummy_pos_resync(fake_w.state['mobs'][dummy], 100.0)
+        self.assertEqual(fake_w._dummy_pos_resync, {}, 'GM dummy must not schedule 0x7 rubber-band snapback')
+
+        raw15f = append_damage_feedback(
+            build_cast_visual_probe(15303101, caster, 77, targets=[dummy], routine=0x101, caster_direction=1.0),
+            [(dummy, 67442, 49454964, 0, 8014, 0)],
+            caster=caster, skill_id=15303101, request_flow=77,
+        )
+        out = fake_w._apply_control_immune_hurt_behavior([raw15f])
+        self.assertEqual(len(out), 1)
+        targets, count_at, end, tags = _cast_layout(out[0])
+        self.assertEqual(targets, [dummy])
+        self.assertIn(35, tags)
+        self.assertIn(37, tags)
+        self.assertIn(struct.pack('>BBiB', 35, 2, BATI_HURT_BEHAVIOR_ID, 0), out[0][count_at + 1:end])
+        # Idempotent on second pass
+        self.assertEqual(with_hurt_behavior(out[0], {dummy: BATI_HURT_BEHAVIOR_ID}), out[0])
+        # Damage + 灼魂 extra feedback intact
+        self.assertEqual(
+            npc_damage_feedback(out[0], caster),
+            [{'target': str(dummy), 'amount': 67442, 'current_hp': 49454964, 'critical': False, 'extra': 8014, 'weather': 0}],
+        )
 
 
 if __name__ == '__main__':

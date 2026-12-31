@@ -190,8 +190,23 @@ def adapt(e,plan,context):
   mark=own.get('statuses',{}).get(f'cast:{DRAGON}:{out["flow"]}') or {}
   from_skill=mark.get('from_skill',0)
   if mark.get('cross_combo') or mark.get('cross_wuqu'):
-   # SkillBehaviorBD: 153050 has 0 attacker cases (hurt VFX only); 153053 (15303801) is the real Cross Spear attacker animation!
-   followup_beh=153053
+   # Official SkillLogicalBD 15302101 Cross Spear (十字枪):
+   # Stage 1: 15302201 (beh=154093, 横扫, m_fCastGroupParam=500ms)
+   # Stage 2: 15302301 (beh=154094, 敲头, m_fCastGroupParam=800ms)
+   if len(out['stages'])==1:
+    sweep=copy.deepcopy(out['stages'][0])
+    slam=copy.deepcopy(out['stages'][0])
+    sweep.update(wire_skill=15302201,override=154093,delay=0,hold=0.5,
+                 open_routine=0x101,default_routine=0x101,
+                 career_minimum_gap=0,career_damage_multiplier=0.5)
+    slam.update(wire_skill=15302301,override=154094,delay=0,hold=0.8,
+                open_routine=0x101,default_routine=0x101,
+                career_minimum_gap=0,career_damage_multiplier=0.5)
+    out['stages']=[sweep,slam]
+   else:
+    for stage in out['stages']:
+     stage['override']=154094
+   return out
   elif from_skill==15306001:
    # SkillLogicalBD 15303001.LogicFunc F2 -> 15303401 (beh=153045, CastType=2, CastLength=560ms).
    # SkillBehaviorBD: 153047 is empty (0 anims); 153045 puts its attacker animation in usage=2 (open_routine=0x21) and hit VFX in usage=1 (0x101).

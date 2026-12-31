@@ -361,7 +361,8 @@ class TestXinfaPassiveProjectionAndCombat(unittest.TestCase):
         self.assertEqual(rt._feixian_stacks, 1)               # 飞仙 stacked!
         self.assertEqual(coord.store.state.powers[4][0], 580) # 饮杀 +80 XP!
 
-        # 飞仙 reaching 50 stacks emits Taibai Shayi replacement buff 1902212, then 0x172 19002574 triggers 6 ticks + Lv4 finisher
+        # 飞仙 reaching 50 stacks emits 60s timed buff 1902211 + 1902212;
+        # after 60s without hitting, poll() cleanly expires BOTH client & server state!
         mob['hp'] = (500000, 500000); mob['alive'] = True
         rt._feixian_stacks = 49
         stack50_pkts = rt.on_player_hit(16101001, {'damage': 1000, 'hits': [{'hit': True, 'critical': False}], 'killed': False},
@@ -369,7 +370,30 @@ class TestXinfaPassiveProjectionAndCombat(unittest.TestCase):
         self.assertEqual(rt._feixian_stacks, 50)
         self.assertIsNotNone(rt._feixian_replace_buff)
         self.assertEqual(rt._feixian_replace_buff[0], 1902212)  # 太白 杀意替换 Buff
-        self.assertTrue(any(p[4:8] == b'\x00\x00\x01\x61' for p in stack50_pkts))
+        p161 = [p for p in stack50_pkts if p[4:8] == b'\x00\x00\x01\x61']
+        self.assertEqual(len(p161), 2)
+        for p in p161:
+            self.assertEqual(p[40], 0)  # 60s timed buff (not run_forever)
+        # Verify 60s expiry clears stacks + replace buff and emits 0x162 removals for 1902211 & 1902212
+        saved_shield = rt._shield
+        clk.advance(61.0)
+        exp_pkts = rt.poll()
+        self.assertEqual(rt._feixian_stacks, 0)
+        self.assertIsNone(rt._feixian_replace_buff)
+        exp_bids = {struct.unpack_from('>I', p, 28)[0] for p in exp_pkts if len(p) >= 32 and p[4:8] == b'\x00\x00\x01\x62'}
+        self.assertTrue({1902211, 1902212} <= exp_bids)
+        if saved_shield is not None:
+            rt._shield = dict(saved_shield, until=clk() + 30.0)
+
+        # Re-stack to 50: normal career Shayi 16400000 must NOT double-trigger Feixian, then 19002574 casts cleanly
+        rt._feixian_stacks = 49
+        rt.on_player_hit(16101001, {'damage': 1000, 'hits': [{'hit': True, 'critical': False}], 'killed': False},
+                         target_actor=MOB_ACTOR, world_mobs=coord.world_mobs)
+        self.assertEqual(rt._feixian_stacks, 50)
+        rt.on_player_hit(16400000, {'damage': 1000, 'hits': [{'hit': True, 'critical': False}], 'killed': False},
+                         target_actor=MOB_ACTOR, world_mobs=coord.world_mobs)
+        self.assertEqual(rt._feixian_stacks, 50)
+        self.assertFalse(rt._feixian_bursts)
         fx_cast_pkts = rt.handle_cast(_build_0x172(19002574, 99))
         self.assertTrue(fx_cast_pkts)
         self.assertEqual(rt._feixian_stacks, 0)

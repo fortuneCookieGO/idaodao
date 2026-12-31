@@ -34,6 +34,10 @@ def _control(d,kind='knockup',*,target='nearby',radius=500):
 
 def _instant(d,seconds=5,*,single=True):
     d.set_status('instant_sky',seconds,single=single)
+    if os.environ.get('TD_FAST_MOVEMENT')=='1':
+        tiger=d.status('tiger_qisha_instant_sky')
+        rem=max(seconds,(tiger['until']-d.now) if tiger else 0)
+        d.action('shenwei_instant_sky_buff',buff=153031,operation='add',seconds=rem,target='self')
 
 
 def _backwater_duration(d):
@@ -97,6 +101,8 @@ def evaluate(event,profile,state,context):
         if root in(15301001,15305001):d.modify('allow_low_airborne',1,operation='replace')
         if root==15305001 and d.selected(15305200):
             d.set_status('tiger_qisha_instant_sky',25)
+            if os.environ.get('TD_FAST_MOVEMENT')=='1':
+                d.action('shenwei_instant_sky_buff',buff=153031,operation='add',seconds=25,target='self')
         if root==15305001 and back and back['source']!=fusion.QISHA:d.modify('description_distance_max_cm',2500,operation='replace')
         if root==15305001 and os.environ.get('TD_FAST_MOVEMENT')=='1' and c.get('target'):
             tiger_max=2500 if (back and back['source']!=fusion.QISHA) else (2000 if d.selected(15305100) else 1500)
@@ -211,9 +217,17 @@ def evaluate(event,profile,state,context):
                 d.remove_status('sky_repeat');d.action('owned_recast',skill=root,keep_server_cooldown=True,repeat_mana_cost=False)
                 d.set_status(_cast_tag(c),10,sky_repeat=True)
                 d.modify('reading_time_ms',0,operation='replace')
-            elif d.own['counters'].pop('arrow_instant_sky',False) or instant or d.status('tiger_qisha_instant_sky') or back and back.get('instant_sky'):
-                d.modify('reading_time_ms',0,operation='replace')
-                if instant and instant.get('single'):d.remove_status('instant_sky')
+            else:
+                arrow_used=bool(d.own['counters'].pop('arrow_instant_sky',False))
+                tiger_instant=d.status('tiger_qisha_instant_sky')
+                if arrow_used or instant or tiger_instant or (back and back.get('instant_sky')):
+                    d.modify('reading_time_ms',0,operation='replace')
+                    if os.environ.get('TD_FAST_MOVEMENT')=='1' and arrow_used:
+                        d.action('shenwei_instant_sky_buff',buff=153028,operation='remove',target='self')
+                    if instant and instant.get('single'):
+                        d.remove_status('instant_sky')
+                        if os.environ.get('TD_FAST_MOVEMENT')=='1' and not tiger_instant:
+                            d.action('shenwei_instant_sky_buff',buff=153031,operation='remove',target='self')
             if os.environ.get('TD_FAST_MOVEMENT')=='1':
                 d.action('movement',feature='tianlong.dash',mode='rush_forward',distance_cm=1800,
                          provenance='visible_description; original 153080 dashType=5 distance=1800 forward')
@@ -239,6 +253,8 @@ def evaluate(event,profile,state,context):
                          151114 if d.selected(15311101) else
                          151115 if d.selected(15311201) else 151110)
                 d.action('shenwei_backwater_buff',buff=bw_buff,seconds=seconds,target='self')
+                if instant:
+                    d.action('shenwei_instant_sky_buff',buff=151111,operation='add',seconds=seconds,target='self')
 
     if event=='before_damage':
         cast=d.status(_cast_tag(c))or{}
@@ -315,7 +331,10 @@ def evaluate(event,profile,state,context):
         if root==15308001:
             if d.once('arrow_cooldown:'+_cast_tag(c)+':'+str(c.get('generation',0))):
                 d.cooldown(15305001,delta_ms=-3000)
-                if d.selected(15308100):d.own['counters']['arrow_instant_sky']=True
+                if d.selected(15308100):
+                    d.own['counters']['arrow_instant_sky']=True
+                    if os.environ.get('TD_FAST_MOVEMENT')=='1':
+                        d.action('shenwei_instant_sky_buff',buff=153028,operation='add',run_forever=True,target='self')
             if not c.get('shenwei_receiver_armor') and d.selected(15308300)and(d.status(_target_tag('armor',c))or{}).get('stacks',0)>=5:
                 d.remove_status(_target_tag('armor',c));_control(d,target='hit')
         if root==15309001:

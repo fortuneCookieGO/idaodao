@@ -148,7 +148,7 @@ def prepare(controller, root, row, state, context, *, serial=None, prepared_keys
                 raise
             complete = False
             diagnostics.append(dict(kind='unimplemented_original_condition', executed=False,
-                frame=frame.get('index', number), source=provenance, reason=str(error), original=copy.deepcopy(frame)))
+                frame=frame.get('index', number), source=provenance, reason=str(error), original=clone_plain(frame)))
             continue
         if not enabled: continue
         for operation in frame.get('operations', ()):
@@ -163,23 +163,22 @@ def prepare(controller, root, row, state, context, *, serial=None, prepared_keys
                 complete = False
                 diagnostics.append(dict(kind='unsupported_original_operation', executed=False,
                     frame=frame.get('index', number), source=provenance, operation=name,
-                    arguments=_values(operation), original=copy.deepcopy(operation)))
+                    arguments=_values(operation), original=clone_plain(operation)))
                 continue
             _validate(operation)
-            active.append(copy.deepcopy(operation))
+            active.append(clone_plain(operation))
     pairs = [(int(_values(op)[0]), STRIKE[_values(op)[1]]) for op in active
              if op['operation_name'] == 'ChangeSkillBehavior']
     if len(set(pairs)) > 1:
         raise ValueError('Original mutually active ordinary behavior/strike overrides')
-    selected = copy.deepcopy(row)
-    # Predicates were all selected against the same pre-callback snapshot.
-    # Only known effects are forwarded; no unknown operation disappears into
-    # EntrySkills.operations' intentionally non-executing default branch.
-    selected['functions']['PreCastFunc'] = dict(null=False, frames=[dict(conditions=[], operations=[
-        op for op in active if op['operation_name'] != 'ChangeSkillBehavior'])])
+    non_beh = [op for op in active if op['operation_name'] != 'ChangeSkillBehavior']
     packets = []
-    casts, costs = clone.operations(selected, 'PreCastFunc', proposed, proposed_context, packets)
-    if casts: raise ValueError('Ordinary PreCast must not introduce a new child cast')
+    if non_beh:
+        selected = dict(row, functions=dict(row['functions'], PreCastFunc=dict(null=False, frames=[dict(conditions=[], operations=non_beh)])))
+        casts, costs = clone.operations(selected, 'PreCastFunc', proposed, proposed_context, packets)
+        if casts: raise ValueError('Ordinary PreCast must not introduce a new child cast')
+    else:
+        costs = {}
     if clone.serial < serial:
         raise ValueError('Ordinary proposed Buff serial exhausted')
     if pairs:
@@ -188,4 +187,4 @@ def prepare(controller, root, row, state, context, *, serial=None, prepared_keys
         state=proposed, context=proposed_context, packets=packets, costs=costs, stage=stage,
         serial_before=serial, serial_after=clone.serial, callback_key=key,
         prepared_keys=[*keys, key], diagnostics=diagnostics, complete=complete,
-        active_operations=[dict(operation=op['operation_name'], arguments=_values(op), original=copy.deepcopy(op)) for op in active])
+        active_operations=[dict(operation=op['operation_name'], arguments=_values(op), original=clone_plain(op)) for op in active])

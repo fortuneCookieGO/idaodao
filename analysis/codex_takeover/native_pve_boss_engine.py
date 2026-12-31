@@ -331,11 +331,17 @@ def sync_world_mob_super_armor(mob, now):
     if dp_max <= 0:
         return []
     actor = mob['actor']
+    is_gm_dummy = mob.get('point_id') == '990001'
     if dp_cur <= 0 and mob.get('pve_bati_active'):
-        mob['control_immune'] = False
         mob['super_armor'] = False
         mob['pve_bati_active'] = False
         mob['pve_elite_recover_at'] = now + ELITE_DINGLI_RECOVER_SECONDS
+        if is_gm_dummy:
+            # GM training dummy stays rooted (control_immune=True -> 15F tag 35 bati hurt),
+            # while still dropping client 2122 on normal mode (10112320) so Dingli break is visible.
+            mob['control_immune'] = True
+        else:
+            mob['control_immune'] = False
         return [build_buff_remove(actor, BATI_BUFF_ID, BATI_SERIAL)]
     if dp_cur <= 0 and not mob.get('pve_bati_active') and now >= mob.get('pve_elite_recover_at', 1e18):
         rec = max(1, int(dp_max * 0.6))

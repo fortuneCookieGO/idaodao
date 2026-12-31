@@ -404,10 +404,15 @@ class WorldMobRuntime:
         return packets
     @staticmethod
     def _dummy_born_buffs(mob):
-        """Apply official Yanwu born_actions buffs (e.g. 1002 StatusBind / 1036 / 2122) to GM dummy."""
+        """Apply official Yanwu born_actions buffs (e.g. 1002 StatusBind / 1036 / 2122) to GM dummy.
+
+        Buff 1002 officially carries ModifyStatus(StatusBind, 1) -> native status 12 (E_ST_BIND).
+        GM training dummies (point 990001) also keep server-side control_immune=True so neither
+        server knockback paths nor client SkillBehavior defender MoveBehavior (overridden via
+        15F tag 35 -> 8004) can knock them away or trigger rubber-banding.
+        """
         ydef=mob.get('original_definition') or {}
         actions=ydef.get('born_actions') or ()
-        if not actions:return []
         actor=mob['actor']
         already_bati=bool(mob.get('pve_bati_active'))
         born=[];packets=[]
@@ -417,15 +422,46 @@ class WorldMobRuntime:
             buff=int(params['sBuffID'])
             born.append(buff)
             if buff==2122 and already_bati:continue
-            packets.append(build_buff_add(actor,buff,actor,0x59570000+len(born),0,run_forever=True))
+            statuses=((12,1),) if buff==1002 else ()
+            packets.append(build_buff_add(actor,buff,actor,0x59570000+len(born),0,statuses=statuses,run_forever=True))
+        if mob.get('point_id')=='990001':
+            mob['control_immune']=True
         if born:
             mob['born_buffs']=born
             if 2122 in born:
                 mob['control_immune']=True
                 mob['super_armor']=True
         return packets
+    def _apply_control_immune_hurt_behavior(self,packets):
+        """Override defender hurt behavior via native 15F tag 35 (8004) for control-immune mobs.
+
+        Client CHorzMoveBehavior/CMove3DBehavior executes defender knockback unconditionally on
+        default 15F casts regardless of buff 2122; native 15F tag 35 (stEffectChangeHurtBehavior)
+        with official behavior 8004 replaces the defender's hurt behavior with zero-displacement
+        bati hit feedback while keeping caster animations and 1.0x native damage intact.
+        """
+        if not packets:
+            return packets
+        mobs=self.state.get('mobs') or {}
+        if not mobs:
+            return packets
+        from native_dungeon_packets import BATI_HURT_BEHAVIOR_ID,with_hurt_behavior
+        overrides={actor:BATI_HURT_BEHAVIOR_ID for actor,mob in mobs.items()
+                   if mob.get('control_immune') or mob.get('point_id')=='990001'}
+        if not overrides:
+            return packets
+        out=[]
+        for packet in packets:
+            if (isinstance(packet,(bytes,bytearray)) and len(packet)>=46
+                    and packet[4:8]==b'\x00\x00\x01\x5f'):
+                try:
+                    packet=with_hurt_behavior(bytes(packet),overrides)
+                except ValueError:
+                    pass
+            out.append(packet)
+        return out
     def _schedule_dummy_pos_resync(self,mob,now):
-        if mob.get('point_id')!='990001':return
+        if mob.get('point_id')!='990001' or mob.get('control_immune'):return
         actor=mob['actor']
         if not mob.get('alive'):
             self._dummy_pos_resync.pop(actor,None)
@@ -1314,7 +1350,7 @@ class WorldMobRuntime:
             packets.extend(self.league_shade_attacks.poll(sample, now))
         if self.manor_guard_combat is not None:
             packets.extend(self.manor_guard_combat.poll(sample, now))
-        return packets
+        return self._apply_control_immune_hurt_behavior(packets)
     def preflight(self,mid,inner):
         if mid!=0x172 or not self.active():return None
         if int.from_bytes(inner[16:24],'big')!=self.mall.actor:return []
@@ -1525,7 +1561,7 @@ class WorldMobRuntime:
             elif info['is_default'] and (area or cast['generation'] is None):cast['hit']=True
             result.extend([*feedback,*extra])
         from native_career_effects import current_local_control_packets
-        return current_local_control_packets(self,result)
+        return self._apply_control_immune_hurt_behavior(current_local_control_packets(self,result))
 
     @staticmethod
     def _explicit_target(request):
@@ -1774,7 +1810,8 @@ class WorldMobRuntime:
             tracking_packets.extend(self._sync_league_team_buffs())
             for actor in self.visible:
                 tracking_packets.extend(self._project_league_target(newstate['mobs'][actor]))
-        self.state=newstate;self.state['receipts']=self.state['receipts'][-512:];self.state['deaths']=self.state['deaths'][-512:]
+        _cap=96 if __import__('os').environ.get('TD_FAST_MOVEMENT')=='1' else 512
+        self.state=newstate;self.state['receipts']=self.state['receipts'][-_cap:];self.state['deaths']=self.state['deaths'][-_cap:]
         for mob,e,quote in updates:
             e.update(hp=mob['hp'],dingli=mob['dingli'],alive=mob['alive'])
             if mob['alive']:

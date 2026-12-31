@@ -579,7 +579,8 @@ def quote_attack(skill_id,caster,target,*,policy,rng=None,catalog_data=None,reso
     if leaves:
         minimum,maximum=_reach(entrance,leaves);cp,tp=_position(caster.position),_position(target.position)
         distance=math.dist(cp[:3],tp[:3])
-        if cp[3]!=tp[3] or not minimum<=distance<=maximum:raise DamageRejected('target_out_of_range')
+        eff_max=maximum+(120 if maximum>=400 else 45) if (maximum>0 and __import__('os').environ.get('TD_FAST_MOVEMENT')=='1') else maximum
+    if cp[3]!=tp[3] or not minimum<=distance<=eff_max:raise DamageRejected('target_out_of_range')
     else:minimum=maximum=distance=0
     rng=random if rng is None else rng
     outer=sum(a.external_attack)/2;inner=sum(a.internal_attack)/2

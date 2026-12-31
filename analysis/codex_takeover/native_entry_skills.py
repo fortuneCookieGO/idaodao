@@ -271,6 +271,8 @@ class EntrySkills:
             for frame in row['functions']['LogicFunc'].get('frames',[])for op in frame['operations'])
         if not target_effect:return None
         s=row['selection'];maximum=s.get('distanceMax')or s.get('range')or 0
+        if maximum>0 and os.environ.get('TD_FAST_MOVEMENT')=='1':
+            maximum=maximum+(120 if maximum>=400 else 45)
         if maximum>0 and not s.get('distanceMin',0)<=context['distance']<=maximum:return 'target_out_of_range'
         if 'heightMax' in s and exceeds_selection_height(s,context['position'],context['target_position']):
             return 'target_out_of_height'
@@ -1097,7 +1099,7 @@ class EntrySkills:
                 if (spell==16108001 and ack_override==161081) or (
                     os.environ.get('TD_FAST_MOVEMENT')=='1' and ack_override and (
                         (spell==15307001 and ack_override==153081)
-                        or (spell==15303001 and ack_override in (153042,153043,153045,153049,153053))
+                        or (spell==15303001 and ack_override in (153042,153043,153045,153049,153053,154093,154094))
                     )
                 ):
                     from skill_behavior_protocol import with_behavior

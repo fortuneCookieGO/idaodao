@@ -155,9 +155,19 @@
     if(unit.isNull())continue;
     const caster=hit.source===undefined?source:uint64(hit.source);
     const self=hit.target===job.actor;
-    const style=self?(hit.critical?11:9):(hit.critical?2:1);
-    show(manager,caster,target,style,hit.amount,text,ptr(0));
-    numbers.push({target:hit.target,style,amount:hit.amount});
+    const extra=Number.isInteger(hit.extra)&&hit.extra>0&&hit.extra<=hit.amount?hit.extra:0;
+    const weather=Number.isInteger(hit.weather)&&hit.weather>0&&extra+hit.weather<=hit.amount?hit.weather:0;
+    const main=hit.amount-extra-weather;
+    const draw=(style,amount)=>{
+     show(manager,caster,target,style,amount,text,ptr(0));
+     numbers.push({target:hit.target,style,amount});
+    };
+    if(main>0){
+     const style=self?(hit.critical?11:9):(hit.critical?2:1);
+     draw(style,main);
+    }
+    if(extra>0)draw(self?30:29,extra);
+    if(weather>0)draw(self?34:33,weather);
     rendered.push(hit);
    }
   }catch(error){failure=String(error);}

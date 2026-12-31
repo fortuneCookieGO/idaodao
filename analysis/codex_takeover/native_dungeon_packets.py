@@ -15,6 +15,8 @@ from skill_protocol import build_cast_visual_probe
 SOURCES = {
     '15f_decoder': 0x3BEFEF0,
     'event31_decoder': 0x3BEA7C0,
+    'event35_decoder': 0x3BEB030,
+    'event35_consumer': 0x2CC3FA3,
     'event36_decoder': 0x3BEB220,
     'event37_decoder': 0x3BEB7A0,
     'event37_consumer': 0x2CC52C4,
@@ -94,6 +96,13 @@ def _cast_layout(packet, *, health_events=None):
         elif tag == 8:  # wFlyTime: BEu16 milliseconds, descriptor+A8
             need(3)
             off += 3
+        elif tag == 35:  # stEffectChangeHurtBehavior: bTargetIdx, iBehaviorID(BEi32), bStrikeType(u8)
+            need(7)
+            if packet[off+1] >= count+2:
+                raise ValueError('15F hurt behavior target index')
+            if packet[off+6] > 6:
+                raise ValueError('15F hurt behavior strike override bound')
+            off += 7
         elif tag == 36:  # bTargetIdx, fDirection, bForce
             need(7)
             if packet[off+1] >= count+2:
@@ -181,6 +190,85 @@ def npc_damage_feedback(packet, caster):
             if extra or weather:hit.update(extra=extra,weather=weather)
             hits.append(hit)
     return hits
+
+
+# Official TableBin.sfc (SkillBehaviorTable 0x5f880b1) generic super-armor hurt behavior:
+# mElementUsage=1 (EU_DEFAULT), all sex/sizes, zero MoveBehavior/Move3DBehavior/AnimationBehavior,
+# PC/HIT/bati SFX, and 1.0x immediate CDamageBehavior matching normal combat skills.
+BATI_HURT_BEHAVIOR_ID = 8004
+
+
+def with_hurt_behavior(packet, overrides):
+    """Append native 15F tag 35 (stEffectChangeHurtBehavior) for matching target actors.
+
+    overrides maps target actor RID -> behavior_id (strike_type=0) or (behavior_id, strike_type).
+    Idempotent: skips any target index that already carries a tag 35 override.
+    """
+    if not overrides:
+        return packet
+    targets, count_at, end, tags = _cast_layout(packet)
+    if not targets:
+        return packet
+    # Scan existing events to avoid duplicating tag 35 on the same target index.
+    existing_35 = set()
+    off = count_at + 1
+    for tag in tags:
+        if tag == 1:
+            off += 10
+        elif tag == 8:
+            off += 3
+        elif tag == 35:
+            existing_35.add(packet[off + 1])
+            off += 7
+        elif tag == 36:
+            off += 7
+        elif tag == 31:
+            points = packet[off + 4]
+            off += 5 + 10 * points
+            for _ in range(points):
+                mode = packet[off]
+                off += 4 if mode == 1 else 2
+        elif tag == 10:
+            off += 17
+        elif tag == 13:
+            off += 2
+        elif tag == 59:
+            off += 5
+        elif tag == 58:
+            off += 2
+        elif tag == 57:
+            off += 3
+        elif tag == 55:
+            off += 6
+        elif tag == 37:
+            off += 3 + 18 * packet[off + 2]
+    additions = bytearray()
+    added = 0
+    for i, actor in enumerate(targets):
+        spec = overrides.get(actor)
+        idx = 2 + i
+        if spec is None or idx in existing_35:
+            continue
+        if isinstance(spec, (tuple, list)):
+            behavior_id, strike_type = int(spec[0]), int(spec[1])
+        else:
+            behavior_id, strike_type = int(spec), 0
+        _int(behavior_id, 0, 2**31 - 1, 'hurt behavior ID')
+        _int(strike_type, 0, 6, 'hurt strike type')
+        additions += struct.pack('>BBiB', 35, idx, behavior_id, strike_type)
+        added += 1
+    if not added or len(tags) + added > 255:
+        return packet
+    result = response(
+        0x15f,
+        packet[12:count_at]
+        + bytes((len(tags) + added,))
+        + packet[count_at + 1:end]
+        + bytes(additions)
+        + packet[end:],
+    )
+    _cast_layout(result)
+    return result
 
 
 def with_cooperator_slot(packet, slot):

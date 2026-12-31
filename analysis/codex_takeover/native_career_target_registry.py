@@ -163,7 +163,9 @@ def selected(registry,actor,*,snapshot=True,after_store=False):
         if remote is not None:return remote
     target=_target(registry,actor,node,after_store=after_store)
     if target is None:raise ValueError('Career target is not a current living hostile')
-    return replace(target,before=copy.deepcopy(target.before))if snapshot else target
+    if not snapshot:return target
+    from native_career_state_patch import clone_plain
+    return replace(target,before=clone_plain(target.before))
 
 
 def living_npc(registry,actor):
@@ -179,7 +181,9 @@ def living_npc(registry,actor):
                 return None
             return shared_target(registry,actor)
     target=_target(registry,actor,_node(registry,actor))
-    return replace(target,before=copy.deepcopy(target.before)) if target is not None else None
+    if target is None:return None
+    from native_career_state_patch import clone_plain
+    return replace(target,before=clone_plain(target.before))
 
 
 def inside_radius(origin,position,radius_cm,*,height_cm=None):
@@ -222,11 +226,12 @@ def within(registry,origin,radius_cm,*,height_cm=None,snapshot=True):
         candidates=geometry_targets(registry)if registry.remote_all else(geometry_target(registry),)
         result.extend(t for t in candidates if t and inside_radius(origin,t.physical,radius_cm,height_cm=height_cm))
         if not registry.remote_mixed:return tuple(result)
+    from native_career_state_patch import clone_plain
     for actor,node in rows:
         target=_target(registry,actor,node)
         if target and inside_radius(origin,target.physical,radius_cm,height_cm=height_cm):
             # 立即读取事实的调用方不保留目标提案；战斗报价仍使用独立快照。
-            result.append(replace(target,before=copy.deepcopy(target.before))if snapshot else target)
+            result.append(replace(target,before=clone_plain(target.before))if snapshot else target)
     if snapshot and len(result)>255:raise ValueError('Career effect target bound exceeded')
     return tuple(result)
 

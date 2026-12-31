@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 APP_ROOT = HERE.parents[1] if HERE.parent.name.lower() == 'analysis' else HERE
 VERSION_FILE = HERE / 'release_version.json'
 DEFAULT_REPO = os.environ.get('TIANDAO_RELEASE_REPO', 'fortuneCookieGO/idaodao').strip() or 'fortuneCookieGO/idaodao'
-BUILTIN_RELEASE_TAG = 'v0.5.3-wegame-1231'
+BUILTIN_RELEASE_TAG = 'v0.5.5-wegame-0101'
 
 _USER_AGENT = 'Tiandao-Local-Console/1.0'
 _SKIP_DIR_NAMES = frozenset(('.git', '__pycache__', 'offline_sessions', 'backups', 'logs'))

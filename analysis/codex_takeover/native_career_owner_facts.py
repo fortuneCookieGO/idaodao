@@ -62,7 +62,8 @@ def _controls(e,scope,target,now,leases_by_target):
 def event_ownership(e,context,event):
  """Exact filtered/condition-active operands only; selection alone grants none."""
  if event is None:return context
- out=copy.deepcopy(context)
+ from native_career_state_patch import clone_plain
+ out=clone_plain(context)
  require_complete(event);identity=event.identity
  actual_row=context.get('effective_row',{}).get('id',context.get('phase'))
  if(identity.actor!=e.actor or identity.scope!=tuple(context['scope'])or identity.root!=context.get('root')
@@ -106,7 +107,8 @@ def event_ownership(e,context,event):
 def augment(owner,e,context,*,row=None,event_modifiers=None,incoming_source=None,planning_player_target=None,
             detached=False,nearby_by_pose=None):
  """Build the owner facts, reusing the caller's scratch context when detached."""
- out=context if detached else copy.deepcopy(context)
+ from native_career_state_patch import clone_plain
+ out=context if detached else clone_plain(context)
  if e.profile.get('_description_semantics_enabled')is not True:return out
  from native_career_event_read import values
  state,now,_=values(e,out)

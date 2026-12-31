@@ -176,6 +176,31 @@ def prepare(controller,actions,state,context,*,registry=None,cooldowns=None,allo
             mark=out['buffs'][str(controller.actor)][str(buff_id)]
             mark.update(career_effect_source=root,career_effect_scope=scope,career_effect_policy=POLICY)
             applied.append(dict(kind=kind,buff=buff_id,seconds=seconds,source_root=root));continue
+        if kind=='shenwei_instant_sky_buff':
+            buff_id=action.get('buff')
+            op=action.get('operation','add')
+            if controller.profile['id']!=2 or buff_id not in (153031,153028,151111) or op not in ('add','remove'):
+                raise ValueError('Exact proven Shenwei instant-sky Buff ID required')
+            rows=out.setdefault('buffs',{}).setdefault(str(controller.actor),{})
+            from native_buff_protocol import build_buff_add,build_buff_remove
+            old_row=rows.pop(str(buff_id),None)
+            if old_row and old_row.get('native'):
+                packets.append(build_buff_remove(controller.actor,buff_id,old_row['serial']))
+            if op=='add':
+                run_forever=action.get('run_forever') is True
+                seconds=0.0 if run_forever else _seconds(action,5)
+                ms=0 if run_forever else max(1000,round(seconds*1000))
+                clone.serial=(clone.serial+1)&0xffffffff
+                serial=clone.serial
+                rows[str(buff_id)]=dict(
+                    id=buff_id,group=buff_id,category=0,categories=[0,0,0,0],effective_categories=[],
+                    serial=serial,until=float('inf') if run_forever else now+ms/1000,
+                    native=True,source=controller.actor,layers=1,
+                    definition_captured=True,extra_categories_captured=True,
+                    career_effect_source=root,career_effect_scope=scope,career_effect_policy=POLICY,
+                )
+                packets.append(build_buff_add(controller.actor,buff_id,controller.actor,serial,ms,run_forever=run_forever))
+            applied.append(dict(kind=kind,buff=buff_id,operation=op,source_root=root));continue
         if kind=='resource_regeneration_lock' and controller.profile['id']==2:
             applied.append(dict(kind=kind,index=action.get('index',9),seconds=_seconds(action,17),source_root=root));continue
         if kind=='stance':

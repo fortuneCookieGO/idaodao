@@ -189,7 +189,6 @@ def prepare(controller, root, skill, state, context, *, flow, generation, phase)
         raise ValueError('invalid event clock')
     clone = copy.copy(controller)
     clone.clock = lambda: now
-    before, before_context = copy.deepcopy(state), copy.deepcopy(context)
     operands = []
     diagnostics = []
     seen = set()
@@ -199,8 +198,14 @@ def prepare(controller, root, skill, state, context, *, flow, generation, phase)
     rows = [_row(controller, root)]
     if skill != root:
         rows.append(_row(controller, skill))
-    for row in rows:
-        for definition, frame in _frames(controller, row):
+    frames = [(definition, frame) for row in rows for definition, frame in _frames(controller, row)]
+    if frames:
+        from native_career_state_patch import clone_plain
+        before, before_context = clone_plain(state), clone_plain(context)
+    else:
+        before = before_context = None
+    for definition, frame in frames:
+        if True:
             did = definition['id']
             try:
                 active = clone.condition(frame['conditions'], before, before_context)

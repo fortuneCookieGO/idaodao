@@ -564,7 +564,8 @@ def _accept(w,packet):
         if defeated:e.cancel('world_target_defeated')
     else:
         if career_result is not None:w.state=newstate
-        w.state['receipts']=[*w.state['receipts'],receipt][-512:]
+        _rc_limit=96 if __import__('os').environ.get('TD_FAST_MOVEMENT')=='1' else 512
+        w.state['receipts']=[*w.state['receipts'],receipt][-_rc_limit:]
         if phase['last']:cast['hit']=True
     if reason is None:
         from native_career_wudu_baohun import first_stage_committed

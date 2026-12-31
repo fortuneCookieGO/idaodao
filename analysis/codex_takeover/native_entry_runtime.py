@@ -285,8 +285,16 @@ def shared_entry_binding(owner, entry, binding, context, flow=None):
             ])
     if root == 15307001 and not recast and os.environ.get('TD_FAST_MOVEMENT') == '1':
         # 天龙扑月蓄力释放（非瞬发/非二段）：组0 补齐至 800ms 对齐蓄力时长与小爱实测，防止 380ms 抢跑自断蓄力。
-        counters = (entry.state or {}).get('career_semantics', {}).get('2', {}).get('counters', {})
-        if not counters.get('arrow_instant_sky'):
+        sw = (entry.state or {}).get('career_semantics', {}).get('2', {})
+        counters = sw.get('counters', {})
+        statuses = sw.get('statuses', {})
+        now_t = action_now(entry)
+        is_instant = (
+            bool(counters.get('arrow_instant_sky'))
+            or any(now_t < statuses.get(k, {}).get('until', 0) for k in ('instant_sky', 'tiger_qisha_instant_sky'))
+            or (now_t < statuses.get('backwater', {}).get('until', 0) and bool(statuses.get('backwater', {}).get('instant_sky')))
+        )
+        if not is_instant:
             return dict(binding, id=15307001, martial=True, groups=[
                 dict(id=0, duration_ms=800.0, factor=1.0),
                 dict(id=5, duration_ms=1200.0, factor=1.0),
@@ -399,7 +407,9 @@ def shared_entry_binding(owner, entry, binding, context, flow=None):
 
 def check_shared_entry(summons, entry, binding, now):
     from native_career_cast_bridge import PRECAST_TOLERANCE
-    tol = binding.get('precast_tolerance', PRECAST_TOLERANCE)
+    base_tol = binding.get('precast_tolerance', PRECAST_TOLERANCE)
+    fast_live = os.environ.get('TD_FAST_MOVEMENT') == '1'
+    cur_id = binding.get('id')
     for group in binding['groups']:
         if group['factor'] <= 0:
             continue
@@ -409,6 +419,14 @@ def check_shared_entry(summons, entry, binding, now):
             continue
         if not binding.get('martial'):
             raise ValueError('时装动作尚在公共或共享冷却')
+        tol = base_tol
+        if fast_live and group_id in (0, 9):
+            prev_src = summons.shared_group_sources.get((actor, group_id))
+            prev_id = prev_src[0] if prev_src else None
+            # 实机跨技能连招：服务端处理上个技能约晚 30~50ms 写 GCD + 客户端 ~35ms 预输入，
+            # 跨技能允许 90ms 容差（全 14 门派通用），同技能连按保持原 30ms 防误跳过。
+            if prev_id != cur_id:
+                tol = max(tol, 0.09)
         record = (summons.performance_gcd_records.get(actor) if group_id == 0
                   else summons.shared_group_records.get((actor, group_id)))
         if record and record[0] == until:

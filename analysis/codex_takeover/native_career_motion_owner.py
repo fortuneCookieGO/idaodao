@@ -278,7 +278,8 @@ def _geometry(a,action,extra,context,registry):
         from native_entry_skills import exceeds_selection_height
         selection=_row(e,root,a.skill,a.phase)['selection']
         maximum=selection['distanceMax']
-        if (dest[3]!=origin[3] or math.dist(origin[:3],dest[:3])>maximum
+        eff_max=maximum+(120 if maximum>=400 else 45) if os.environ.get('TD_FAST_MOVEMENT')=='1' and maximum>0 else maximum
+        if (dest[3]!=origin[3] or math.dist(origin[:3],dest[:3])>eff_max
             or exceeds_selection_height(selection,origin,dest)):
             raise MotionRejected('微明目标超出原技能范围、高差或楼层')
         # 绕身落点仍沿用本地300厘米内的路径，不能把落点间距当成施放射程。
@@ -301,6 +302,8 @@ def _geometry(a,action,extra,context,registry):
             selection=_row(e,root,a.skill,a.phase)['selection']
             maxrange=selection['distanceMax']
             if exceeds_selection_height(selection,origin,dest):raise MotionRejected('风雷目标超出原高度')
+        if os.environ.get('TD_FAST_MOVEMENT')=='1' and 0<maxrange<3000:
+            maxrange=maxrange+(120 if maxrange>=400 else 45)
         if dest[3]!=origin[3]or math.dist(origin[:3],dest[:3])>maxrange:raise MotionRejected('Actual target outside movement range/layer')
         height=action.get('maximum_height_cm')
         if height is not None and abs(dest[2]-origin[2])>height:raise MotionRejected('Actual target outside original movement height')
@@ -747,14 +750,48 @@ class CareerMotionOwner:
             except (ValueError,OSError):self.discard(old)
         if len(self.jobs)>=8:raise MotionRejected('Bounded motion terrain job queue full')
         now=self.owner.clock();terrain=self.owner.terrain
-        ticket=terrain.request(authority.scope[2],authority.scope[0],authority.scope[1],list(points),s['position'][2])
-        if not ticket:raise MotionRejected('Original owned terrain query unavailable')
-        j=GroundJob(_SEAL,authority,copy.deepcopy(action),extra,copy.deepcopy(state),copy.deepcopy(self.controller.state),self.controller.scope,
-            copy.deepcopy(self.owner.store.state),copy.deepcopy(context.get('store_draft',self.owner.store.state)),s,points,direction,target,anchor,
+        fast_answer=self._fast_grounded_answer(authority,s,points,target,anchor)
+        if fast_answer is not None:
+            ticket=f'fast-local:{authority.root}:{authority.flow}:{authority.generation}:{authority.ordinal}'
+            self.answers[ticket]=fast_answer
+        else:
+            ticket=terrain.request(authority.scope[2],authority.scope[0],authority.scope[1],list(points),s['position'][2])
+            if not ticket:raise MotionRejected('Original owned terrain query unavailable')
+        j=GroundJob(_SEAL,authority,_clone_plain(action),extra,_clone_plain(state),_clone_plain(self.controller.state),self.controller.scope,
+            copy_store_draft(self.owner.store.state),copy_store_draft(context.get('store_draft',self.owner.store.state)),s,points,direction,target,anchor,
             policy,tuple(deferred),ticket,terrain,now,now+QUERY_SECONDS,now+COMMIT_SECONDS,self._actual_powers(),'')
         action=action_read(self.owner)
         if action is not None:j=replace(j,action_boundary=action.boundary)
         j=replace(j,signature=_job_hash(j));self.jobs[key]=j;return j
+    @staticmethod
+    def _fast_grounded_answer(authority,begin_sample,points,target,anchor):
+        """Under TD_FAST_MOVEMENT=1, synthesize grounded 4-point height for all 14 careers'
+        same-layer flat/gentle-slope skills without waiting 100-200ms on Frida terrain IPC.
+        Airborne skills, cliffs (>250cm vertical delta), and cross-layer motions still use real terrain."""
+        if os.environ.get('TD_FAST_MOVEMENT')!='1' or begin_sample.get('airborne'):
+            return None
+        layer=begin_sample['position'][3]
+        z0=float(begin_sample['physical_position'][2])
+        wz0=float(begin_sample['position'][2])
+        zf=begin_sample.get('z_factor')
+        if zf not in (1,2):
+            zf=(z0/wz0) if wz0 else 2
+        if target is not None:
+            if target.physical[3]!=layer or abs(z0-float(target.physical[2]))>250:
+                return None
+            z1=float(target.physical[2]);wz1=z1/zf if zf else wz0
+        elif anchor is not None:
+            if anchor[3]!=layer or abs(z0-float(anchor[2]))>250:
+                return None
+            z1=float(anchor[2]);wz1=z1/zf if zf else wz0
+        else:
+            z1,wz1=z0,wz0
+        return dict(scene=authority.scope[2],points=[
+            dict(key=q['key'],x=q['x'],y=q['y'],layer=q['layer'],ok=True,
+                 physical_z=z0+(z1-z0)*(idx/3),
+                 wire_z=round(wz0+(wz1-wz0)*(idx/3)),z_factor=zf)
+            for idx,q in enumerate(points)
+        ])
     def discard(self,job):
         """Cancel only this service's read job;no gameplay state rollback."""
         self.revoked[id(job)]=job
@@ -768,7 +805,7 @@ class CareerMotionOwner:
             if answer is None:
                 if self.owner.clock()>=job.deadline:raise MotionRejected('Original ground query timeout')
                 return None
-            self.answers[job.ticket]=copy.deepcopy(answer)
+            self.answers[job.ticket]=_clone_plain(answer)
         live_motion=os.environ.get('TD_FAST_MOVEMENT')=='1'
         drift_limit=250 if live_motion else MAX_DRIFT
         step_limit=300 if live_motion else MAX_STEP
@@ -878,9 +915,10 @@ class CareerMotionOwner:
             from native_zhenwu_target_visuals import aim_packet
             packet=aim_packet(packet,job.direction)
         receipt='motion:'+_hash((a.scope,a.root,a.flow,a.generation,a.ordinal,job.action))
-        state=copy.deepcopy(job.state);ledger=state.setdefault('status',{}).setdefault('career_motion_receipts',[])
+        state=_clone_plain(job.state);ledger=state.setdefault('status',{}).setdefault('career_motion_receipts',[])
         if receipt in ledger:raise MotionRejected('Original caster displacement receipt already consumed')
-        state['status']['career_motion_receipts']=(ledger+[receipt])[-256:]
+        _mlimit=64 if live_motion else 256
+        state['status']['career_motion_receipts']=(ledger+[receipt])[-_mlimit:]
         state['status']['career_motion_issued']=dict(scope=a.scope,root=a.root,flow=a.flow,generation=a.generation,ordinal=a.ordinal,
             endpoint=path[-1],policy=job.policy,arrival_verified=False,motion_issued=len(path)>1,encoded_into_original_cast=a.kind=='cast'and len(path)>1)
         if a.root==YANHUI and len(path)>1:
@@ -893,7 +931,7 @@ class CareerMotionOwner:
         owned=state['status'].setdefault('career_motion_owned',{})
         owned[_hash((a.scope,a.root,a.flow,a.generation,a.ordinal))]=dict(scope=a.scope,root=a.root,flow=a.flow,generation=a.generation,ordinal=a.ordinal,
             packet_sha256=hashlib.sha256(packet).hexdigest(),arrival_verified=False)
-        while len(owned)>256:owned.pop(next(iter(owned)))
+        while len(owned)>_mlimit:owned.pop(next(iter(owned)))
         store=copy_store_draft(job.store_base)
         if a.scope[3]:
             ctx=store.travel.get('instance')

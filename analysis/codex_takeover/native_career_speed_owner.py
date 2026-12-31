@@ -200,7 +200,8 @@ def prepare(owner,e,state,context,*,actions=(),store_draft=None,pursuit=False,do
     from native_mount_flight import sync_equipment as sync_mount_flight
     reconcile_fashion_ride(e,state,mount_packets)
     sync_mount_flight(e,state,context,mount_packets,expected_store)
-    before=copy.deepcopy(e.state);old=(before or{}).get('status',{}).get(KEY)
+    from native_career_state_patch import clone_plain
+    before=clone_plain(e.state);old=(before or{}).get('status',{}).get(KEY)
     previous=state.get('status',{}).get(KEY)
     if old is not None and(previous!=old or tuple(old.get('scope',()))!=scope
        or old.get('baseline')!=baseline.hex()or old.get('profile')!=profile_fingerprint(e.profile)):
@@ -309,17 +310,24 @@ def prepare(owner,e,state,context,*,actions=(),store_draft=None,pursuit=False,do
     if literal or document is not None and conglong:walk=max(0,walk);back=max(0,back)
     packet=encode(baseline,e.actor,walk,back);effective=(walk,back)
     last=tuple(old['effective'])if old else(base['walk'],base['back'])
-    out=copy.deepcopy(state)
+    out=clone_plain(state)
     if applied or old:
-        out.setdefault('status',{})[KEY]=dict(scope=scope,baseline=baseline.hex(),profile=profile_fingerprint(e.profile),
+        new_marker=dict(scope=scope,baseline=baseline.hex(),profile=profile_fingerprint(e.profile),
             effective=effective,suppress260002=suppress,policy=POLICY,mount=mount,
             literal_buffs=[v['lease']for v in literal],
             mount_baseline=mount is not None or bool((old or{}).get('mount_baseline')),
             document=None if document is None else dict(token=frame.token,scope=frame.scope,boss=frame.boss,multiplier=frame.multiplier,**document_value),
             composition='LOCAL additions then multipliers;original native260002 excluded')
+        out.setdefault('status',{})[KEY]=new_marker
+    else:
+        new_marker=None
     if not applied and not old and not deferred and not mount_packets:return None
+    if (not deferred and not mount_packets and effective==last
+            and old is not None and new_marker==old and __import__('os').environ.get('TD_FAST_MOVEMENT')=='1'):
+        return None
+    from native_purchase_store import copy_store_draft
     p=Speed(_SEAL,object(),owner,e,scope,e.generation,profile_fingerprint(e.profile),baseline,
-        copy.deepcopy(owner.store.state),owner.store.state,copy.deepcopy(owner.store.state if store_draft is None else store_draft),
+        copy_store_draft(owner.store.state),owner.store.state,copy_store_draft(owner.store.state if store_draft is None else store_draft),
         before,out,make(input_state,out),tuple(mount_packets)+((packet,)if effective!=last else()),tuple(applied),tuple(deferred),effective,'',pursuit,document,
         action_read=boundary_view,action_at=None if boundary_view is None else now)
     return replace(p,payload_sha256=_payload(p))

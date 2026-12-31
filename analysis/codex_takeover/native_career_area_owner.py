@@ -10,7 +10,7 @@ No damage, RNG draw, timer, packet, authority grant or Store write lives here.
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
-import hashlib, json, math, pickle
+import hashlib, json, math, os, pickle
 from native_career_target_registry import bind, within, selected, validate as validate_target, point, in_horizontal_rectangle, HEADING_TOLERANCE_CM
 from native_career_state_patch import _freeze, clone_plain as _clone_plain, _rs_hash_py_graph
 from native_career_mechanic_state import profile_fingerprint
@@ -352,11 +352,14 @@ def select_targets(owner,e,packet,context):
             center=(origin[0]+math.cos(direction)*g['distanceOffset'],
                     origin[1]+math.sin(direction)*g['distanceOffset'],origin[2],origin[3])
             candidates=within(registry,origin,g['scalar_max'])
+        _sel_max=g['scalar_max']
+        if shape in('selected_point','prefix_selected_only') and os.environ.get('TD_FAST_MOVEMENT')=='1' and _sel_max>0:
+            _sel_max=_sel_max+(120 if _sel_max>=400 else 45)
         for t in candidates:
             if not registry.private and cast['generation_map'].get(t.actor)!=t.generation:
                 excluded.append((t.actor,'not_in_accepted_generation_lock'));continue
             q=t.physical;distance=math.dist(origin[:3],q[:3])
-            if q[3]!=origin[3]or not g['distanceMin']<=distance<=g['scalar_max']:
+            if q[3]!=origin[3]or not g['distanceMin']<=distance<=_sel_max:
                 excluded.append((t.actor,'outside_same_layer_3d_scalar_reach'));continue
             inside=shape in('selected_point','prefix_selected_only')or inside_shape(g,center,direction,q)
             if inside:result.append(t)
