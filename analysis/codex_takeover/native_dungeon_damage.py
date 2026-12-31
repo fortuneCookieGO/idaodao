@@ -126,6 +126,7 @@ class Combatant:
     fybattle_incoming_npc_multiplier:float=1.
     fybattle_incoming_player_multiplier:float=1.
     fybattle_damage_proc:bool=False
+    xinfa_combat_mods:Mapping|None=field(default=None,repr=False,compare=False)
     def __post_init__(self):
         if self.kind not in ('player','npc','puppet'):raise DamageRejected('invalid_kind')
         _integer(self.actor_id,'actor_id',1,2**64-1)
@@ -566,6 +567,8 @@ def quote_attack(skill_id,caster,target,*,policy,rng=None,catalog_data=None,reso
         try:career_math.validate_quote(career_modifiers,skill_id,caster,target,[leaf['skill_id']for leaf in leaves])
         except ValueError as error:raise DamageRejected('invalid_career_modifiers:'+str(error))from error
     a,b=caster.stats,target.stats;hp,dp=target.hp,target.dingli;hits=[]
+    xm=caster.xinfa_combat_mods
+    xm_tianwei_shayi=bool(xm and xm.get('tianwei_shayi_mul')) and ((skill_id//10000)%10==4 or skill_id in (xm.get('shayi_skill_ids') or ()))
     if a.town_crit_points or b.town_crit_points:
         notes.append(f'镇派会伤采用离线公式：最低倍率=1.6+0.4*d/(d+{TOWN_CRIT_HALF_GAIN_POINTS:g})，d=max(0,攻击方f168-受击方f168)')
     rear_guard=dingli_guard(caster.position,target)
@@ -626,8 +629,12 @@ def quote_attack(skill_id,caster,target,*,policy,rng=None,catalog_data=None,reso
         if blocked:amount*=1-_clip(0,.95,b.block_absorb)
         if critical:
             crit_multiplier=a.crit_damage-b.crit_resist+(career_modifiers.crit_damage_add if career_modifiers is not None else 0)
+            if xm and xm.get('chengruo_crit_add') and target.max_hp>0 and target.hp*10<target.max_hp:
+                crit_multiplier+=xm['chengruo_crit_add']
             amount*=_clip(1,5,max(crit_floor,crit_multiplier))
         if target.max_dingli>0 and dp==0:amount*=target.broken_dingli_multiplier
+        if xm and xm.get('sunxin_dmg_mul') and target.max_dingli>0 and dp==0:amount*=1+xm['sunxin_dmg_mul']
+        if xm_tianwei_shayi:amount*=1+xm['tianwei_shayi_mul']
         if event_modifiers is not None:amount=damage_amount(amount,event_modifiers)
         if career_modifiers is not None:amount=career_math.damage_amount(amount,career_modifiers)
         if target.damage_bonus_from_actor and caster.actor_id==target.damage_bonus_from_actor[0]:amount*=target.damage_bonus_from_actor[1]
@@ -647,6 +654,8 @@ def quote_attack(skill_id,caster,target,*,policy,rng=None,catalog_data=None,reso
             dingli_loss=min(dp,max(1,int(math.ceil(before_dingli*.5+max(0,a.fengmang_attack-b.fengmang_defense)*.25)))) if dp>0 else 0
             if career_modifiers is not None:dingli_loss=min(dp,max(0,int(math.ceil(dingli_loss*career_modifiers.dingli_factor))))
             if target.dingli_locked:dingli_loss=0
+            if dingli_loss>0 and xm and xm.get('qiangpo_dingli_mul'):
+                dingli_loss=min(dp,max(1,int(math.ceil(dingli_loss*(1+xm['qiangpo_dingli_mul'])))))
             if rear_guard is not None and rear_guard['blocked']:
                 rear_guard['stopped_dingli']+=dingli_loss;dingli_loss=0
             absorb=_clip(0,.75,b.dingli_absorb) if dp>0 else 0

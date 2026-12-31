@@ -178,6 +178,7 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
             self.timed_appearance=None
             self.consumable_buffs=None
             self.social_item_effects=None
+            self.xinfa_combat=None
             self.flower_gifts=None
             self.housing=None
             self.shenbing_ground=GroundCast(self,terrain,emit)
@@ -645,6 +646,10 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
             from native_shenbing_passive_entry import bind as bind_shenbing_passives
             bind_shenbing_combat(self)
             bind_shenbing_passives(self.active[0].entry_skills,self.active[2].store,session_nonce=self.session_nonce)
+            from native_xinfa_combat import XinfaCombatRuntime
+            self.xinfa_combat=XinfaCombatRuntime(self)
+            if self.active and getattr(self.active[0],'entry_skills',None) is not None:
+                self.active[0].entry_skills.xinfa_combat=self.xinfa_combat
             from native_identity import Identity,enabled as identity_enabled
             self.identity=Identity(self,emit,terrain=terrain) if identity_enabled(HERE) else None
             if self.identity:
@@ -736,7 +741,8 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
             from native_dungeon_healing import received
             def received_item_heal(amount):
                 from native_fybattle_imprints import received_heal_amount
-                return received_heal_amount(self,received(self._dungeon_runtime(),amount),consumable=True)
+                val=received_heal_amount(self,received(self._dungeon_runtime(),amount),consumable=True)
+                return self.xinfa_combat.scale_received_heal(val) if self.xinfa_combat is not None else val
             self.active[1].bag.effect_handler.received_heal=received_item_heal
             from native_world_mob_runtime import WorldMobRuntime,enabled as world_mobs_enabled
             self.world_mobs=WorldMobRuntime(self,terrain,emit) if world_mobs_enabled(HERE) else None
@@ -2272,6 +2278,9 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
                 from child_combined_combat import cast as cast_child_combined
                 packets=cast_child_combined(self.children,self.world_mobs,self.fashion_summons.child_delivery,inner)
                 if packets is not None:return packets
+            if mid==0x172 and self.xinfa_combat is not None:
+                packets=self.xinfa_combat.handle_cast(inner)
+                if packets is not None:return packets
             owned=self.identity.owned_combat(mid,inner) if self.identity else None
             if owned:
                 preflight=owned.preflight(mid,inner)
@@ -2356,6 +2365,7 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
                                 self._live_free_notice_sent=True
                                 from native_system_chat import build_screen_notice,build_system_chat
                                 _notice_ts=int(store.wall_clock())
+                                packets.append(build_system_chat('咸鱼都是倒卖，后续更新'+GROUP_NOTICE_TEXT,server_time=_notice_ts))
                                 packets.append(build_system_chat(LIVE_FREE_NOTICE_TEXT,server_time=_notice_ts))
                                 packets.append(build_screen_notice(LIVE_FREE_NOTICE_TEXT,server_time=_notice_ts))
                             from native_head_print import RANK_BOARDS,actor_update as head_print_actor_update,effective as effective_head_prints
@@ -2774,15 +2784,17 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
                 if self.roles.face.gender_delivery is not None:return
         def iter_replies(self):
             if self.scene_ready and self.next_group_notice is not None:
-                _live_notice=LIVE_FREE_NOTICE_TEXT if os.environ.get('TD_FAST_MOVEMENT')=='1' else None
                 if self.achievements.shengyuan_due is not None:
-                    yield from self.achievements.shengyuan_notices(_live_notice or ('咸鱼都是倒卖，后续更新'+GROUP_NOTICE_TEXT))
+                    yield from self.achievements.shengyuan_notices('咸鱼都是倒卖，后续更新'+GROUP_NOTICE_TEXT)
                 store=self.active[2].store
                 now=store.mono_clock()
                 if now>=self.next_group_notice:
                     from native_system_chat import build_system_chat
                     self.next_group_notice=now+GROUP_NOTICE_INTERVAL
-                    yield build_system_chat(_live_notice or GROUP_NOTICE_TEXT,server_time=int(store.wall_clock()))
+                    _notice_ts=int(store.wall_clock())
+                    yield build_system_chat(GROUP_NOTICE_TEXT,server_time=_notice_ts)
+                    if os.environ.get('TD_FAST_MOVEMENT')=='1':
+                        yield build_system_chat(LIVE_FREE_NOTICE_TEXT,server_time=_notice_ts)
             if self.role and self.roles.face.gender_delivery is not None:
                 with self.gender_change_guard():
                     packets=self.poll_role_face()
@@ -3089,6 +3101,8 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
                 else:
                     yield from self._with_scene_cleanup(packets);packets=[]
                     yield Step('mana')
+            if self.xinfa_combat is not None and self.scene_ready:
+                packets.extend(self.xinfa_combat.poll())
             if self.fashion_youyu is None:
                 if self.portal:
                     packets.extend(self.portal.poll_replies())

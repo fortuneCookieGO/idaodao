@@ -95,4 +95,33 @@ class GroupedPotentialTests(unittest.TestCase):
         self.assertEqual(c.effect_ids(dict(state,bag={'0':dict(row,id=501,cycle=0,primary_levels=[1]+[0]*7)}))
                          ['common_by_slot'],{'0':[]})
 
+    def test_v2_equipped_inherits_source_book_potential_attributes(self):
+        from xinfa_attributes import attributes, sources
+        row = {'id': 522, 'level': 0, 'exp': 0, 'cycle': 9, 'awake_level': 1, 'is_awake': 0,
+               'peiyang_value': 5000, 'primary': [0]*8, 'primary_levels': [15, 15, 15, 15, 15, 0, 0, 0], 'primary_exp': [0]*8}
+        v2_state = {
+            'page': 0,
+            'pages': {'0': {}},
+            'pages_new': {'0': {'0': 5}},
+            'bag': {'0': row},
+            'new_bag': {'5': {'id': 2006, 'source_id': 522, 'source_position': 0, 'cycle': 0, 'bitmap': [], 'cw_ids': [], 'cw_efficiency': [], 'nx_attrs': [], 'nx_qualities': []}},
+        }
+        srcs = sources(v2_state, {})['sources']
+        kinds = [s['source'] for s in srcs]
+        self.assertIn('cultivated_primary', kinds)
+        self.assertIn('cultivated_common', kinds)
+        cp = next(s for s in srcs if s['source'] == 'cultivated_primary')
+        self.assertEqual(cp['primary'][5], 1350.0)
+        self.assertEqual(c.effect_ids(v2_state)['primary_by_slot']['0'][5], 1350.0)
+        # Verify real Gongli & fight attributes increase when potential increases
+        from native_growth_profile import cultivation_sources
+        v2_zero = copy.deepcopy(v2_state)
+        v2_zero['bag']['0']['primary_levels'] = [0]*8
+        s_zero = cultivation_sources({'xinfa': v2_zero, 'jingmai': {}, 'jingwei': {}, 'longzhu': {}}, [], (), career=1)
+        s_max = cultivation_sources({'xinfa': v2_state, 'jingmai': {}, 'jingwei': {}, 'longzhu': {}}, [], (), career=1)
+        renjin_delta = sum(r['primary'][5] for r in s_max) - sum(r['primary'][5] for r in s_zero)
+        waigong_delta = sum(r['fight'][7] for r in s_max) - sum(r['fight'][7] for r in s_zero)
+        self.assertEqual(renjin_delta, 1350)
+        self.assertEqual(waigong_delta, 390)
+
 if __name__=='__main__':unittest.main()

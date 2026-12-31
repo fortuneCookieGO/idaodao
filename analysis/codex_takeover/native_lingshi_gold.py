@@ -282,8 +282,13 @@ def quote(role,progress,request,wall_now):
         if bonus:plan['grants'].append(dict(template_id=3333031,count=bonus,flags=1))
         plan['response_after_grants']=dict(kind='lingshi_evolve',equipment_count=1,bonus_count=bonus)
     elif action=='refine_start':
-        _idle(out);row=_owned(role,request['guid']);old=row['lingshi'];template=_template(row['template_id'])
+        row=_owned(role,request['guid']);old=row['lingshi'];template=_template(row['template_id'])
+        pending=out.get('pending_refine')
+        if pending is not None:
+            if pending['guid']!=row['guid']:raise ValueError('请先保留或放弃待确认的淬灵结果')
+            if _expect(row)!=pending['expected']:raise ValueError('待确认灵势原状态已变化')
         # multi=1 表示五次淬灵；预览在 pending_refine 中保存，装备上保留 refining=1 待确认。
+        # 同件灵势处于淬灵中再次收到 refine_start（点击「继续淬灵」）视为放弃上一次未确认预览并直接重骰新预览。
         # 旧档可能残留 refining=1 但无 pending_refine，不能因此永久锁死淬灵。
         if enum_quality(template['eQualityType'])!=4 or old['identified']!=1 or len(old['entries'])!=5:raise ValueError('淬灵需要已鉴定绝品灵势')
         multi=bool(request.get('multi',False));times=5 if multi else 1

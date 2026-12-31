@@ -417,6 +417,9 @@ class EntrySkills:
             combatant=project_combatant(self.profile,combatant)
         if combatant.actor_id==self.actor and self.league_player_projection is not None:
             combatant=self.league_player_projection(combatant)
+        if combatant.actor_id==self.actor:
+            xinfa_combat=getattr(self,'xinfa_combat',None)
+            if xinfa_combat is not None:combatant=xinfa_combat.project_combatant(combatant)
         if not state or combatant.actor_id!=self.actor:return combatant
         from dataclasses import replace
         status=state['status'];stats=combatant.stats
@@ -773,6 +776,8 @@ class EntrySkills:
             old=active.pop(str(sid),None)
             if old and old.get('native'):packets.append(build_buff_remove(self.actor,sid,old['serial']))
     def plan(self,spell,flow,direction,context):
+        xinfa_combat=getattr(self,'xinfa_combat',None)
+        if xinfa_combat is not None:xinfa_combat.interrupt_channel()
         from fashion_temporary_skills import anchor,changes as temporary_changes
         before=self.fresh_state(context['scope'])
         from native_zhenwu_visual_resources import check_counter_skill,check_shangshan_guard
@@ -795,6 +800,10 @@ class EntrySkills:
         context=prologue_context(spell,context)
         from native_zhenpai_recast import plan as town_plan
         town=town_plan(self,spell,flow,direction,context)
+        if town is not None:
+            from native_mount_status import apply_mount_skill_out
+            if apply_mount_skill_out(self,row,town['state'],context,town['packets'],prior_state=before):
+                town['_mount_dismounted']=True
         from native_career_cast_bridge import enabled,plan
         result=town if town is not None else plan(self,spell,flow,direction,context)if enabled(self,spell)else self._description_legacy_plan(spell,flow,direction,context)
         from fashion_stop_skills import prepare as prepare_cosmetic_stop
@@ -813,7 +822,7 @@ class EntrySkills:
         if '_career_cast'not in result:
             from native_mount_status import stage_speed as stage_mount_speed
             from fashion_speed_skills import stage as stage_cosmetic_speed
-            mount_speed = (result.get('common_policy') and spell != 1108001
+            mount_speed = ((result.get('common_policy') or result.get('_mount_dismounted')) and spell != 1108001
                            and stage_mount_speed(self,result['state'],context,result['packets']))
             if not mount_speed:
                 result['state']=stage_cosmetic_speed(self,result['state'],context,result['packets'])
@@ -1023,6 +1032,9 @@ class EntrySkills:
         if spell not in self.common_entries:
             from literal_skill_books import outgoing as literal_book_outgoing
             literal_book_outgoing(self,row,state,context,plan['packets'],event_prestate)
+            from native_mount_status import apply_mount_skill_out
+            if apply_mount_skill_out(self,row,state,context,plan['packets'],prior_state=event_prestate):
+                plan['_mount_dismounted']=True
         if spell==mahjong_draw.ROOT or spell in mahjong_draw.LEAVES:
             mahjong_draw.resolve(self,plan,context,event_prestate)
         if spell==YI_ROOT:

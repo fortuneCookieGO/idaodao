@@ -229,6 +229,22 @@ def yanxi_breakthrough(row):
     if any(i>=len(bitmap) or bitmap[i]!=1 for i in options):raise ValueError('须先完成本层全部研习节点')
     nxt=yanxi_rows(row['id'],row.get('cycle',0)+1)
     return dict(row,cycle=row.get('cycle',0)+1,bitmap=[0]*(max(nxt)+1))
+def v2_source_row(progress,v2_row):
+    """Resolve the underlying old-bag source heart for a V2 (誊心/无象衍心) row."""
+    if not isinstance(v2_row,dict):return None
+    bag=progress.get('bag',{})
+    src_id=v2_row.get('source_id')
+    src_pos=v2_row.get('source_position')
+    if src_pos is not None:
+        row=bag.get(str(src_pos))
+        if row is not None and (not src_id or row.get('id')==src_id):
+            return row
+    if src_id:
+        for row in bag.values():
+            if row.get('id')==src_id:
+                return row
+    return None
+
 def effect_ids(progress):
     """Resource IDs for common effect engine, grouped by ownership/equipped slot.
 
@@ -270,5 +286,10 @@ def effect_ids(progress):
             if cycle<row.get('cycle',0) or (cycle==row.get('cycle',0) and node<len(bitmap) and bitmap[node]==1):attrs.append(integer(source,'m_nAddAttrID'))
         attrs.extend(a for a in row.get('nx_attrs',[]) if a)
         result['equipped'][str(slot)]=[a for a in attrs if a]
+        src_row=v2_source_row(progress,row)
+        if src_row is not None:
+            from xinfa_potential import common_attributes,primary_attributes
+            result['primary_by_slot'][str(slot)]=primary_attributes(src_row)
+            result['common_by_slot'][str(slot)]=common_attributes(src_row)
     result['collection']=sorted(set(result['collection']))
     return result

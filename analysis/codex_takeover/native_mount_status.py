@@ -158,3 +158,42 @@ def stage_speed(e,state,context,packets):
     if plan['state']is not state:
         state.clear();state.update(plan['state'])
     return True
+
+
+def apply_mount_skill_out(e,row,state,context,packets,*,prior_state=None):
+    """门派/非公共招式在骑乘状态下按原 11017 SkillOutFunc 规则自动下马并清理伴生坐骑状态。"""
+    own=state.get('buffs',{}).get(str(e.actor),{})
+    ride=own.get('11017')
+    status=state.get('status',{})
+    if ride is None and FASHION_RIDE not in status and not status.get('mount_flight'):
+        return False
+    if ride is None or ride['until']<=e.clock():
+        return False
+    from native_shared_buff_resources import definition
+    from native_common_skills import _event_predicate
+    from native_buff_protocol import build_buff_remove
+    buff_row=definition(11017)
+    if not buff_row:
+        return False
+    predicate_state=state if prior_state is None else prior_state
+    dismounted=False
+    for frame in buff_row['functions'].get('SkillOutFunc',{}).get('frames',[]):
+        interesting={op['operation_name']for op in frame['operations']}&{'DestructBuff','BlockEvent'}
+        if not interesting:
+            continue
+        if not _event_predicate(e,frame['conditions'],row,predicate_state,context):
+            continue
+        if 'BlockEvent' in interesting:
+            raise ValueError('original_owned_Buff_SkillOut_blocked')
+        if 'DestructBuff' in interesting:
+            own.pop('11017',None)
+            if ride.get('native'):
+                packets.append(build_buff_remove(e.actor,11017,ride['serial']))
+            dismounted=True
+            break
+    if not dismounted:
+        return False
+    reconcile_fashion_ride(e,state,packets,dismount=True,stop_gallop=True)
+    from native_mount_flight import sync_equipment as sync_mount_flight
+    sync_mount_flight(e,state,context,packets)
+    return True

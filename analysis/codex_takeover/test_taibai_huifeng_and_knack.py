@@ -371,6 +371,42 @@ class TestTaibaiHuifengInstantCastAndKnack(unittest.TestCase):
             finally:
                 h.doCleanups()
 
+    def test_10_mounted_career_skill_cast_dismounts_and_clears_mount_buffs(self):
+        from unittest.mock import patch
+        from static.skill_semantics import test_taibai_current_area as public_fixture
+
+        with patch.dict(os.environ, {'TD_FAST_MOVEMENT': '1'}):
+            public_fixture.CurrentAreaTests.setUpClass()
+            h = public_fixture.CurrentAreaTests()
+            try:
+                f, w, e, _ = h.ready(None)
+                scope = (e.actor, w.map_id, w.scene, 0)
+                for spell, flow in ((16108001, 9801), (16105001, 9802), (16103001, 9803)):
+                    e.scope = scope
+                    st = e.fresh_state(scope)
+                    pk = []
+                    e.add_buff(st, e.actor, 11017, 0, pk, lifetime='scene')
+                    ride_ser = st['buffs'][str(e.actor)]['11017']['serial']
+                    e.add_buff(st, e.actor, 11018, 10000, pk)
+                    st['buffs'][str(e.actor)]['11018']['gallop_ride_serial'] = ride_ser
+                    e.add_buff(st, e.actor, 402394, 0, pk, lifetime='scene')
+                    e.state = st
+                    raw = public_fixture.spatial.public.fixture.request(spell, flow, f.f.target(), direction=0.0)
+                    self.assertIsNone(w.preflight(0x172, raw))
+                    out = f.skills.handle_request(0x172, raw)
+                    w.accepted(out)
+                    self.assertTrue(e.last_result['accepted'], f'spell {spell}: {e.last_result}')
+                    rem = [int.from_bytes(p[-4:], 'big') for p in out
+                           if len(p) >= 28 and int.from_bytes(p[4:8], 'big') == 0x162]
+                    own_after = e.state['buffs'].get(str(e.actor), {})
+                    for bid in (11017, 11018, 402394):
+                        self.assertIn(bid, rem, f'spell {spell} did not emit 0x162 for {bid}: {rem}')
+                        self.assertNotIn(str(bid), own_after)
+                    f.f.clock.now += 2.0
+                    w.accepted(f.skills.poll_replies())
+            finally:
+                h.doCleanups()
+
 
 if __name__ == '__main__':
     unittest.main()

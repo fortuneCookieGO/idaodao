@@ -1,0 +1,913 @@
+{
+  "19000421": {
+    "buff": 1900371,
+    "group": 1900371,
+    "level": 1,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.08)"
+    ],
+    "xinfa": 516
+  },
+  "19000422": {
+    "buff": 1900372,
+    "group": 1900371,
+    "level": 2,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.09)"
+    ],
+    "xinfa": 516
+  },
+  "19000423": {
+    "buff": 1900373,
+    "group": 1900371,
+    "level": 3,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.1)"
+    ],
+    "xinfa": 516
+  },
+  "19000424": {
+    "buff": 1900374,
+    "group": 1900371,
+    "level": 4,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.11)"
+    ],
+    "xinfa": 516
+  },
+  "19000425": {
+    "buff": 1900375,
+    "group": 1900371,
+    "level": 5,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.12)"
+    ],
+    "xinfa": 516
+  },
+  "19000426": {
+    "buff": 1900376,
+    "group": 1900371,
+    "level": 6,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.13)"
+    ],
+    "xinfa": 516
+  },
+  "19000427": {
+    "buff": 1900377,
+    "group": 1900371,
+    "level": 7,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.14)"
+    ],
+    "xinfa": 516
+  },
+  "19000428": {
+    "buff": 1900378,
+    "group": 1900371,
+    "level": 8,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.15)"
+    ],
+    "xinfa": 516
+  },
+  "19000429": {
+    "buff": 1900379,
+    "group": 1900371,
+    "level": 9,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.16)"
+    ],
+    "xinfa": 516
+  },
+  "19000430": {
+    "buff": 1900380,
+    "group": 1900371,
+    "level": 10,
+    "persist": [
+      "ModifyPrimeProperty(LiDao,Mul,0.17)"
+    ],
+    "xinfa": 516
+  },
+  "19000431": {
+    "buff": 1900381,
+    "group": 1900381,
+    "level": 1,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.08)"
+    ],
+    "xinfa": 517
+  },
+  "19000432": {
+    "buff": 1900382,
+    "group": 1900381,
+    "level": 2,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.09)"
+    ],
+    "xinfa": 517
+  },
+  "19000433": {
+    "buff": 1900383,
+    "group": 1900381,
+    "level": 3,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.1)"
+    ],
+    "xinfa": 517
+  },
+  "19000434": {
+    "buff": 1900384,
+    "group": 1900381,
+    "level": 4,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.11)"
+    ],
+    "xinfa": 517
+  },
+  "19000435": {
+    "buff": 1900385,
+    "group": 1900381,
+    "level": 5,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.12)"
+    ],
+    "xinfa": 517
+  },
+  "19000436": {
+    "buff": 1900386,
+    "group": 1900381,
+    "level": 6,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.13)"
+    ],
+    "xinfa": 517
+  },
+  "19000437": {
+    "buff": 1900387,
+    "group": 1900381,
+    "level": 7,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.14)"
+    ],
+    "xinfa": 517
+  },
+  "19000438": {
+    "buff": 1900388,
+    "group": 1900381,
+    "level": 8,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.15)"
+    ],
+    "xinfa": 517
+  },
+  "19000439": {
+    "buff": 1900389,
+    "group": 1900381,
+    "level": 9,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.16)"
+    ],
+    "xinfa": 517
+  },
+  "19000440": {
+    "buff": 1900390,
+    "group": 1900381,
+    "level": 10,
+    "persist": [
+      "ModifyPrimeProperty(YuanQi,Mul,0.17)"
+    ],
+    "xinfa": 517
+  },
+  "19000441": {
+    "buff": 1900391,
+    "group": 1900391,
+    "level": 1,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.08)"
+    ],
+    "xinfa": 518
+  },
+  "19000442": {
+    "buff": 1900392,
+    "group": 1900391,
+    "level": 2,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.09)"
+    ],
+    "xinfa": 518
+  },
+  "19000443": {
+    "buff": 1900393,
+    "group": 1900391,
+    "level": 3,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.1)"
+    ],
+    "xinfa": 518
+  },
+  "19000444": {
+    "buff": 1900394,
+    "group": 1900391,
+    "level": 4,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.11)"
+    ],
+    "xinfa": 518
+  },
+  "19000445": {
+    "buff": 1900395,
+    "group": 1900391,
+    "level": 5,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.12)"
+    ],
+    "xinfa": 518
+  },
+  "19000446": {
+    "buff": 1900396,
+    "group": 1900391,
+    "level": 6,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.13)"
+    ],
+    "xinfa": 518
+  },
+  "19000447": {
+    "buff": 1900397,
+    "group": 1900391,
+    "level": 7,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.14)"
+    ],
+    "xinfa": 518
+  },
+  "19000448": {
+    "buff": 1900398,
+    "group": 1900391,
+    "level": 8,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.15)"
+    ],
+    "xinfa": 518
+  },
+  "19000449": {
+    "buff": 1900399,
+    "group": 1900391,
+    "level": 9,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.16)"
+    ],
+    "xinfa": 518
+  },
+  "19000450": {
+    "buff": 1900400,
+    "group": 1900391,
+    "level": 10,
+    "persist": [
+      "ModifyPrimeProperty(GenGu,Mul,0.17)"
+    ],
+    "xinfa": 518
+  },
+  "19000401": {
+    "buff": 1900351,
+    "group": 1900351,
+    "level": 1,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.08)"
+    ],
+    "xinfa": 519
+  },
+  "19000402": {
+    "buff": 1900352,
+    "group": 1900351,
+    "level": 2,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.09)"
+    ],
+    "xinfa": 519
+  },
+  "19000403": {
+    "buff": 1900353,
+    "group": 1900351,
+    "level": 3,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.1)"
+    ],
+    "xinfa": 519
+  },
+  "19000404": {
+    "buff": 1900354,
+    "group": 1900351,
+    "level": 4,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.11)"
+    ],
+    "xinfa": 519
+  },
+  "19000405": {
+    "buff": 1900355,
+    "group": 1900351,
+    "level": 5,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.12)"
+    ],
+    "xinfa": 519
+  },
+  "19000406": {
+    "buff": 1900356,
+    "group": 1900351,
+    "level": 6,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.13)"
+    ],
+    "xinfa": 519
+  },
+  "19000407": {
+    "buff": 1900357,
+    "group": 1900351,
+    "level": 7,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.14)"
+    ],
+    "xinfa": 519
+  },
+  "19000408": {
+    "buff": 1900358,
+    "group": 1900351,
+    "level": 8,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.15)"
+    ],
+    "xinfa": 519
+  },
+  "19000409": {
+    "buff": 1900359,
+    "group": 1900351,
+    "level": 9,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.16)"
+    ],
+    "xinfa": 519
+  },
+  "19000410": {
+    "buff": 1900360,
+    "group": 1900351,
+    "level": 10,
+    "persist": [
+      "ModifyPrimeProperty(DongCha,Mul,0.17)"
+    ],
+    "xinfa": 519
+  },
+  "19000411": {
+    "buff": 1900361,
+    "group": 1900361,
+    "level": 1,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.08)"
+    ],
+    "xinfa": 520
+  },
+  "19000412": {
+    "buff": 1900362,
+    "group": 1900361,
+    "level": 2,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.09)"
+    ],
+    "xinfa": 520
+  },
+  "19000413": {
+    "buff": 1900363,
+    "group": 1900361,
+    "level": 3,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.1)"
+    ],
+    "xinfa": 520
+  },
+  "19000414": {
+    "buff": 1900364,
+    "group": 1900361,
+    "level": 4,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.11)"
+    ],
+    "xinfa": 520
+  },
+  "19000415": {
+    "buff": 1900365,
+    "group": 1900361,
+    "level": 5,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.12)"
+    ],
+    "xinfa": 520
+  },
+  "19000416": {
+    "buff": 1900366,
+    "group": 1900361,
+    "level": 6,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.13)"
+    ],
+    "xinfa": 520
+  },
+  "19000417": {
+    "buff": 1900367,
+    "group": 1900361,
+    "level": 7,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.14)"
+    ],
+    "xinfa": 520
+  },
+  "19000418": {
+    "buff": 1900368,
+    "group": 1900361,
+    "level": 8,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.15)"
+    ],
+    "xinfa": 520
+  },
+  "19000419": {
+    "buff": 1900369,
+    "group": 1900361,
+    "level": 9,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.16)"
+    ],
+    "xinfa": 520
+  },
+  "19000420": {
+    "buff": 1900370,
+    "group": 1900361,
+    "level": 10,
+    "persist": [
+      "ModifyPrimeProperty(ShenFa,Mul,0.17)"
+    ],
+    "xinfa": 520
+  },
+  "19000081": {
+    "buff": 19000081,
+    "group": 1900051,
+    "level": 1,
+    "persist": [
+      "ModifyProperty(XPMax,Add,100)"
+    ],
+    "xinfa": 505
+  },
+  "19000082": {
+    "buff": 19000082,
+    "group": 1900051,
+    "level": 2,
+    "persist": [
+      "ModifyProperty(XPMax,Add,200)"
+    ],
+    "xinfa": 505
+  },
+  "19000083": {
+    "buff": 19000083,
+    "group": 1900051,
+    "level": 3,
+    "persist": [
+      "ModifyProperty(XPMax,Add,300)"
+    ],
+    "xinfa": 505
+  },
+  "19000084": {
+    "buff": 19000084,
+    "group": 1900051,
+    "level": 4,
+    "persist": [
+      "ModifyProperty(XPMax,Add,400)"
+    ],
+    "xinfa": 505
+  },
+  "19000085": {
+    "buff": 19000085,
+    "group": 1900051,
+    "level": 5,
+    "persist": [
+      "ModifyProperty(XPMax,Add,500)"
+    ],
+    "xinfa": 505
+  },
+  "19000086": {
+    "buff": 19000086,
+    "group": 1900051,
+    "level": 6,
+    "persist": [
+      "ModifyProperty(XPMax,Add,600)"
+    ],
+    "xinfa": 505
+  },
+  "19000087": {
+    "buff": 19000087,
+    "group": 1900051,
+    "level": 7,
+    "persist": [
+      "ModifyProperty(XPMax,Add,700)"
+    ],
+    "xinfa": 505
+  },
+  "19000381": {
+    "buff": 19000381,
+    "group": 1900331,
+    "level": 1,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,110)",
+      "ModifyProperty(NeigongAtkMax,Add,110)"
+    ],
+    "xinfa": 515
+  },
+  "19000382": {
+    "buff": 19000382,
+    "group": 1900331,
+    "level": 2,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,120)",
+      "ModifyProperty(NeigongAtkMax,Add,120)"
+    ],
+    "xinfa": 515
+  },
+  "19000383": {
+    "buff": 19000383,
+    "group": 1900331,
+    "level": 3,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,130)",
+      "ModifyProperty(NeigongAtkMax,Add,130)"
+    ],
+    "xinfa": 515
+  },
+  "19000384": {
+    "buff": 19000384,
+    "group": 1900331,
+    "level": 4,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,140)",
+      "ModifyProperty(NeigongAtkMax,Add,140)"
+    ],
+    "xinfa": 515
+  },
+  "19000385": {
+    "buff": 19000385,
+    "group": 1900331,
+    "level": 5,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,150)",
+      "ModifyProperty(NeigongAtkMax,Add,150)"
+    ],
+    "xinfa": 515
+  },
+  "19000386": {
+    "buff": 19000386,
+    "group": 1900331,
+    "level": 6,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,160)",
+      "ModifyProperty(NeigongAtkMax,Add,160)"
+    ],
+    "xinfa": 515
+  },
+  "19000387": {
+    "buff": 19000387,
+    "group": 1900331,
+    "level": 7,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,170)",
+      "ModifyProperty(NeigongAtkMax,Add,170)"
+    ],
+    "xinfa": 515
+  },
+  "19000388": {
+    "buff": 19000388,
+    "group": 1900331,
+    "level": 8,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,180)",
+      "ModifyProperty(NeigongAtkMax,Add,180)"
+    ],
+    "xinfa": 515
+  },
+  "19000389": {
+    "buff": 19000389,
+    "group": 1900331,
+    "level": 9,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,190)",
+      "ModifyProperty(NeigongAtkMax,Add,190)"
+    ],
+    "xinfa": 515
+  },
+  "19000390": {
+    "buff": 19000390,
+    "group": 1900331,
+    "level": 10,
+    "persist": [
+      "ModifyProperty(NeigongAtkMin,Add,200)",
+      "ModifyProperty(NeigongAtkMax,Add,200)"
+    ],
+    "xinfa": 515
+  },
+  "19002261": {
+    "buff": 19002261,
+    "group": 1902261,
+    "level": 1,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,80)",
+      "ModifyProperty(WaigongDef,Add,80)"
+    ],
+    "xinfa": 513
+  },
+  "19002262": {
+    "buff": 19002262,
+    "group": 1902261,
+    "level": 2,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,160)",
+      "ModifyProperty(WaigongDef,Add,160)"
+    ],
+    "xinfa": 513
+  },
+  "19002263": {
+    "buff": 19002263,
+    "group": 1902261,
+    "level": 3,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,240)",
+      "ModifyProperty(WaigongDef,Add,240)"
+    ],
+    "xinfa": 513
+  },
+  "19002264": {
+    "buff": 19002264,
+    "group": 1902261,
+    "level": 4,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,320)",
+      "ModifyProperty(WaigongDef,Add,320)"
+    ],
+    "xinfa": 513
+  },
+  "19002265": {
+    "buff": 19002265,
+    "group": 1902261,
+    "level": 5,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,400)",
+      "ModifyProperty(WaigongDef,Add,400)"
+    ],
+    "xinfa": 513
+  },
+  "19002266": {
+    "buff": 19002266,
+    "group": 1902261,
+    "level": 6,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,480)",
+      "ModifyProperty(WaigongDef,Add,480)"
+    ],
+    "xinfa": 513
+  },
+  "19002267": {
+    "buff": 19002267,
+    "group": 1902261,
+    "level": 7,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,560)",
+      "ModifyProperty(WaigongDef,Add,560)"
+    ],
+    "xinfa": 513
+  },
+  "19002268": {
+    "buff": 19002268,
+    "group": 1902261,
+    "level": 8,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,640)",
+      "ModifyProperty(WaigongDef,Add,640)"
+    ],
+    "xinfa": 513
+  },
+  "19002269": {
+    "buff": 19002269,
+    "group": 1902261,
+    "level": 9,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,720)",
+      "ModifyProperty(WaigongDef,Add,720)"
+    ],
+    "xinfa": 513
+  },
+  "19002270": {
+    "buff": 19002270,
+    "group": 1902261,
+    "level": 10,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,800)",
+      "ModifyProperty(WaigongDef,Add,800)"
+    ],
+    "xinfa": 513
+  },
+  "19000038": {
+    "buff": 1900018,
+    "group": 1900018,
+    "level": 8,
+    "persist": [
+      "ModifyProperty(DmgEnhanceLvl,Add,50)"
+    ],
+    "xinfa": 501
+  },
+  "19000039": {
+    "buff": 1900019,
+    "group": 1900018,
+    "level": 9,
+    "persist": [
+      "ModifyProperty(DmgEnhanceLvl,Add,100)"
+    ],
+    "xinfa": 501
+  },
+  "19000040": {
+    "buff": 1900020,
+    "group": 1900018,
+    "level": 10,
+    "persist": [
+      "ModifyProperty(DmgEnhanceLvl,Add,110)"
+    ],
+    "xinfa": 501
+  },
+  "19002245": {
+    "buff": 1901928,
+    "group": 1901928,
+    "level": 1,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,10)"
+    ],
+    "xinfa": 602
+  },
+  "19002246": {
+    "buff": 1901929,
+    "group": 1901928,
+    "level": 2,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,20)"
+    ],
+    "xinfa": 602
+  },
+  "19002247": {
+    "buff": 1901930,
+    "group": 1901928,
+    "level": 3,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,30)"
+    ],
+    "xinfa": 602
+  },
+  "19002248": {
+    "buff": 1901931,
+    "group": 1901928,
+    "level": 4,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,40)"
+    ],
+    "xinfa": 602
+  },
+  "19002249": {
+    "buff": 1901932,
+    "group": 1901928,
+    "level": 5,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,50)"
+    ],
+    "xinfa": 602
+  },
+  "19002250": {
+    "buff": 1901933,
+    "group": 1901928,
+    "level": 6,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,60)"
+    ],
+    "xinfa": 602
+  },
+  "19002251": {
+    "buff": 1901934,
+    "group": 1901928,
+    "level": 7,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,70)"
+    ],
+    "xinfa": 602
+  },
+  "19002252": {
+    "buff": 1901935,
+    "group": 1901928,
+    "level": 8,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,80)"
+    ],
+    "xinfa": 602
+  },
+  "19002253": {
+    "buff": 1901936,
+    "group": 1901928,
+    "level": 9,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,90)"
+    ],
+    "xinfa": 602
+  },
+  "19000118": {
+    "buff": 19000118,
+    "group": 19000118,
+    "level": 8,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,25)"
+    ],
+    "xinfa": 508
+  },
+  "19000119": {
+    "buff": 19000119,
+    "group": 19000118,
+    "level": 9,
+    "persist": [
+      "ModifyProperty(NeigongAvoidDmgLvl,Add,50)"
+    ],
+    "xinfa": 508
+  },
+  "19000380": {
+    "buff": 1900330,
+    "group": 1900321,
+    "level": 10,
+    "persist": [
+      "ModifyProperty(NeigongDef,Add,50)"
+    ],
+    "xinfa": 611
+  },
+  "19000301": {
+    "buff": 19000301,
+    "group": 19000301,
+    "level": 1,
+    "persist": [
+      "ModifyProperty(XPRestore,Mul,0.5)"
+    ],
+    "xinfa": 512
+  },
+  "19000302": {
+    "buff": 19000302,
+    "group": 19000301,
+    "level": 2,
+    "persist": [
+      "ModifyProperty(XPRestore,Mul,0.8)"
+    ],
+    "xinfa": 512
+  },
+  "19000303": {
+    "buff": 19000303,
+    "group": 19000301,
+    "level": 3,
+    "persist": [
+      "ModifyProperty(XPRestore,Mul,1.1)"
+    ],
+    "xinfa": 512
+  },
+  "19000304": {
+    "buff": 19000304,
+    "group": 19000301,
+    "level": 4,
+    "persist": [
+      "ModifyProperty(XPRestore,Mul,1.4)"
+    ],
+    "xinfa": 512
+  },
+  "19000305": {
+    "buff": 19000305,
+    "group": 19000301,
+    "level": 5,
+    "persist": [
+      "ModifyProperty(XPRestore,Mul,1.7)"
+    ],
+    "xinfa": 512
+  },
+  "19000306": {
+    "buff": 19000306,
+    "group": 19000301,
+    "level": 6,
+    "persist": [
+      "ModifyProperty(XPRestore,Mul,2)"
+    ],
+    "xinfa": 512
+  },
+  "19000307": {
+    "buff": 19000307,
+    "group": 19000301,
+    "level": 7,
+    "persist": [
+      "ModifyProperty(XPRestore,Mul,2.3)"
+    ],
+    "xinfa": 512
+  }
+}

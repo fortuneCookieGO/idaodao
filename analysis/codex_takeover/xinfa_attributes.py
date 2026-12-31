@@ -120,7 +120,9 @@ def sources(progress,jingmai_progress):
                                    'node_attributes':dict(spec['node_attributes']),'weight':weights[int(slot)]})
                 continue
         for aid in ids:result.append({'source':'equipped','slot':int(slot),'attr_id':aid,'weight':weights[int(slot)]})
-    for slot,pos in progress.get('pages',{}).get(page,{}).items():
+    old_attached=progress.get('pages',{}).get(page,{})
+    old_positions={str(pos) for pos in old_attached.values()}
+    for slot,pos in old_attached.items():
         row=progress.get('bag',{}).get(str(pos))
         if not row:continue
         node_values=attributes_for_row(row)
@@ -130,6 +132,18 @@ def sources(progress,jingmai_progress):
         if any(primary):result.append({'source':'cultivated_primary','slot':int(slot),'primary':list(primary),'weight':weights[int(slot)]})
         # 522/523/525/526 潜修给的是多属性分组里的通用属性，不是五维数组。
         common=[(name,value) for name,value in common_attributes(row) if value]
+        if common:result.append({'source':'cultivated_common','slot':int(slot),'common':common,'weight':weights[int(slot)]})
+    for slot,pos in v2_attached.items():
+        v2_row=progress.get('new_bag',{}).get(str(pos))
+        if not v2_row:continue
+        src_pos=v2_row.get('source_position')
+        if src_pos is not None and str(src_pos) in old_positions:continue
+        src_row=catalog.v2_source_row(progress,v2_row)
+        if not src_row:continue
+        from xinfa_potential import common_attributes,primary_attributes
+        primary=primary_attributes(src_row)
+        if any(primary):result.append({'source':'cultivated_primary','slot':int(slot),'primary':list(primary),'weight':weights[int(slot)]})
+        common=[(name,value) for name,value in common_attributes(src_row) if value]
         if common:result.append({'source':'cultivated_common','slot':int(slot),'common':common,'weight':weights[int(slot)]})
     return {'slot_weights':weights,'sources':result}
 def attributes(progress,jingmai_progress):

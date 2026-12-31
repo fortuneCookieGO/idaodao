@@ -548,12 +548,16 @@ def _accept(w,packet):
     # All encodings, CAS and durable pool changes precede transient mob/ledger
     # installation. Public monsters already use scene-local HP/receipts.
     if area_quotes is not None:
-        w._install_hit(newstate,area_quotes,key,cast,accepted_identity(packet))
+        _hit_info=accepted_identity(packet)
+        w._install_hit(newstate,area_quotes,key,cast,_hit_info)
+        status.extend(w._xinfa_after_hit(area_quotes,key,_hit_info))
         assist_defeated=any(q.get('partner_assist') and q['partner_assist'][2][0]==0 for q in area_quotes)
         cast['hit']=bool(phase['last'] or assist_defeated)
         if assist_defeated:e.cancel('world_target_defeated')
     elif quote:
-        w._install_hit(newstate,[quote],key,cast,accepted_identity(packet))
+        _hit_info=accepted_identity(packet)
+        w._install_hit(newstate,[quote],key,cast,_hit_info)
+        status.extend(w._xinfa_after_hit([quote],key,_hit_info))
         assist=quote.get('partner_assist')
         defeated=quote['damage_plan']['killed'] or bool(assist and assist[2][0]==0)
         cast['hit']=bool(phase['last']or defeated)

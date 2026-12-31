@@ -1,0 +1,4969 @@
+{
+  "active": {
+    "19000001": {
+      "skill_id": 19000001,
+      "group": 19000001,
+      "name": "强破",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1900001,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 0.5
+      },
+      "kind": "self_buff"
+    },
+    "19000002": {
+      "skill_id": 19000002,
+      "group": 19000001,
+      "name": "强破",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1900002,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 0.6
+      },
+      "kind": "self_buff"
+    },
+    "19000003": {
+      "skill_id": 19000003,
+      "group": 19000001,
+      "name": "强破",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1900003,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 0.7
+      },
+      "kind": "self_buff"
+    },
+    "19000004": {
+      "skill_id": 19000004,
+      "group": 19000001,
+      "name": "强破",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1900004,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 0.8
+      },
+      "kind": "self_buff"
+    },
+    "19000005": {
+      "skill_id": 19000005,
+      "group": 19000001,
+      "name": "强破",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1900005,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 0.9
+      },
+      "kind": "self_buff"
+    },
+    "19000006": {
+      "skill_id": 19000006,
+      "group": 19000001,
+      "name": "强破",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1900006,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 1.0
+      },
+      "kind": "self_buff"
+    },
+    "19000007": {
+      "skill_id": 19000007,
+      "group": 19000001,
+      "name": "强破",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1900007,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 1.1
+      },
+      "kind": "self_buff"
+    },
+    "19000011": {
+      "skill_id": 19000011,
+      "group": 19000011,
+      "name": "调息",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 100,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "19000012": {
+      "skill_id": 19000012,
+      "group": 19000011,
+      "name": "调息",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 150,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "19000013": {
+      "skill_id": 19000013,
+      "group": 19000011,
+      "name": "调息",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 200,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "19000014": {
+      "skill_id": 19000014,
+      "group": 19000011,
+      "name": "调息",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 250,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "19000015": {
+      "skill_id": 19000015,
+      "group": 19000011,
+      "name": "调息",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 300,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "19000016": {
+      "skill_id": 19000016,
+      "group": 19000011,
+      "name": "调息",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 350,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "19000017": {
+      "skill_id": 19000017,
+      "group": 19000011,
+      "name": "调息",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 400,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "19000021": {
+      "skill_id": 19000021,
+      "group": 19000021,
+      "name": "固本",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 350
+      },
+      "kind": "instant_heal"
+    },
+    "19000022": {
+      "skill_id": 19000022,
+      "group": 19000021,
+      "name": "固本",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 525
+      },
+      "kind": "instant_heal"
+    },
+    "19000023": {
+      "skill_id": 19000023,
+      "group": 19000021,
+      "name": "固本",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 700
+      },
+      "kind": "instant_heal"
+    },
+    "19000024": {
+      "skill_id": 19000024,
+      "group": 19000021,
+      "name": "固本",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 875
+      },
+      "kind": "instant_heal"
+    },
+    "19000025": {
+      "skill_id": 19000025,
+      "group": 19000021,
+      "name": "固本",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1050
+      },
+      "kind": "instant_heal"
+    },
+    "19000026": {
+      "skill_id": 19000026,
+      "group": 19000021,
+      "name": "固本",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1225
+      },
+      "kind": "instant_heal"
+    },
+    "19000027": {
+      "skill_id": 19000027,
+      "group": 19000021,
+      "name": "固本",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1400
+      },
+      "kind": "instant_heal"
+    },
+    "19000041": {
+      "skill_id": 19000041,
+      "group": 19000041,
+      "name": "天惩",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900021,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 200
+      },
+      "kind": "xp_max_buff"
+    },
+    "19000042": {
+      "skill_id": 19000042,
+      "group": 19000041,
+      "name": "天惩",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900022,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 250
+      },
+      "kind": "xp_max_buff"
+    },
+    "19000043": {
+      "skill_id": 19000043,
+      "group": 19000041,
+      "name": "天惩",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900023,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 300
+      },
+      "kind": "xp_max_buff"
+    },
+    "19000044": {
+      "skill_id": 19000044,
+      "group": 19000041,
+      "name": "天惩",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900024,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 350
+      },
+      "kind": "xp_max_buff"
+    },
+    "19000045": {
+      "skill_id": 19000045,
+      "group": 19000041,
+      "name": "天惩",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900025,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 400
+      },
+      "kind": "xp_max_buff"
+    },
+    "19000046": {
+      "skill_id": 19000046,
+      "group": 19000041,
+      "name": "天惩",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900026,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 450
+      },
+      "kind": "xp_max_buff"
+    },
+    "19000047": {
+      "skill_id": 19000047,
+      "group": 19000041,
+      "name": "天惩",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900027,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 500
+      },
+      "kind": "xp_max_buff"
+    },
+    "19000051": {
+      "skill_id": 19000051,
+      "group": 19000051,
+      "name": "天威",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900031,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.1
+      },
+      "kind": "self_buff"
+    },
+    "19000052": {
+      "skill_id": 19000052,
+      "group": 19000051,
+      "name": "天威",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900032,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.2
+      },
+      "kind": "self_buff"
+    },
+    "19000053": {
+      "skill_id": 19000053,
+      "group": 19000051,
+      "name": "天威",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900033,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.3
+      },
+      "kind": "self_buff"
+    },
+    "19000054": {
+      "skill_id": 19000054,
+      "group": 19000051,
+      "name": "天威",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900034,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.4
+      },
+      "kind": "self_buff"
+    },
+    "19000055": {
+      "skill_id": 19000055,
+      "group": 19000051,
+      "name": "天威",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900035,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.5
+      },
+      "kind": "self_buff"
+    },
+    "19000056": {
+      "skill_id": 19000056,
+      "group": 19000051,
+      "name": "天威",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900036,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.6
+      },
+      "kind": "self_buff"
+    },
+    "19000057": {
+      "skill_id": 19000057,
+      "group": 19000051,
+      "name": "天威",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1900037,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.7
+      },
+      "kind": "self_buff"
+    },
+    "19000091": {
+      "skill_id": 19000091,
+      "group": 19000091,
+      "name": "天行",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1900061,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.02
+      },
+      "kind": "self_buff"
+    },
+    "19000092": {
+      "skill_id": 19000092,
+      "group": 19000091,
+      "name": "天行",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1900062,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.04
+      },
+      "kind": "self_buff"
+    },
+    "19000093": {
+      "skill_id": 19000093,
+      "group": 19000091,
+      "name": "天行",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1900063,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.06
+      },
+      "kind": "self_buff"
+    },
+    "19000094": {
+      "skill_id": 19000094,
+      "group": 19000091,
+      "name": "天行",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1900064,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.08
+      },
+      "kind": "self_buff"
+    },
+    "19000095": {
+      "skill_id": 19000095,
+      "group": 19000091,
+      "name": "天行",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1900065,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.1
+      },
+      "kind": "self_buff"
+    },
+    "19000096": {
+      "skill_id": 19000096,
+      "group": 19000091,
+      "name": "天行",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1900066,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.12
+      },
+      "kind": "self_buff"
+    },
+    "19000097": {
+      "skill_id": 19000097,
+      "group": 19000091,
+      "name": "天行",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1900067,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.14
+      },
+      "kind": "self_buff"
+    },
+    "19000111": {
+      "skill_id": 19000111,
+      "group": 19000111,
+      "name": "回春",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 600,
+        "neigong_factor": 1.05
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000112": {
+      "skill_id": 19000112,
+      "group": 19000111,
+      "name": "回春",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 800,
+        "neigong_factor": 1.3
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000113": {
+      "skill_id": 19000113,
+      "group": 19000111,
+      "name": "回春",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1000,
+        "neigong_factor": 1.55
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000114": {
+      "skill_id": 19000114,
+      "group": 19000111,
+      "name": "回春",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1200,
+        "neigong_factor": 1.8
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000115": {
+      "skill_id": 19000115,
+      "group": 19000111,
+      "name": "回春",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1400,
+        "neigong_factor": 2.05
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000116": {
+      "skill_id": 19000116,
+      "group": 19000111,
+      "name": "回春",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1600,
+        "neigong_factor": 2.3
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000117": {
+      "skill_id": 19000117,
+      "group": 19000111,
+      "name": "回春",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1800,
+        "neigong_factor": 2.55
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000118": {
+      "skill_id": 19000118,
+      "group": 19000111,
+      "name": "轩辕·回春",
+      "level": 8,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 2000,
+        "neigong_factor": 2.8
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000119": {
+      "skill_id": 19000119,
+      "group": 19000111,
+      "name": "轩辕·回春",
+      "level": 9,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 2200,
+        "neigong_factor": 3.05
+      },
+      "kind": "inner_atk_heal"
+    },
+    "19000171": {
+      "skill_id": 19000171,
+      "group": 19000171,
+      "name": "培元",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 200
+      },
+      "kind": "mana_restore"
+    },
+    "19000172": {
+      "skill_id": 19000172,
+      "group": 19000171,
+      "name": "培元",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 250
+      },
+      "kind": "mana_restore"
+    },
+    "19000173": {
+      "skill_id": 19000173,
+      "group": 19000171,
+      "name": "培元",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 300
+      },
+      "kind": "mana_restore"
+    },
+    "19000174": {
+      "skill_id": 19000174,
+      "group": 19000171,
+      "name": "培元",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 350
+      },
+      "kind": "mana_restore"
+    },
+    "19000175": {
+      "skill_id": 19000175,
+      "group": 19000171,
+      "name": "培元",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 400
+      },
+      "kind": "mana_restore"
+    },
+    "19000176": {
+      "skill_id": 19000176,
+      "group": 19000171,
+      "name": "培元",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 450
+      },
+      "kind": "mana_restore"
+    },
+    "19000177": {
+      "skill_id": 19000177,
+      "group": 19000171,
+      "name": "培元",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 500
+      },
+      "kind": "mana_restore"
+    },
+    "19000181": {
+      "skill_id": 19000181,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900101,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 100
+      },
+      "kind": "self_buff"
+    },
+    "19000182": {
+      "skill_id": 19000182,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900102,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 200
+      },
+      "kind": "self_buff"
+    },
+    "19000183": {
+      "skill_id": 19000183,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900103,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 300
+      },
+      "kind": "self_buff"
+    },
+    "19000184": {
+      "skill_id": 19000184,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900104,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 400
+      },
+      "kind": "self_buff"
+    },
+    "19000185": {
+      "skill_id": 19000185,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900105,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 500
+      },
+      "kind": "self_buff"
+    },
+    "19000186": {
+      "skill_id": 19000186,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900106,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 600
+      },
+      "kind": "self_buff"
+    },
+    "19000187": {
+      "skill_id": 19000187,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900107,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 700
+      },
+      "kind": "self_buff"
+    },
+    "19000188": {
+      "skill_id": 19000188,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 8,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900108,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 800
+      },
+      "kind": "self_buff"
+    },
+    "19000189": {
+      "skill_id": 19000189,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 9,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900109,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 900
+      },
+      "kind": "self_buff"
+    },
+    "19000190": {
+      "skill_id": 19000190,
+      "group": 19000181,
+      "name": "焚血",
+      "level": 10,
+      "cw_eff": 0,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1900110,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 1000
+      },
+      "kind": "self_buff"
+    },
+    "19000221": {
+      "skill_id": 19000221,
+      "group": 19000221,
+      "name": "无执",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 300000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "19000222": {
+      "skill_id": 19000222,
+      "group": 19000221,
+      "name": "无执",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 270000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "19000223": {
+      "skill_id": 19000223,
+      "group": 19000221,
+      "name": "无执",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 240000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "19000224": {
+      "skill_id": 19000224,
+      "group": 19000221,
+      "name": "无执",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 210000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "19000225": {
+      "skill_id": 19000225,
+      "group": 19000221,
+      "name": "无执",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "19000226": {
+      "skill_id": 19000226,
+      "group": 19000221,
+      "name": "无执",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 150000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "19000227": {
+      "skill_id": 19000227,
+      "group": 19000221,
+      "name": "无执",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 120000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "19000291": {
+      "skill_id": 19000291,
+      "group": 19000291,
+      "name": "借命",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1900211,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 1000
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "19000292": {
+      "skill_id": 19000292,
+      "group": 19000291,
+      "name": "借命",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1900212,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 1400
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "19000293": {
+      "skill_id": 19000293,
+      "group": 19000291,
+      "name": "借命",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1900213,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 1800
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "19000294": {
+      "skill_id": 19000294,
+      "group": 19000291,
+      "name": "借命",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1900214,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 2200
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "19000295": {
+      "skill_id": 19000295,
+      "group": 19000291,
+      "name": "借命",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1900215,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 2600
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "19000296": {
+      "skill_id": 19000296,
+      "group": 19000291,
+      "name": "借命",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1900216,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 3000
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "19000297": {
+      "skill_id": 19000297,
+      "group": 19000291,
+      "name": "借命",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1900217,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 3400
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "19001101": {
+      "skill_id": 19001101,
+      "group": 19001101,
+      "name": "狮吼",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 0.53,
+        "dingli_factor": 1.35,
+        "slow_buff_id": 1900071,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "19001102": {
+      "skill_id": 19001102,
+      "group": 19001101,
+      "name": "狮吼",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 0.61,
+        "dingli_factor": 1.5,
+        "slow_buff_id": 1900072,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "19001103": {
+      "skill_id": 19001103,
+      "group": 19001101,
+      "name": "狮吼",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 0.69,
+        "dingli_factor": 1.65,
+        "slow_buff_id": 1900073,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "19001104": {
+      "skill_id": 19001104,
+      "group": 19001101,
+      "name": "狮吼",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 0.77,
+        "dingli_factor": 1.8,
+        "slow_buff_id": 1900074,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "19001105": {
+      "skill_id": 19001105,
+      "group": 19001101,
+      "name": "狮吼",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 0.85,
+        "dingli_factor": 1.95,
+        "slow_buff_id": 1900075,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "19001106": {
+      "skill_id": 19001106,
+      "group": 19001101,
+      "name": "狮吼",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 0.93,
+        "dingli_factor": 2.1,
+        "slow_buff_id": 1900076,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "19001107": {
+      "skill_id": 19001107,
+      "group": 19001101,
+      "name": "狮吼",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 1.01,
+        "dingli_factor": 2.25,
+        "slow_buff_id": 1900077,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "19002291": {
+      "skill_id": 19002291,
+      "group": 19002291,
+      "name": "安身",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 1.2
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "19002292": {
+      "skill_id": 19002292,
+      "group": 19002291,
+      "name": "安身",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 1.4
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "19002293": {
+      "skill_id": 19002293,
+      "group": 19002291,
+      "name": "安身",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 1.6
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "19002294": {
+      "skill_id": 19002294,
+      "group": 19002291,
+      "name": "安身",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 1.8
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "19002295": {
+      "skill_id": 19002295,
+      "group": 19002291,
+      "name": "安身",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 2.0
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "19002296": {
+      "skill_id": 19002296,
+      "group": 19002291,
+      "name": "安身",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 2.2
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "19002297": {
+      "skill_id": 19002297,
+      "group": 19002291,
+      "name": "安身",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 2.4
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "19002701": {
+      "skill_id": 19002701,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 1,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902401,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.05,
+        "atk_factor": 0.68,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002702": {
+      "skill_id": 19002702,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 2,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902402,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.06,
+        "atk_factor": 0.76,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002703": {
+      "skill_id": 19002703,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 3,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902403,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.07,
+        "atk_factor": 0.84,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002704": {
+      "skill_id": 19002704,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 4,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902404,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.08,
+        "atk_factor": 0.92,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002705": {
+      "skill_id": 19002705,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 5,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902405,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.1,
+        "atk_factor": 1.0,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002706": {
+      "skill_id": 19002706,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 6,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902406,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.12,
+        "atk_factor": 1.08,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002707": {
+      "skill_id": 19002707,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 7,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902407,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.14,
+        "atk_factor": 1.16,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002708": {
+      "skill_id": 19002708,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 8,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902408,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.16,
+        "atk_factor": 1.24,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002709": {
+      "skill_id": 19002709,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 9,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902409,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.18,
+        "atk_factor": 1.32,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "19002710": {
+      "skill_id": 19002710,
+      "group": 19002701,
+      "name": "点血截脉",
+      "level": 10,
+      "cw_eff": 0,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902410,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.2,
+        "atk_factor": 1.4,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "190000071": {
+      "skill_id": 190000071,
+      "group": 190000071,
+      "name": "强破",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1902505,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 1.033
+      },
+      "kind": "self_buff"
+    },
+    "190000072": {
+      "skill_id": 190000072,
+      "group": 190000072,
+      "name": "强破",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1902506,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 1.066
+      },
+      "kind": "self_buff"
+    },
+    "190000073": {
+      "skill_id": 190000073,
+      "group": 190000073,
+      "name": "强破",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1902507,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 1.1
+      },
+      "kind": "self_buff"
+    },
+    "190000074": {
+      "skill_id": 190000074,
+      "group": 190000074,
+      "name": "强破",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 20000,
+      "cast_ms": 0,
+      "behavior_id": 2110000,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 1902508,
+      "duration_ms": 20000,
+      "params": {
+        "dingli_mul_add": 1.1
+      },
+      "kind": "self_buff"
+    },
+    "190000171": {
+      "skill_id": 190000171,
+      "group": 190000171,
+      "name": "调息",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 120,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "190000172": {
+      "skill_id": 190000172,
+      "group": 190000172,
+      "name": "调息",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 240,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "190000173": {
+      "skill_id": 190000173,
+      "group": 190000173,
+      "name": "调息",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 400,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "190000174": {
+      "skill_id": 190000174,
+      "group": 190000174,
+      "name": "调息",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 15000,
+      "cast_ms": 11000,
+      "behavior_id": 2103001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 50,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "tick_heal": 400,
+        "tick_xp_cost": 10,
+        "ticks": 10
+      },
+      "kind": "channeled_heal"
+    },
+    "190000271": {
+      "skill_id": 190000271,
+      "group": 190000271,
+      "name": "固本",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 420
+      },
+      "kind": "instant_heal"
+    },
+    "190000272": {
+      "skill_id": 190000272,
+      "group": 190000272,
+      "name": "固本",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 840
+      },
+      "kind": "instant_heal"
+    },
+    "190000273": {
+      "skill_id": 190000273,
+      "group": 190000273,
+      "name": "固本",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1400
+      },
+      "kind": "instant_heal"
+    },
+    "190000274": {
+      "skill_id": 190000274,
+      "group": 190000274,
+      "name": "固本",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 30000,
+      "cast_ms": 0,
+      "behavior_id": 19000001,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 150,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1400
+      },
+      "kind": "instant_heal"
+    },
+    "190000471": {
+      "skill_id": 190000471,
+      "group": 190000471,
+      "name": "天惩",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1902500,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 150
+      },
+      "kind": "xp_max_buff"
+    },
+    "190000472": {
+      "skill_id": 190000472,
+      "group": 190000472,
+      "name": "天惩",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1902501,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 300
+      },
+      "kind": "xp_max_buff"
+    },
+    "190000473": {
+      "skill_id": 190000473,
+      "group": 190000473,
+      "name": "天惩",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1902502,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 500
+      },
+      "kind": "xp_max_buff"
+    },
+    "190000474": {
+      "skill_id": 190000474,
+      "group": 190000474,
+      "name": "天惩",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1902503,
+      "duration_ms": 900000,
+      "params": {
+        "xp_max_add": 500
+      },
+      "kind": "xp_max_buff"
+    },
+    "190000571": {
+      "skill_id": 190000571,
+      "group": 190000571,
+      "name": "天威",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1902491,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.21
+      },
+      "kind": "self_buff"
+    },
+    "190000572": {
+      "skill_id": 190000572,
+      "group": 190000572,
+      "name": "天威",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1902492,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.42
+      },
+      "kind": "self_buff"
+    },
+    "190000573": {
+      "skill_id": 190000573,
+      "group": 190000573,
+      "name": "天威",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1902493,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.7
+      },
+      "kind": "self_buff"
+    },
+    "190000574": {
+      "skill_id": 190000574,
+      "group": 190000574,
+      "name": "天威",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 200,
+      "buff_id": 1902494,
+      "duration_ms": 30000,
+      "params": {
+        "shayi_dmg_mul_add": 0.7
+      },
+      "kind": "self_buff"
+    },
+    "190000971": {
+      "skill_id": 190000971,
+      "group": 190000971,
+      "name": "天行",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1902481,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.042
+      },
+      "kind": "self_buff"
+    },
+    "190000972": {
+      "skill_id": 190000972,
+      "group": 190000972,
+      "name": "天行",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1902482,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.084
+      },
+      "kind": "self_buff"
+    },
+    "190000973": {
+      "skill_id": 190000973,
+      "group": 190000973,
+      "name": "天行",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1902483,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.14
+      },
+      "kind": "self_buff"
+    },
+    "190000974": {
+      "skill_id": 190000974,
+      "group": 190000974,
+      "name": "天行",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 19000003,
+      "select_model": 2,
+      "select_range": 3000.0,
+      "xp_cost": 375,
+      "buff_id": 1902484,
+      "duration_ms": 30000,
+      "params": {
+        "atk_mul": 0.14
+      },
+      "kind": "self_buff"
+    },
+    "190001191": {
+      "skill_id": 190001191,
+      "group": 190001191,
+      "name": "轩辕·回春",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 600,
+        "neigong_factor": 0.9
+      },
+      "kind": "inner_atk_heal"
+    },
+    "190001192": {
+      "skill_id": 190001192,
+      "group": 190001192,
+      "name": "轩辕·回春",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 1200,
+        "neigong_factor": 1.6
+      },
+      "kind": "inner_atk_heal"
+    },
+    "190001193": {
+      "skill_id": 190001193,
+      "group": 190001193,
+      "name": "轩辕·回春",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 2000,
+        "neigong_factor": 2.5
+      },
+      "kind": "inner_atk_heal"
+    },
+    "190001194": {
+      "skill_id": 190001194,
+      "group": 190001194,
+      "name": "轩辕·回春",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 2113001,
+      "select_model": 9,
+      "select_range": 1000.0,
+      "xp_cost": 100,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "heal_flat": 2400,
+        "neigong_factor": 2.8
+      },
+      "kind": "inner_atk_heal"
+    },
+    "190001771": {
+      "skill_id": 190001771,
+      "group": 190001771,
+      "name": "培元",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 150
+      },
+      "kind": "mana_restore"
+    },
+    "190001772": {
+      "skill_id": 190001772,
+      "group": 190001772,
+      "name": "培元",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 300
+      },
+      "kind": "mana_restore"
+    },
+    "190001773": {
+      "skill_id": 190001773,
+      "group": 190001773,
+      "name": "培元",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 500
+      },
+      "kind": "mana_restore"
+    },
+    "190001774": {
+      "skill_id": 190001774,
+      "group": 190001774,
+      "name": "培元",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "mana_restore": 500
+      },
+      "kind": "mana_restore"
+    },
+    "190001901": {
+      "skill_id": 190001901,
+      "group": 190001901,
+      "name": "焚血",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902540,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 300
+      },
+      "kind": "self_buff"
+    },
+    "190001902": {
+      "skill_id": 190001902,
+      "group": 190001902,
+      "name": "焚血",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902541,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 600
+      },
+      "kind": "self_buff"
+    },
+    "190001903": {
+      "skill_id": 190001903,
+      "group": 190001903,
+      "name": "焚血",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902542,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 1000
+      },
+      "kind": "self_buff"
+    },
+    "190001904": {
+      "skill_id": 190001904,
+      "group": 190001904,
+      "name": "焚血",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 60000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902543,
+      "duration_ms": 20000,
+      "params": {
+        "neigong_atk_add": 1600
+      },
+      "kind": "self_buff"
+    },
+    "190002271": {
+      "skill_id": 190002271,
+      "group": 190002271,
+      "name": "无执",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 240000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "190002272": {
+      "skill_id": 190002272,
+      "group": 190002272,
+      "name": "无执",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "190002273": {
+      "skill_id": 190002273,
+      "group": 190002273,
+      "name": "无执",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 120000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "190002274": {
+      "skill_id": 190002274,
+      "group": 190002274,
+      "name": "无执",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 120000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 200,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "clear_buff_id": 3302
+      },
+      "kind": "clear_buff"
+    },
+    "190002971": {
+      "skill_id": 190002971,
+      "group": 190002971,
+      "name": "借命",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1902425,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 1020
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "190002972": {
+      "skill_id": 190002972,
+      "group": 190002972,
+      "name": "借命",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1902426,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 2040
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "190002973": {
+      "skill_id": 190002973,
+      "group": 190002973,
+      "name": "借命",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1902427,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 3400
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "190002974": {
+      "skill_id": 190002974,
+      "group": 190002974,
+      "name": "借命",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 90000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 300,
+      "buff_id": 1902428,
+      "duration_ms": 20000,
+      "params": {
+        "max_hp_add": 3400
+      },
+      "kind": "jieming_hp_buff"
+    },
+    "190011071": {
+      "skill_id": 190011071,
+      "group": 190011071,
+      "name": "狮吼",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 1902566,
+      "duration_ms": 2000,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 0.55,
+        "dingli_factor": 1.3,
+        "slow_buff_id": 1900072,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "190011072": {
+      "skill_id": 190011072,
+      "group": 190011072,
+      "name": "狮吼",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 1902567,
+      "duration_ms": 2000,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 0.85,
+        "dingli_factor": 1.7,
+        "slow_buff_id": 1900074,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "190011073": {
+      "skill_id": 190011073,
+      "group": 190011073,
+      "name": "狮吼",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 1902568,
+      "duration_ms": 2000,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 1.15,
+        "dingli_factor": 2.2,
+        "slow_buff_id": 1900076,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "190011074": {
+      "skill_id": 190011074,
+      "group": 190011074,
+      "name": "狮吼",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 3000,
+      "cast_ms": 1000,
+      "behavior_id": 2110000,
+      "select_model": 3,
+      "select_range": 1000.0,
+      "xp_cost": 350,
+      "buff_id": 1902569,
+      "duration_ms": 2000,
+      "params": {
+        "radius_cm": 1000.0,
+        "atk_factor": 1.25,
+        "dingli_factor": 2.4,
+        "slow_buff_id": 1900078,
+        "slow_ms": 6000
+      },
+      "kind": "aoe_shihou"
+    },
+    "190022971": {
+      "skill_id": 190022971,
+      "group": 190022971,
+      "name": "安身",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 1.0
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "190022972": {
+      "skill_id": 190022972,
+      "group": 190022972,
+      "name": "安身",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 1.6
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "190022973": {
+      "skill_id": 190022973,
+      "group": 190022973,
+      "name": "安身",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 2.4
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "190022974": {
+      "skill_id": 190022974,
+      "group": 190022974,
+      "name": "安身",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 600000,
+      "cast_ms": 0,
+      "behavior_id": 0,
+      "select_model": 0,
+      "select_range": 0.0,
+      "xp_cost": 500,
+      "buff_id": 0,
+      "duration_ms": 0,
+      "params": {
+        "radius_cm": 800.0,
+        "delay_s": 2.5,
+        "atk_factor": 2.8
+      },
+      "kind": "summon_puppet_boom"
+    },
+    "190027101": {
+      "skill_id": 190027101,
+      "group": 190027101,
+      "name": "点血截脉",
+      "level": 1,
+      "cw_eff": 1,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902595,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.066,
+        "atk_factor": 0.76,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "190027102": {
+      "skill_id": 190027102,
+      "group": 190027102,
+      "name": "点血截脉",
+      "level": 1,
+      "cw_eff": 2,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902596,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.132,
+        "atk_factor": 0.92,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "190027103": {
+      "skill_id": 190027103,
+      "group": 190027103,
+      "name": "点血截脉",
+      "level": 1,
+      "cw_eff": 3,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902597,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.2,
+        "atk_factor": 1.08,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    },
+    "190027104": {
+      "skill_id": 190027104,
+      "group": 190027104,
+      "name": "点血截脉",
+      "level": 1,
+      "cw_eff": 4,
+      "cd_ms": 180000,
+      "cast_ms": 0,
+      "behavior_id": 19002701,
+      "select_model": 1,
+      "select_range": 0.0,
+      "xp_cost": 0,
+      "buff_id": 1902598,
+      "duration_ms": 30000,
+      "params": {
+        "max_hp_mul": -0.2,
+        "atk_factor": 2.877,
+        "range_cm": 1500.0
+      },
+      "kind": "target_dianxue"
+    }
+  },
+  "passive": {
+    "19000031": {
+      "skill_id": 19000031,
+      "name": "乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.3
+    },
+    "19000032": {
+      "skill_id": 19000032,
+      "name": "乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.35
+    },
+    "19000033": {
+      "skill_id": 19000033,
+      "name": "乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.4
+    },
+    "19000034": {
+      "skill_id": 19000034,
+      "name": "乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.45
+    },
+    "19000035": {
+      "skill_id": 19000035,
+      "name": "乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.5
+    },
+    "19000036": {
+      "skill_id": 19000036,
+      "name": "乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.6
+    },
+    "19000037": {
+      "skill_id": 19000037,
+      "name": "乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.7
+    },
+    "19000038": {
+      "skill_id": 19000038,
+      "name": "三界·乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.8
+    },
+    "19000039": {
+      "skill_id": 19000039,
+      "name": "三界·乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.9
+    },
+    "19000040": {
+      "skill_id": 19000040,
+      "name": "三界·乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.9
+    },
+    "19000061": {
+      "skill_id": 19000061,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 1,
+      "ruyan_mul": 0.05
+    },
+    "19000062": {
+      "skill_id": 19000062,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 2,
+      "ruyan_mul": 0.1
+    },
+    "19000063": {
+      "skill_id": 19000063,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 3,
+      "ruyan_mul": 0.15
+    },
+    "19000064": {
+      "skill_id": 19000064,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 4,
+      "ruyan_mul": 0.2
+    },
+    "19000065": {
+      "skill_id": 19000065,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 5,
+      "ruyan_mul": 0.25
+    },
+    "19000066": {
+      "skill_id": 19000066,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 6,
+      "ruyan_mul": 0.3
+    },
+    "19000067": {
+      "skill_id": 19000067,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 7,
+      "ruyan_mul": 0.35
+    },
+    "19000141": {
+      "skill_id": 19000141,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.02
+    },
+    "19000142": {
+      "skill_id": 19000142,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.03
+    },
+    "19000143": {
+      "skill_id": 19000143,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.04
+    },
+    "19000144": {
+      "skill_id": 19000144,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.05
+    },
+    "19000145": {
+      "skill_id": 19000145,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.06
+    },
+    "19000146": {
+      "skill_id": 19000146,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.07
+    },
+    "19000147": {
+      "skill_id": 19000147,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.08
+    },
+    "19000148": {
+      "skill_id": 19000148,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.09
+    },
+    "19000149": {
+      "skill_id": 19000149,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.1
+    },
+    "19000150": {
+      "skill_id": 19000150,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.11
+    },
+    "19000151": {
+      "skill_id": 19000151,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 105,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "19000152": {
+      "skill_id": 19000152,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 100,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "19000153": {
+      "skill_id": 19000153,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 95,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "19000154": {
+      "skill_id": 19000154,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 90,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "19000155": {
+      "skill_id": 19000155,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 85,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "19000156": {
+      "skill_id": 19000156,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 80,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "19000157": {
+      "skill_id": 19000157,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 75,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "19000191": {
+      "skill_id": 19000191,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.05,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "19000192": {
+      "skill_id": 19000192,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.06,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "19000193": {
+      "skill_id": 19000193,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.07,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "19000194": {
+      "skill_id": 19000194,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.08,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "19000195": {
+      "skill_id": 19000195,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.09,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "19000196": {
+      "skill_id": 19000196,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.1,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "19000197": {
+      "skill_id": 19000197,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.11,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "19000211": {
+      "skill_id": 19000211,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 200
+    },
+    "19000212": {
+      "skill_id": 19000212,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 250
+    },
+    "19000213": {
+      "skill_id": 19000213,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 300
+    },
+    "19000214": {
+      "skill_id": 19000214,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 350
+    },
+    "19000215": {
+      "skill_id": 19000215,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 400
+    },
+    "19000216": {
+      "skill_id": 19000216,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 450
+    },
+    "19000217": {
+      "skill_id": 19000217,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 500
+    },
+    "19000231": {
+      "skill_id": 19000231,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 26
+    },
+    "19000232": {
+      "skill_id": 19000232,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 32
+    },
+    "19000233": {
+      "skill_id": 19000233,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 38
+    },
+    "19000234": {
+      "skill_id": 19000234,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 44
+    },
+    "19000235": {
+      "skill_id": 19000235,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 50
+    },
+    "19000236": {
+      "skill_id": 19000236,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 56
+    },
+    "19000237": {
+      "skill_id": 19000237,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 62
+    },
+    "19000261": {
+      "skill_id": 19000261,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 150,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "19000262": {
+      "skill_id": 19000262,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 200,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "19000263": {
+      "skill_id": 19000263,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 250,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "19000264": {
+      "skill_id": 19000264,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 300,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "19000265": {
+      "skill_id": 19000265,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 350,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "19000266": {
+      "skill_id": 19000266,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 400,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "19000267": {
+      "skill_id": 19000267,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 450,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "19000331": {
+      "skill_id": 19000331,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 50,
+      "tick_atk_pct": 0.055,
+      "duration_s": 10,
+      "heal_reduction": 0.1,
+      "buff_id": 1900261
+    },
+    "19000332": {
+      "skill_id": 19000332,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 50,
+      "tick_atk_pct": 0.055,
+      "duration_s": 10,
+      "heal_reduction": 0.2,
+      "buff_id": 1900261
+    },
+    "19000333": {
+      "skill_id": 19000333,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 70,
+      "tick_atk_pct": 0.06,
+      "duration_s": 10,
+      "heal_reduction": 0.3,
+      "buff_id": 1900261
+    },
+    "19000334": {
+      "skill_id": 19000334,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 90,
+      "tick_atk_pct": 0.065,
+      "duration_s": 10,
+      "heal_reduction": 0.4,
+      "buff_id": 1900261
+    },
+    "19000335": {
+      "skill_id": 19000335,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 120,
+      "tick_atk_pct": 0.07,
+      "duration_s": 10,
+      "heal_reduction": 0.5,
+      "buff_id": 1900261
+    },
+    "19000336": {
+      "skill_id": 19000336,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 140,
+      "tick_atk_pct": 0.075,
+      "duration_s": 10,
+      "heal_reduction": 0.6,
+      "buff_id": 1900261
+    },
+    "19000337": {
+      "skill_id": 19000337,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 160,
+      "tick_atk_pct": 0.08,
+      "duration_s": 10,
+      "heal_reduction": 0.7,
+      "buff_id": 1900261
+    },
+    "19000338": {
+      "skill_id": 19000338,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 180,
+      "tick_atk_pct": 0.085,
+      "duration_s": 10,
+      "heal_reduction": 0.8,
+      "buff_id": 1900261
+    },
+    "19000339": {
+      "skill_id": 19000339,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 200,
+      "tick_atk_pct": 0.09,
+      "duration_s": 10,
+      "heal_reduction": 0.9,
+      "buff_id": 1900261
+    },
+    "19000340": {
+      "skill_id": 19000340,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 220,
+      "tick_atk_pct": 0.095,
+      "duration_s": 10,
+      "heal_reduction": 0.95,
+      "buff_id": 1900261
+    },
+    "19000351": {
+      "skill_id": 19000351,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.01
+    },
+    "19000352": {
+      "skill_id": 19000352,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.02
+    },
+    "19000353": {
+      "skill_id": 19000353,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.03
+    },
+    "19000354": {
+      "skill_id": 19000354,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.04
+    },
+    "19000355": {
+      "skill_id": 19000355,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.05
+    },
+    "19000356": {
+      "skill_id": 19000356,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.06
+    },
+    "19000357": {
+      "skill_id": 19000357,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.07
+    },
+    "19000358": {
+      "skill_id": 19000358,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.08
+    },
+    "19000359": {
+      "skill_id": 19000359,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.09
+    },
+    "19000360": {
+      "skill_id": 19000360,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.1
+    },
+    "19000361": {
+      "skill_id": 19000361,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.094
+    },
+    "19000362": {
+      "skill_id": 19000362,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.108
+    },
+    "19000363": {
+      "skill_id": 19000363,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.122
+    },
+    "19000364": {
+      "skill_id": 19000364,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.136
+    },
+    "19000365": {
+      "skill_id": 19000365,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.15
+    },
+    "19000366": {
+      "skill_id": 19000366,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.164
+    },
+    "19000367": {
+      "skill_id": 19000367,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.178
+    },
+    "19000368": {
+      "skill_id": 19000368,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.192
+    },
+    "19000369": {
+      "skill_id": 19000369,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.206
+    },
+    "19000370": {
+      "skill_id": 19000370,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.22
+    },
+    "19000371": {
+      "skill_id": 19000371,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 4,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000372": {
+      "skill_id": 19000372,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 5,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000373": {
+      "skill_id": 19000373,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 6,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000374": {
+      "skill_id": 19000374,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 7,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000375": {
+      "skill_id": 19000375,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 8,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000376": {
+      "skill_id": 19000376,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 9,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000377": {
+      "skill_id": 19000377,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 10,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000378": {
+      "skill_id": 19000378,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 11,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000379": {
+      "skill_id": 19000379,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 12,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000380": {
+      "skill_id": 19000380,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 12,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "19000701": {
+      "skill_id": 19000701,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.06
+    },
+    "19000702": {
+      "skill_id": 19000702,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.07
+    },
+    "19000703": {
+      "skill_id": 19000703,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.08
+    },
+    "19000704": {
+      "skill_id": 19000704,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.09
+    },
+    "19000705": {
+      "skill_id": 19000705,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.1
+    },
+    "19000706": {
+      "skill_id": 19000706,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.11
+    },
+    "19000707": {
+      "skill_id": 19000707,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.12
+    },
+    "19000708": {
+      "skill_id": 19000708,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.13
+    },
+    "19000709": {
+      "skill_id": 19000709,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.14
+    },
+    "19000710": {
+      "skill_id": 19000710,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.15
+    },
+    "19002271": {
+      "skill_id": 19002271,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 4455,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "19002272": {
+      "skill_id": 19002272,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 4650,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "19002273": {
+      "skill_id": 19002273,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 4845,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "19002274": {
+      "skill_id": 19002274,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 5040,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "19002275": {
+      "skill_id": 19002275,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 5235,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "19002276": {
+      "skill_id": 19002276,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 5430,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "19002277": {
+      "skill_id": 19002277,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 6000,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "19002281": {
+      "skill_id": 19002281,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 900,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002282": {
+      "skill_id": 19002282,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 1300,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002283": {
+      "skill_id": 19002283,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 1700,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002284": {
+      "skill_id": 19002284,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 2100,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002285": {
+      "skill_id": 19002285,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 2500,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002286": {
+      "skill_id": 19002286,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 2900,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002287": {
+      "skill_id": 19002287,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 3300,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002288": {
+      "skill_id": 19002288,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 3700,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002289": {
+      "skill_id": 19002289,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 4100,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002290": {
+      "skill_id": 19002290,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 4500,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "19002301": {
+      "skill_id": 19002301,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 1.28,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002302": {
+      "skill_id": 19002302,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 1.46,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002303": {
+      "skill_id": 19002303,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 1.64,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002304": {
+      "skill_id": 19002304,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 1.82,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002305": {
+      "skill_id": 19002305,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 2.0,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002306": {
+      "skill_id": 19002306,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 2.18,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002307": {
+      "skill_id": 19002307,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 2.36,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002308": {
+      "skill_id": 19002308,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 2.54,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002309": {
+      "skill_id": 19002309,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 2.72,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002310": {
+      "skill_id": 19002310,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 2.9,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "19002501": {
+      "skill_id": 19002501,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.51,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002502": {
+      "skill_id": 19002502,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.57,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002503": {
+      "skill_id": 19002503,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.63,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002504": {
+      "skill_id": 19002504,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.69,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002505": {
+      "skill_id": 19002505,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.75,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002506": {
+      "skill_id": 19002506,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.81,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002507": {
+      "skill_id": 19002507,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.87,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002508": {
+      "skill_id": 19002508,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.93,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002509": {
+      "skill_id": 19002509,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.99,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "19002510": {
+      "skill_id": 19002510,
+      "name": "飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 1.05,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "190000401": {
+      "skill_id": 190000401,
+      "name": "三界·乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.27
+    },
+    "190000402": {
+      "skill_id": 190000402,
+      "name": "三界·乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.54
+    },
+    "190000403": {
+      "skill_id": 190000403,
+      "name": "三界·乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.9
+    },
+    "190000404": {
+      "skill_id": 190000404,
+      "name": "三界·乘弱",
+      "kind": "chengruo_low_hp_crit",
+      "target_hp_lt": 0.1,
+      "crit_damage_add": 0.9
+    },
+    "190000671": {
+      "skill_id": 190000671,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 2,
+      "ruyan_mul": 0.1
+    },
+    "190000672": {
+      "skill_id": 190000672,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 4,
+      "ruyan_mul": 0.2
+    },
+    "190000673": {
+      "skill_id": 190000673,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 7,
+      "ruyan_mul": 0.35
+    },
+    "190000674": {
+      "skill_id": 190000674,
+      "name": "无休",
+      "kind": "wuxiu_qinggong_mana",
+      "zhuifeng_flat": 7,
+      "ruyan_mul": 0.35
+    },
+    "190001501": {
+      "skill_id": 190001501,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.033
+    },
+    "190001502": {
+      "skill_id": 190001502,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.066
+    },
+    "190001503": {
+      "skill_id": 190001503,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.11
+    },
+    "190001504": {
+      "skill_id": 190001504,
+      "name": "损心",
+      "kind": "sunxin_broken_dingli_dmg",
+      "dmg_mul_add": 0.17
+    },
+    "190001571": {
+      "skill_id": 190001571,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 100,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "190001572": {
+      "skill_id": 190001572,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 85,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "190001573": {
+      "skill_id": 190001573,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 75,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "190001574": {
+      "skill_id": 190001574,
+      "name": "烈镖",
+      "kind": "liebiao_dart_knockdown",
+      "cd_s": 75,
+      "control_s": 2.0,
+      "buff_id": 1900140
+    },
+    "190001971": {
+      "skill_id": 190001971,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 1.5,
+      "hp_pct_per_s": 0.033,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "190001972": {
+      "skill_id": 190001972,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 3.0,
+      "hp_pct_per_s": 0.066,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "190001973": {
+      "skill_id": 190001973,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.11,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "190001974": {
+      "skill_id": 190001974,
+      "name": "龟息",
+      "kind": "guixi_cheat_death",
+      "duration_s": 5.0,
+      "hp_pct_per_s": 0.11,
+      "cd_s": 1800.0,
+      "buff_id": 1900121
+    },
+    "190002171": {
+      "skill_id": 190002171,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 150
+    },
+    "190002172": {
+      "skill_id": 190002172,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 300
+    },
+    "190002173": {
+      "skill_id": 190002173,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 500
+    },
+    "190002174": {
+      "skill_id": 190002174,
+      "name": "无惜",
+      "kind": "wuxi_wunian_atk",
+      "atk_add": 500
+    },
+    "190002371": {
+      "skill_id": 190002371,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 25
+    },
+    "190002372": {
+      "skill_id": 190002372,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 45
+    },
+    "190002373": {
+      "skill_id": 190002373,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 65
+    },
+    "190002374": {
+      "skill_id": 190002374,
+      "name": "饮杀",
+      "kind": "yinsha_kill_xp",
+      "xp_restore": 80
+    },
+    "190002671": {
+      "skill_id": 190002671,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 140,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "190002672": {
+      "skill_id": 190002672,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 270,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "190002673": {
+      "skill_id": 190002673,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 450,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "190002674": {
+      "skill_id": 190002674,
+      "name": "饮武",
+      "kind": "yinwu_crit_hot",
+      "total_heal": 450,
+      "duration_s": 10.0,
+      "buff_id": 1900191
+    },
+    "190003401": {
+      "skill_id": 190003401,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 66,
+      "tick_atk_pct": 0.029,
+      "duration_s": 10,
+      "heal_reduction": 0.314,
+      "buff_id": 1900261
+    },
+    "190003402": {
+      "skill_id": 190003402,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 132,
+      "tick_atk_pct": 0.058,
+      "duration_s": 10,
+      "heal_reduction": 0.57,
+      "buff_id": 1900261
+    },
+    "190003403": {
+      "skill_id": 190003403,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 220,
+      "tick_atk_pct": 0.095,
+      "duration_s": 10,
+      "heal_reduction": 0.95,
+      "buff_id": 1900261
+    },
+    "190003404": {
+      "skill_id": 190003404,
+      "name": "僵滞",
+      "kind": "jiangzhi_dart_dot",
+      "tick_flat": 220,
+      "tick_atk_pct": 0.095,
+      "duration_s": 15,
+      "heal_reduction": 0.95,
+      "buff_id": 1900261
+    },
+    "190003601": {
+      "skill_id": 190003601,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.033
+    },
+    "190003602": {
+      "skill_id": 190003602,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.066
+    },
+    "190003603": {
+      "skill_id": 190003603,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.1
+    },
+    "190003604": {
+      "skill_id": 190003604,
+      "name": "蓄锐",
+      "kind": "xurui_low_hp_dr",
+      "hp_lt": 0.5,
+      "damage_reduction": 0.112
+    },
+    "190003701": {
+      "skill_id": 190003701,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.07
+    },
+    "190003702": {
+      "skill_id": 190003702,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.14
+    },
+    "190003703": {
+      "skill_id": 190003703,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.22
+    },
+    "190003704": {
+      "skill_id": 190003704,
+      "name": "绝杀",
+      "kind": "juesha_low_hp_dmg",
+      "max_dmg_mul_add": 0.28
+    },
+    "190003801": {
+      "skill_id": 190003801,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 4,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "190003802": {
+      "skill_id": 190003802,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 8,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "190003803": {
+      "skill_id": 190003803,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 12,
+      "xp_restore": 0,
+      "cd_s": 1.0
+    },
+    "190003804": {
+      "skill_id": 190003804,
+      "name": "复定",
+      "kind": "fuding_block_dingli",
+      "dingli_restore": 12,
+      "xp_restore": 4,
+      "cd_s": 1.0
+    },
+    "190007101": {
+      "skill_id": 190007101,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.045
+    },
+    "190007102": {
+      "skill_id": 190007102,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.09
+    },
+    "190007103": {
+      "skill_id": 190007103,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.15
+    },
+    "190007104": {
+      "skill_id": 190007104,
+      "name": "去病",
+      "kind": "qubing_heal_received",
+      "heal_mul_add": 0.15
+    },
+    "190022771": {
+      "skill_id": 190022771,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 1800,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "190022772": {
+      "skill_id": 190022772,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 3600,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "190022773": {
+      "skill_id": 190022773,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 6000,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "190022774": {
+      "skill_id": 190022774,
+      "name": "复苏",
+      "kind": "fusu_low_hp_hot",
+      "hp_threshold": 0.2,
+      "duration_s": 15,
+      "total_heal": 6000,
+      "cd_s": 120,
+      "buff_id": 19002271
+    },
+    "190022901": {
+      "skill_id": 190022901,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 1350,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "190022902": {
+      "skill_id": 190022902,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 2700,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "190022903": {
+      "skill_id": 190022903,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 4500,
+      "damage_to_shield": 0.18,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "190022904": {
+      "skill_id": 190022904,
+      "name": "刑天",
+      "kind": "xingtian_crit_shield",
+      "shield_cap": 4500,
+      "damage_to_shield": 0.2232,
+      "duration_s": 30.0,
+      "buff_id": 3376
+    },
+    "190023101": {
+      "skill_id": 190023101,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 1.0,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "190023102": {
+      "skill_id": 190023102,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 1.8,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "190023103": {
+      "skill_id": 190023103,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 2.8,
+      "pve_mult": 2.0,
+      "buff_id": 1902001
+    },
+    "190023104": {
+      "skill_id": 190023104,
+      "name": "凤舞",
+      "kind": "fengwu_hit_aoe",
+      "proc_chance": 0.25,
+      "cd_s": 300.0,
+      "radius_cm": 600.0,
+      "atk_factor": 4.2,
+      "pve_mult": 2.6,
+      "buff_id": 1902001
+    },
+    "190025101": {
+      "skill_id": 190025101,
+      "name": "天外飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.35,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "190025102": {
+      "skill_id": 190025102,
+      "name": "天外飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 0.65,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "190025103": {
+      "skill_id": 190025103,
+      "name": "天外飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 1.05,
+      "finisher_atk_factor": 0.0,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    },
+    "190025104": {
+      "skill_id": 190025104,
+      "name": "天外飞仙",
+      "kind": "feixian_stack_shayi",
+      "max_stacks": 50,
+      "radius_cm": 350.0,
+      "ticks": 6,
+      "interval_s": 0.5,
+      "tick_atk_factor": 1.05,
+      "finisher_atk_factor": 3.2,
+      "stack_buff_id": 1902211,
+      "cd_s": 60.0
+    }
+  }
+}

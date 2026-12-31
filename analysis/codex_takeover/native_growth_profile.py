@@ -210,7 +210,7 @@ def compose_profile(base,state,*,cultivation=None,shenbing=None,equipped=None,id
     from gift_attr_food_mobao_rules import state_sources as gift_state_sources
     sources.extend(gift_state_sources(state,_attr_now,profile['primary']))
     from xinfa_passive_buff_rules import add_sources as xinfa_passive_add_sources
-    sources.extend(xinfa_passive_add_sources(progress))
+    sources.extend(xinfa_passive_add_sources(progress.get('xinfa',{})))
     achievement_attributes=set();title_refs={};primary_title_refs={}
     if getattr(state,'achievements',None):
         from achievement_progress import attribute_sources
@@ -276,7 +276,7 @@ def compose_profile(base,state,*,cultivation=None,shenbing=None,equipped=None,id
         sources.extend(music['sources'])
     profile=apply_sources(profile,sources)
     from xinfa_passive_buff_rules import project as xinfa_passive_project
-    profile=xinfa_passive_project(profile,progress)
+    profile=xinfa_passive_project(profile,progress.get('xinfa',{}))
     if title_refs:profile['_title_wear_buffs']=title_refs
     from xinfa_skills import equipped_skills
     learned=equipped_skills(progress.get('xinfa',{}))
@@ -308,7 +308,10 @@ def compose_profile(base,state,*,cultivation=None,shenbing=None,equipped=None,id
     if identity_core.get('identities'):
         from identity_effects import deco_ids
         identity_deco=deco_ids(identity_core)
-    profile['deco_ids']=list(merge_deco_ids(base.get('deco_ids',()),*[row['deco_ids'] for row in hearts],knack,identity_deco))
+    from native_xinfa_combat import xinfa_potential_deco_ids
+    xinfa_deco=xinfa_potential_deco_ids(progress.get('xinfa',{}))
+    profile['deco_ids']=list(merge_deco_ids(base.get('deco_ids',()),*[row['deco_ids'] for row in hearts],knack,identity_deco,xinfa_deco))
+    profile['_xinfa_potential_deco_ids']=list(xinfa_deco)
     profile['_identity_deco_ids']=list(identity_deco)
     profile['_identity_active_skills']=identity_mods['active_pending'] if identity_mods else []
     profile['_knack_deco_ids']=knack

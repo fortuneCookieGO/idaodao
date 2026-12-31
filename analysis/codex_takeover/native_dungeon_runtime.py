@@ -1813,6 +1813,9 @@ class DungeonRuntime:
                 show_native_damage_if_missing(self.terrain,(self.mall.actor,ctx['map_id'],self.scene,self.instance),replacement)
             if b is self.boss and self.wudu_tracking and not(dedicated is not None and dedicated.action.external_wudu):
                 result.extend(self.wudu_tracking.after_hit(key[0],plan))
+            xinfa_combat=getattr(self.c,'xinfa_combat',None)
+            if xinfa_combat is not None:
+                result.extend(xinfa_combat.on_player_hit(spell,plan,target_actor=b['actor'],dungeon=self,is_shayi=bool((key[0]//10000)%10==4)))
             self.emit('dungeon_player_hit',instance=self.instance,stage=self.index+1,spell=key[0],resolved=spell,damage=plan['damage'],hp=b['hp'],dingli=b['dingli'],policy=POLICY)
             if reflected:result.append(build_unit_powers(self.mall.actor,hp=self.store.state.powers[0]))
             if plan['killed']:
@@ -3017,6 +3020,18 @@ class DungeonRuntime:
                 changes[3]=final_dingli
             plan=dict(plan,damage=incoming.feedback_damage,new_hp=incoming.hp_after,
                 new_dingli=final_dingli,killed=incoming.killed)
+            xinfa_combat=getattr(self.c,'xinfa_combat',None)
+            xinfa_incoming_packets=[]
+            if xinfa_combat is not None and incoming.feedback_damage>=0:
+                _xf_blocked=bool(any(h.get('blocked') for h in plan.get('hits',())))
+                _xf_adj,_xf_ov,xinfa_incoming_packets=xinfa_combat.apply_incoming(
+                    incoming.feedback_damage,self.store.state.powers[0],blocked=_xf_blocked)
+                if _xf_ov is not None:
+                    plan=dict(plan,damage=_xf_adj,new_hp=_xf_ov,killed=False)
+                elif _xf_adj!=incoming.feedback_damage:
+                    _xf_cur,_xf_max=self.store.state.powers[0]
+                    _xf_nhp=(max(0,_xf_cur-_xf_adj),_xf_max)
+                    plan=dict(plan,damage=_xf_adj,new_hp=_xf_nhp,killed=_xf_nhp[0]==0)
             document_control=self.document_control.prepare(sid,plan,incoming,position,environment=environment)
             from native_dungeon_zongjing import GunHit, Zongjing
             if type(environment) is GunHit:
@@ -3064,6 +3079,7 @@ class DungeonRuntime:
                     damage=damage,current_hp=plan['new_hp'][0],maximum_hp=plan['new_hp'][1],critical=int(any(h['critical'] for h in plan['hits']))))
             else:packets=[build_cast_visual_probe(sid,visual_actor,self.flow,routine=routine,caster_direction=direction)]
             packets.append(build_unit_powers(self.mall.actor,dingli=plan['new_dingli']))
+            if xinfa_incoming_packets:packets.extend(xinfa_incoming_packets)
             if document_control is not None:packets=document_control.feedback(packets)
             proposed=god.replace_state(self.store.state,incoming)if god and not fourth else copy_store_draft(self.store.state)
             proposed.powers[0]=tuple(plan['new_hp'])

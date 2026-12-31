@@ -504,6 +504,8 @@ def authority(r,action,proposal):
     mp,cd,career_recast=career_charge_metadata(e,proposal,mp,cd,context);recast=recast or career_recast
     from native_zhenpai_recast import charge_metadata as town_charge_metadata
     mp,cd,town_recast=town_charge_metadata(e,proposal,mp,cd);recast=recast or town_recast;now=action_now(r)
+    if mp>0 and getattr(e,'xinfa_combat',None) is not None:
+        mp=e.xinfa_combat.adjust_qinggong_mana(sid,mp)
     if not recast and now<r.cooldowns.get(r._cd_key(sid),0):raise ValueError('cooldown')
     from native_career_cast_bridge import check_release_hold
     check_release_hold(e,r,sid,recast=recast)

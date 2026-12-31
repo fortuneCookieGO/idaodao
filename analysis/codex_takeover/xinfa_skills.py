@@ -17,31 +17,36 @@ def cost_rows():
     return {r['id']:r for r in json.loads(path.read_text('utf-8'))}
 
 def equipped_skills(progress):
-    """Learned skills exposed by equipped hearts: main old heart skills plus all equipped V2 Chengwu skills."""
-    page=str(progress.get('page',0));oldpos=progress.get('pages',{}).get(page,{}).get('0')
-    modern_attached=progress.get('pages_new',{}).get(page,{})
-    if oldpos is not None and '0' in modern_attached:raise ValueError('主心法槽来源冲突')
-    if oldpos is not None:
-        row=progress.get('bag',{}).get(str(oldpos))
-        if row is None:raise ValueError('主心法未收藏')
-        known=metadata();result=[]
+    """Learned skills exposed by equipped hearts: all equipped old hearts + V2 source skills + V2 Chengwu skills."""
+    from xinfa_catalog import v2_source_row
+    page=str(progress.get('page',0))
+    old_attached=progress.get('pages',{}).get(page,{}) or {}
+    modern_attached=progress.get('pages_new',{}).get(page,{}) or {}
+    if '0' in old_attached and '0' in modern_attached:raise ValueError('主心法槽来源冲突')
+    known=metadata();result=[];seen=set()
+    def _add(sid):
+        if sid not in known:raise ValueError('心法技能身份缺失')
+        if sid not in seen:seen.add(sid);result.append(sid)
+    bag=progress.get('bag',{}) or {}
+    for skey in sorted(old_attached.keys(),key=lambda x:int(x)):
+        row=bag.get(str(old_attached[skey]))
+        if row is None:raise ValueError('已装用心法未收藏')
         for sid in row.get('skills',[]):
-            if sid not in known:raise ValueError('主心法技能身份缺失')
-            result.append(sid)
-        return result
-    if modern_attached:
-        nb=progress.get('new_bag',{});result=[];seen=set()
-        for skey in sorted(modern_attached.keys(),key=lambda x:int(x)):
-            row=nb.get(str(modern_attached[skey]))
-            if row is None:raise ValueError('已装用的新心法背包项缺失')
-            for sid,level in zip(row.get('cw_ids',[]),row.get('cw_efficiency',[])):
-                if not sid:continue
-                found=[r for r in rows('XinFa2ChengwuSkillMapTable') if integer(r,'m_nSrcXinfaID')==sid and integer(r,'m_nEfficiencyLevel')==level]
-                if len(found)!=1:raise ValueError('承武技能映射未核验')
-                msid=integer(found[0],'m_nSkillID')
-                if msid not in seen:seen.add(msid);result.append(msid)
-        return result
-    return []
+            _add(sid)
+    nb=progress.get('new_bag',{}) or {}
+    for skey in sorted(modern_attached.keys(),key=lambda x:int(x)):
+        row=nb.get(str(modern_attached[skey]))
+        if row is None:raise ValueError('已装用的新心法背包项缺失')
+        src_row=v2_source_row(progress,row)
+        if src_row is not None:
+            for sid in src_row.get('skills',[]):
+                _add(sid)
+        for sid,level in zip(row.get('cw_ids',[]),row.get('cw_efficiency',[])):
+            if not sid:continue
+            found=[r for r in rows('XinFa2ChengwuSkillMapTable') if integer(r,'m_nSrcXinfaID')==sid and integer(r,'m_nEfficiencyLevel')==level]
+            if len(found)!=1:raise ValueError('承武技能映射未核验')
+            _add(integer(found[0],'m_nSkillID'))
+    return result
 def quote(role,progress,request,wall_now):
     new=copy.deepcopy(progress);pos=request['position'];sid=request['skill_id']
     row=new.get('bag',{}).get(str(pos))

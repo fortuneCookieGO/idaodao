@@ -1516,6 +1516,7 @@ class WorldMobRuntime:
             if cast.get('charge_failed'):result.extend(extra);continue
             if newstate is not None:
                 extra.extend(self._install_hit(newstate,quotes,key,cast,info)or[])
+                extra.extend(self._xinfa_after_hit(quotes,key,info))
                 if feedback[0] is not packet:
                     from npc_terrain import show_native_damage_if_missing
                     show_native_damage_if_missing(self.terrain,(self.mall.actor,self.map_id,self.scene,0),feedback[0])
@@ -1817,6 +1818,17 @@ class WorldMobRuntime:
         cast['hit']=True
 
         return [*tracking_packets,*install_owner(self,wind)]
+
+    def _xinfa_after_hit(self,quotes,key,info):
+        xinfa_combat=getattr(self.c,'xinfa_combat',None)
+        if xinfa_combat is None or key is None or not quotes:
+            return []
+        out=[];is_shayi=bool((key[0]//10000)%10==4)
+        sid=info['skill_id'] if isinstance(info,dict) and 'skill_id' in info else key[0]
+        for q in quotes:
+            out.extend(xinfa_combat.on_player_hit(
+                sid,q['damage_plan'],target_actor=q['target'],world_mobs=self,is_shayi=is_shayi))
+        return out
 
     def _capture_deaths(self,world):
         from world_experience_state import capture

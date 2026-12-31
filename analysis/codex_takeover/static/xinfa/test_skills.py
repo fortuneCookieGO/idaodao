@@ -31,4 +31,25 @@ class SkillTests(unittest.TestCase):
   for level,sid in [(30,19000031),(130,19000011),(130,19000033),(130,1)]:
    with self.assertRaises(ValueError):quote({'level':level},p,{'position':0,'skill_id':sid},0)
   self.assertEqual(p,old)
+ def test_v2_equipped_exposes_both_source_and_chengwu_skills(self):
+  from xinfa_skills import equipped_skills
+  prog={
+   'page':0,'pages':{'0':{}},
+   'pages_new':{'0':{'1':47,'2':81,'3':15,'4':22}},
+   'bag':{
+    '37':{'id':525,'skills':[19002510]},
+    '36':{'id':526,'skills':[19002710]},
+    '38':{'id':523,'skills':[19002310]},
+    '41':{'id':519,'skills':[19000410]},
+   },
+   'new_bag':{
+    '47':{'id':2009,'source_id':525,'source_position':37,'cw_ids':[517],'cw_efficiency':[4]},
+    '81':{'id':2010,'source_id':526,'source_position':36,'cw_ids':[520],'cw_efficiency':[4]},
+    '15':{'id':2007,'source_id':523,'source_position':38,'cw_ids':[516],'cw_efficiency':[4]},
+    '22':{'id':2004,'source_id':519,'source_position':41,'cw_ids':[518],'cw_efficiency':[4]},
+   },
+  }
+  sks=equipped_skills(prog)
+  for expected in (19002510,19002710,19002310,19000410,190004404,190004204,190004304,190004504):
+   self.assertIn(expected,sks)
 if __name__=='__main__':unittest.main()

@@ -817,6 +817,62 @@ class TestJubaopenAndJingui(unittest.TestCase):
         bad_slots = [struct.unpack_from('>iIi', b_bad, 13 + i * 12) for i in range(5)]
         self.assertEqual(bad_slots[1][:2], (3, 500))
 
+    def test_10_lingshi_continue_refine_while_pending(self):
+        import copy
+        import native_lingshi_gold as lg
+        from native_lingshi_catalog import enum_quality, tables
+
+        gold_t = next(t for t in tables()['LingshiTable'] if enum_quality(t['eQualityType']) == 4)
+        tid = int(gold_t['iItemId'])
+        ext0 = lg._ext(tid)
+        role_base = {
+            'actor_id': self.actor, 'level': 130, 'bag_slots': 60, 'lingshi_seed': b'lingshi-cont-1',
+            'lingshi_power_for_item': lambda t, e: 2800 + e['refine'],
+            'equipped': [],
+            'inventory': [
+                {'guid': 10, 'template_id': tid, 'container': 2, 'position': 0, 'flags': 1, 'lingshi': copy.deepcopy(ext0)},
+                {'guid': 11, 'template_id': tid, 'container': 2, 'position': 1, 'flags': 1, 'lingshi': copy.deepcopy(ext0)},
+            ],
+        }
+        prog = {}
+        q_id1 = lg.quote(role_base, prog, {'action': 'identify', 'guid': 10}, 1)
+        role_base['inventory'][0]['lingshi'] = q_id1['equipment_updates'][0]['lingshi']
+        prog = q_id1['progress']
+        q_id2 = lg.quote(role_base, prog, {'action': 'identify', 'guid': 11}, 2)
+        role_base['inventory'][1]['lingshi'] = q_id2['equipment_updates'][0]['lingshi']
+        prog = q_id2['progress']
+
+        item10 = role_base['inventory'].pop(0)
+        item10['container'] = 52
+        item10['position'] = 5
+        role_base['equipped'].append(item10)
+
+        # First 5x refine_start enters pending_refine
+        q1 = lg.quote(role_base, prog, {'action': 'refine_start', 'container': 52, 'slot': 5, 'multi': True}, 3)
+        role1 = copy.deepcopy(role_base)
+        role1['equipped'][0]['lingshi'] = q1['equipment_updates'][0]['lingshi']
+        prog1 = q1['progress']
+        self.assertEqual(role1['equipped'][0]['lingshi']['refining'], 1)
+        self.assertEqual(prog1['pending_refine']['guid'], 10)
+
+        # Clicking 继续淬灵 on the SAME pending item overwrites preview cleanly
+        q2 = lg.quote(role1, prog1, {'action': 'refine_start', 'container': 52, 'slot': 5, 'multi': True}, 4)
+        prog2 = q2['progress']
+        self.assertEqual(prog2['pending_refine']['guid'], 10)
+        self.assertEqual(prog2['gold_serial'], prog1['gold_serial'] + 1)
+        self.assertEqual(q2['materials'], q1['materials'])
+        second_refine = prog2['pending_refine']['new']['refine']
+
+        # Refining a DIFFERENT item while guid=10 is pending is still blocked
+        with self.assertRaises(ValueError):
+            lg.quote(role1, prog2, {'action': 'refine_start', 'container': 2, 'slot': 1, 'multi': False}, 5)
+
+        # Confirming keeps the second preview and clears refining=0
+        q3 = lg.quote(role1, prog2, {'action': 'refine_confirm', 'container': 52, 'slot': 5, 'use_new': True}, 6)
+        self.assertNotIn('pending_refine', q3['progress'])
+        self.assertEqual(q3['equipment_updates'][0]['lingshi']['refining'], 0)
+        self.assertEqual(q3['equipment_updates'][0]['lingshi']['refine'], second_refine)
+
 
 if __name__ == '__main__':
     unittest.main()
