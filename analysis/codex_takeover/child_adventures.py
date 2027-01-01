@@ -238,8 +238,10 @@ def collect_cards(store, proposed, count):
 def accept_quests(child, quest_ids, now, children):
     if child['growth'][0] != 2:
         raise PurchaseError('师妹出师后可安排任务。')
-    ids = [qid for qid in quest_ids if qid]
-    if not ids or len(ids) != len(set(ids)):
+    # 真实客户端会把当前选中的那一个任务 ID 填进 3 个槽位（例如 8,8,8），
+    # 这并不表示要同时派三份相同任务；按顺序去重后开始实际选中的任务。
+    ids = list(dict.fromkeys(qid for qid in quest_ids if qid))
+    if not ids:
         raise PurchaseError('请选择不同的师妹任务。')
     if any(not entry[3] for entry in child['quest']['entries']):
         raise PurchaseError('师妹还有未完成的任务。')

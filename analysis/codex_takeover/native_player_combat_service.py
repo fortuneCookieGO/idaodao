@@ -10,7 +10,7 @@ from native_player_combat_relation import Relations,ROOT,Rejected
 from native_social import free_war_combat_sides
 from native_purchase_store import purchase_save_guard
 from native_player_combat_transfer import Transfers,Prepared,TransferRejected,UncommittedStoreError,Packet as TransferPacket
-from fashion_youyu_effects import _profile_hash
+from fashion_youyu_effects import _profile_hash,_profile_hash_cached
 from native_player_combat_phase import preflight_source,prepare_source,validate_source,finish_source,validate_result
 from native_player_combat_skills import CHANGSHENG_HIGH, WUDU_PHOENIX, LEAVES, SHENDAO_XIAO
 from native_player_combat_incoming import preflight_snapshot,attack_facts,Unsupported
@@ -143,7 +143,7 @@ class Owner:
     def _snapshot(self):
         e=self.entry;w=self.host;powers=dict(w.c.active[1].bag.effect_handler.powers);powers.update(w.store.state.powers)
         # 不把自然流逝的clock或新地形采样计入保留态；技能状态、资源与RNG必须保持。
-        return dict(scope=(e.actor,w.map_id,w.scene,self.c.instance_id),profile_sha=_profile_hash(e.profile),
+        return dict(scope=(e.actor,w.map_id,w.scene,self.c.instance_id),profile_sha=_profile_hash_cached(e.profile),
             entry_id=id(e),generation=e.generation,serial=e.serial,cancellation=e.cancellation_serial,
             state_sha=_profile_hash(e.state),powers=copy.deepcopy(powers),rng=w.rng.getstate(),
             cooldowns=dict(w.cooldowns))

@@ -12,6 +12,9 @@ from native_achievements import Achievements, initial_packets
 from native_cultivation import Cultivation
 from native_purchase_store import PurchaseStore
 
+# Actor id observed in the client's 0x1420/0x14e8 packets (大宋邮差).
+MAILBOX_ACTOR = 0x000294D968DD2A62
+
 
 class AchievementCompletionEdgesTests(unittest.TestCase):
     def test_achievement_mail_confirms_the_saved_attachment_after_inventory_restore_fails(self):
@@ -49,7 +52,7 @@ class AchievementCompletionEdgesTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from('>IiI', claimed[0], 12), (1060, 0, stamp))
             row, = achievement_mail.rows(store)
             raw = request(mail_wire.CLAIM_REQ,
-                          struct.pack('>iQQi', mail_wire.MAIL_SOURCE, 0, row['id'], mail_wire.CLAIM_ITEMS))
+                          struct.pack('>iQQi', mail_wire.MAIL_SOURCE, MAILBOX_ACTOR, row['id'], mail_wire.CLAIM_ITEMS))
             before = path.read_bytes()
             with patch('native_purchase_store._replace_purchase_bytes',
                        side_effect=OSError('mail commit failed')):
@@ -70,6 +73,23 @@ class AchievementCompletionEdgesTests(unittest.TestCase):
             restored.assert_called_once_with()
             self.assertIn(mail_wire.claim_result(row['id']), replay)
             self.assertEqual(path.read_bytes(), saved)
+
+    def test_mail_claim_decoders_accept_the_client_mailbox_actor(self):
+        import family_drunk_mail_protocol as mail_wire
+
+        actor = 0x1000000001123
+        mail_id = 0x007D0000000001
+
+        def request(mid, body):
+            return struct.pack('>IIQQI', 28 + len(body), mid, 1, actor, mid) + body
+
+        body = struct.pack('>iQQi', mail_wire.MAIL_SOURCE, MAILBOX_ACTOR, mail_id, mail_wire.CLAIM_ITEMS)
+        claim = request(mail_wire.CLAIM_REQ, body)
+        self.assertEqual(mail_wire.decode_request(mail_wire.CLAIM_REQ, claim, actor),
+                         (mail_id, mail_wire.CLAIM_ITEMS, None))
+        batch = request(mail_wire.BATCH_CLAIM_REQ, struct.pack('>I', 1) + body)
+        self.assertEqual(mail_wire.decode_batch_claim_request(batch, actor),
+                         [(mail_id, mail_wire.CLAIM_ITEMS)])
 
     def test_initial_packet_builds_commit_condition_cache_only_after_success(self):
         values = {rid: rid for rid in range(5702, 0, -1)}

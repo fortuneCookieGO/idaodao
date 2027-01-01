@@ -30,8 +30,11 @@ def decode_request(mid, inner, actor):
     sizes = (20,) if mid == READ_REQ else (24, 28)
     if len(raw) not in sizes:
         raise ValueError('无效邮件请求尺寸')
-    source, server, mail = struct.unpack_from('>iQQ', raw)
-    if source not in (0, MAIL_SOURCE, 2) or server or not mail:
+    source, mailbox, mail = struct.unpack_from('>iQQ', raw)
+    # The client fills the second Q with the opened mailbox NPC's actor id
+    # (for example 大宋邮差), not a remote server selector. Local mail is
+    # identified by source and mail id, so accept both zero and actor ids.
+    if source not in (0, MAIL_SOURCE, 2) or not mail:
         raise ValueError('无效本地邮件来源')
     if mid == CLAIM_REQ:
         if len(raw) == 28:
@@ -112,8 +115,8 @@ def decode_batch_claim_request(inner, actor):
         raise ValueError('无效批量领取邮件数量')
     entries = []
     for index in range(count):
-        source, server, mail_id, mode = struct.unpack_from('>iQQi', raw, 4 + index * 24)
-        if source not in (0, MAIL_SOURCE, 2) or server or not mail_id or mode not in (CLAIM_MONEY, CLAIM_ITEMS):
+        source, mailbox, mail_id, mode = struct.unpack_from('>iQQi', raw, 4 + index * 24)
+        if source not in (0, MAIL_SOURCE, 2) or not mail_id or mode not in (CLAIM_MONEY, CLAIM_ITEMS):
             raise ValueError('无效批量领取邮件项')
         entries.append((mail_id, mode))
     return entries

@@ -206,7 +206,7 @@ def session_paths():
     return (path for path in RUNS.glob('*.json') if re.fullmatch(r'[0-9a-f]{32}\.json',path.name))
 
 
-def load_record(path):
+def load_record(path, *, allow_relocated_complete=False):
     path = path.resolve()
     if path.parent != RUNS.resolve() or path.suffix != '.json':
         raise RuntimeError('Session record is outside the owned session directory.')
@@ -220,7 +220,12 @@ def load_record(path):
     for field, name in [('backup', token + '.original.dat'), ('snapshot', token + '.candidate.dat'),
                         ('stop', token + '.stop')]:
         if Path(record[field]).resolve() != RUNS.resolve() / name:
-            raise RuntimeError('Unexpected session artifact path.')
+            # A completed session is history, not recovery work. After the
+            # project directory is moved its artifact paths still name the old
+            # location; scanning must not fail startup because of that. Live or
+            # incomplete records keep the strict path check used by cleanup.
+            if not allow_relocated_complete or record.get('state') != 'complete':
+                raise RuntimeError('Unexpected session artifact path.')
     return record
 
 
@@ -283,7 +288,7 @@ def cleanup(path):
 def stop_session():
     matches = []
     for path in session_paths():
-        record = load_record(path)
+        record = load_record(path, allow_relocated_complete=True)
         if record.get('state') == 'complete':
             continue
         handle = owned_handle(record['owner'])
@@ -507,7 +512,7 @@ def _run_session(candidate, supervisor_pid, native_server, native_selection, fri
         if wait(supervisor, 0) != 258:
             raise RuntimeError('Launcher supervisor has already exited.')
         for old in session_paths():
-            if load_record(old).get('state') != 'complete':
+            if load_record(old, allow_relocated_complete=True).get('state') != 'complete':
                 raise RuntimeError('An earlier session needs recovery: ' + str(old) + '; run -Recover.')
         token = uuid.uuid4().hex
         record_path = RUNS / (token + '.json')
@@ -934,7 +939,7 @@ def main():
         lock = lock_session()
         try:
             for path in session_paths():
-                record = load_record(path)
+                record = load_record(path, allow_relocated_complete=True)
                 if record.get('state') != 'complete':
                     owner = owned_handle(record['owner'])
                     if owner:

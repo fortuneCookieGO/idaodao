@@ -4,7 +4,7 @@
 已失效或已交付的封装仍由本层消费，不能退回普通socket发送。
 """
 from dataclasses import dataclass,field
-from fashion_youyu_effects import _profile_hash
+from fashion_youyu_effects import _profile_hash_cached
 from fashion_youyu_props import AttachedProp,GroundSummon
 import fashion_fish_duet as fish_duet
 from fashion_target_transforms import BUFF_ROOTS, TRANSFORMS
@@ -104,7 +104,7 @@ class Delivery:
 
     def _binding(self,owner):
         e=owner.entry
-        return(id(e),e.scope,e.generation,e.cancellation_serial,_profile_hash(e.profile))
+        return(id(e),e.scope,e.generation,e.cancellation_serial,_profile_hash_cached(e.profile))
 
     def root(self,publication,owner,packets):
         lease=owner.tx.lease;token=lease.token

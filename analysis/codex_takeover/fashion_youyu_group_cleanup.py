@@ -1,7 +1,7 @@
 """退组补偿单只清本连接仍匹配的原Buff实例；不写Store或操作另一Entry。"""
 from dataclasses import dataclass,replace
 import copy
-from fashion_youyu_effects import _profile_hash
+from fashion_youyu_effects import _profile_hash_cached
 from fashion_follow_variants import POSE_ANCHORS
 from native_career_speed_owner import KEY,_hash,prepare,validate,merge_state
 from native_career_mechanic_state import profile_fingerprint
@@ -17,7 +17,7 @@ class Packet(bytes):
     def __new__(cls,raw,owner,group):
         value=super().__new__(cls,raw);e=owner.entry
         value.owner=owner;value.group=group.token;value.version=group.version;value.sent=False
-        value.binding=(id(e),e.scope,e.generation,e.cancellation_serial,_profile_hash(e.profile))
+        value.binding=(id(e),e.scope,e.generation,e.cancellation_serial,_profile_hash_cached(e.profile))
         return value
 
 
@@ -50,7 +50,7 @@ class Outcome:
 def _identity(owner):
     e=owner.entry;lease=owner.tx.lease
     return(id(owner),id(lease),lease.token,lease.actor,id(e),e.scope,e.generation,
-        e.cancellation_serial,e.serial,_profile_hash(e.profile),id(e.state),_hash(e.state))
+        e.cancellation_serial,e.serial,_profile_hash_cached(e.profile),id(e.state),_hash(e.state))
 
 
 def _payload(draft):
