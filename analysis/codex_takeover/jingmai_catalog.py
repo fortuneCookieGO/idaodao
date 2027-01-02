@@ -24,6 +24,11 @@ def gem_slot_locks():
         result[key]=lock_id
     return result
 
+@lru_cache(maxsize=1)
+def initial_gem_unlocked_locks():
+    """Gem-slot locks granted to a new character, derived from original tables."""
+    return tuple(sorted(gem_slot_locks().values()))
+
 def require_gem_slot_unlocked(role,progress,channel,position):
     lock_id=gem_slot_locks().get((channel,position))
     if lock_id is None:return

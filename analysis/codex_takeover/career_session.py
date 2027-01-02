@@ -65,6 +65,7 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
             self.connection=None;self.puppet_runtime=None;self.sister_runtime=None
             self.shared_npc=None;self._shared_npc_requests=deque()
             self.fashion_youyu=None
+            self._reply_batch_depth=0;self._pending_youyu_close=None;self._reply_batch_owner=None
             self.player_combat=None;self._player_requests=deque()
             self._gender_requests=deque()
             self._youyu_requests=deque()
@@ -308,7 +309,8 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
             from native_career_entity_runtime import send_owned_response
             return send_owned_response(self,connection,packet)
         def response_sent(self,connection,packet):
-            if self.fashion_youyu is not None:self.fashion_youyu.response_sent(connection,packet)
+            owner=self.fashion_youyu if self.fashion_youyu is not None else self._reply_batch_owner
+            if owner is not None and not getattr(owner,'closed',False):owner.response_sent(connection,packet)
         def bind_request_source(self,source):
             if self._request_source is not None and self._request_source is not source:
                 raise ValueError('Coordinator already belongs to another request source')
@@ -477,6 +479,18 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
             self.active[2].gender_change_guard=self.gender_change_guard
             self.active[2].purchase_context=self.mall_purchase_context
             store = self.active[2].store
+            if store.new_save:
+                from jingmai_catalog import initial_gem_unlocked_locks
+                from native_langwen import preset_open
+                from native_longzhu import normalize as normalize_longzhu
+                from native_purchase_store import purchase_save_guard, transaction_lock
+                with transaction_lock(store), purchase_save_guard:
+                    store.assert_current_save()
+                    proposed = copy.deepcopy(store.state)
+                    proposed.cultivation['jingmai']['unlocked_locks'] = list(initial_gem_unlocked_locks())
+                    proposed.cultivation['longzhu'] = preset_open(
+                        normalize_longzhu(proposed.cultivation['longzhu'], role['career']))
+                    store._commit(proposed)
             from career_transfer_skills import bind_skillbar
             bind_skillbar(self.active[0].skillbar, store.state)
             def compose_wardrobe_profile(state):
@@ -2782,7 +2796,25 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
                 mid,inner,boundary=self._gender_requests.popleft()
                 yield from self._at_request_boundary(boundary,self._resume_gender_request,mid,inner)or()
                 if self.roles.face.gender_delivery is not None:return
+        def _flush_pending_youyu_close(self):
+            reason=self._pending_youyu_close
+            if reason is None or self._reply_batch_depth>0:return
+            self._pending_youyu_close=None
+            if self.fashion_youyu is not None:
+                self.fashion_youyu.close(reason);self.fashion_youyu=None
         def iter_replies(self):
+            if self._reply_batch_depth==0:
+                self._flush_pending_youyu_close()
+                self._reply_batch_owner=self.fashion_youyu
+            self._reply_batch_depth+=1
+            try:
+                yield from self._iter_replies_batch()
+            finally:
+                self._reply_batch_depth-=1
+                if self._reply_batch_depth==0:
+                    self._flush_pending_youyu_close()
+                    self._reply_batch_owner=None
+        def _iter_replies_batch(self):
             if self.scene_ready and self.next_group_notice is not None:
                 if self.achievements.shengyuan_due is not None:
                     yield from self.achievements.shengyuan_notices('咸鱼都是倒卖，后续更新'+GROUP_NOTICE_TEXT)
@@ -2854,7 +2886,8 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
             if resumed:
                 yield from owner.ordinary_replies(self._iter_replies)
                 if self.roles.face.gender_delivery is not None or self.player_combat is not None and self.player_combat.blocked:return
-                if owner._reply_iterator is not None or self.fashion_youyu is not owner:return
+                if (owner._reply_iterator is not None or self.fashion_youyu is not owner
+                        or self._pending_youyu_close is not None):return
             while self._youyu_requests:
                 with owner.tx.manager.registry.lock:
                     if not owner.can_dispatch:break
@@ -3302,8 +3335,13 @@ def create_career_handlers(candidate,emit,*,terrain=None,autoselect_actor=None,t
                 self.player_combat.close(reason);self.player_combat=None
             self._player_requests.clear()
             if self.fashion_youyu is not None:
-                self.fashion_youyu.close(reason)
-                self.fashion_youyu=None
+                if self._reply_batch_depth>0 and reason=='scene_transfer':
+                    if self._pending_youyu_close is None:self._pending_youyu_close=reason
+                else:
+                    owner=self.fashion_youyu
+                    owner.close(reason)
+                    self.fashion_youyu=None
+                    if self._reply_batch_owner is owner:self._reply_batch_owner=None
             self._youyu_requests.clear()
         def _close_shared_npc(self,reason):
             if self.shared_npc is not None:

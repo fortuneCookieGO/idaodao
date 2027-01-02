@@ -799,9 +799,10 @@ class SisiNiuyinTests(unittest.TestCase):
             reply = next(p for p in send(mid,seq,body) if roles.op(p)==mid+1)
             self.assertEqual(struct.unpack_from('>i',reply,12)[0],0,self.case.events[-3:])
 
+        from jingmai_catalog import initial_gem_unlocked_locks
+        self.assertEqual(self.store.state.cultivation['jingmai']['unlocked_locks'],
+                         list(initial_gem_unlocked_locks()))
         successful(0x458c,691,struct.pack('>BBBBH',0,3,0,0,0))
-        for number in range(245,262):
-            successful(0x458a,700+number,struct.pack('>i',number))
         mounted = set()
         seq = 1000
 
