@@ -17,12 +17,14 @@ import langwen_advanced_protocol as wire
 REQUESTS=wire.REQUESTS
 OFFLINE_POLICY={
     'authorization':'用户已确认“全部接受，按上述离线规则补齐”，包含琅纹按原培养量/返还表结算、原表未明确禁止者允许。',
-    'smelt':'每个允许熔炼的琅纹按原nCultivateCost数量返还本组nDecomposeBackItemId，并返还nSuiYinPayback碎银。',
-    'decompose':'同组降至一级；累计nCultivateCost折为一级数量，nSuiYinPayback返还碎银。原客户端确定降级目标，完整服务端结算未保留。',
+    'smelt':'熔炼消耗所选琅纹并返还琅纹熔炼值：按当前等级累计消耗的一级琅纹数量(nCultivateCost，已含1级自身)与品质档位折算（蓝5/紫17/高级紫与混沌紫28/金48），并按nSuiYinPayback返还碎银；随机获得更高级琅纹暂不实现。',
+    'decompose':'分解消耗目标琅纹（含1级与已升级），返还等额同类型琅纹碎片(nDecomposeBackItemId×nCultivateCost)及nSuiYinPayback碎银；镶嵌槽位清空。',
     'scheme':'预设仅记录布局；切换使用现有库存与当前镶嵌总量，缺物拒绝；复制不赠物。',
-    'reward_view':'熔炼物品由原Store普通物品通知展示；435B回复不另造原奖励弹窗。',
+    'reward_view':'熔炼/分解结算仍以钱包与背包同步为准；435B与438D按stReward_info布局回填结果页条目。',
     'smelt_allow':'资源明确bAllowRonglian=FALSE者禁止；省略标记者在离线规则下允许，原类构造默认尚未恢复。',
 }
+# 端游1级琅纹熔炼值档位；有等级按nCultivateCost倍率折算（当前等级消耗量+1级自身=累计一级数量）；混沌金原表禁止熔炼。
+SMELT_POINTS={432340007:5,432340006:17,432340005:28,432340004:28,432340001:48,432340002:48}
 
 
 @lru_cache(maxsize=1)
@@ -116,16 +118,26 @@ def quote_offline_candidate(role,progress,command,now):
 
 def _quote(role,progress,command,now):
     value=basic.state(progress);resources=basic.catalog();items=resources['items'];groups=resources['groups']
-    slots=[dict(rows)for rows in value['schemes'][value['selected']]['slots']];bag=Counter(dict(value['bag']))
-    action=command['action'];consumes=[];money=0;refund=0;grants=[]
-    def source(position,in_bag):
-        if in_bag not in(0,1):raise ValueError('琅纹来源无效')
-        if not in_bag:
-            if position not in items or bag[position]<1:raise ValueError('琅纹库存不足')
-            return position,None
+    slots=[dict(rows)for rows in value['schemes'][value['selected']]['slots']]
+    inventory=[[int(tid),int(count)]for tid,count in value['bag']]
+    bag=Counter({tid:count for tid,count in inventory})
+    action=command['action'];consumes=[];money=0;refund=0;grants=[];smelt_points=0
+    def inventory_tid(position):
+        if type(position)is not int or not 0<=position<len(inventory):raise ValueError('琅纹库存槽位无效')
+        return inventory[position][0]
+    def player_row(position):
         row=next((r for r in role['inventory']if r['container']==2 and r['position']==position),None)
         if row is None or 'durability'in row or row.get('subtype',0)!=0 or row['template_id']not in items:
             raise ValueError('指定背包位置不是琅纹')
+        return row
+    def source(position,in_bag):
+        if in_bag not in(0,1):raise ValueError('琅纹来源无效')
+        if not in_bag:
+            tid=inventory_tid(position)
+            if bag[tid]<1:raise ValueError('琅纹库存不足')
+            return tid,None
+        row=player_row(position)
+        if row['count']<1:raise ValueError('背包琅纹数量不足')
         return row['template_id'],row
     def charge(costs):
         funded=Counter();seen=set()
@@ -141,8 +153,34 @@ def _quote(role,progress,command,now):
                 consumes.append(dict(guid=row['guid'],count=count))
             funded[tid]+=count
         return funded
+    def target_source(target):
+        if not isinstance(target,dict):raise ValueError('琅纹目标无效')
+        position,count,in_bag=target.get('position'),target.get('count'),target.get('in_bag')
+        if type(count)is not int or not 1<=count<=9999:raise ValueError('琅纹目标数量无效')
+        if in_bag not in(0,1):raise ValueError('琅纹来源无效')
+        if not in_bag:
+            tid=inventory_tid(position);available=bag[tid]
+        else:
+            row=player_row(position);tid=row['template_id'];available=row['count']
+        if available<count:raise ValueError('琅纹库存不足')
+        if not any(c['position']==position and c['in_bag']==in_bag and c['count']>=count for c in command['costs']):
+            raise ValueError('培养材料未包含指定来源')
+        return tid
     def base(row):
         return next(r for r in items.values()if r['nGroupId']==row['nGroupId']and int(r['nLevel'])==1)
+    def next_level(row):
+        return next((r for r in items.values()if r['nGroupId']==row['nGroupId']and int(r['nLevel'])==int(row['nLevel'])+1),None)
+    def add_grant(tid,count,flags=1):
+        if type(count)is not int or count<=0:raise ValueError('琅纹返还数量无效')
+        for offset in range(0,count,65535):
+            grants.append(dict(template_id=tid,count=min(65535,count-offset),flags=flags))
+    def fragment_grant(row,count):
+        group=groups.get(int(row['nGroupId']))
+        frag=group and group.get('nDecomposeBackItemId')
+        if not frag:raise ValueError('琅纹分解碎片配置缺失')
+        amount=int(row['nCultivateCost'])*count
+        add_grant(int(frag),amount)
+        return int(frag),amount
     if action=='langwen_operation':
         if len(command['operations'])!=1:raise ValueError('培养与分解每次处理一个目标')
         op=copy.deepcopy(command['operations'][0]);kind,slot,position,tid,src=(op[k]for k in p.OP_FIELDS)
@@ -155,38 +193,83 @@ def _quote(role,progress,command,now):
             base_id=int(base(old)['nId']);needed=int(target['nCultivateCost'])-int(old['nCultivateCost'])
             if funded!=Counter({base_id:needed}):raise ValueError('升级一级琅纹材料数量不符')
             money=int(target.get('nSuiYinCost',0))-int(old.get('nSuiYinCost',0))
+            slots[slot][position]=tid
         else:
-            if command['costs']or src!=old_id or target!=base(old)or int(old['nLevel'])<=1:raise ValueError('琅纹分解目标无效')
-            bag[tid]+=int(old['nCultivateCost'])-int(target['nCultivateCost'])
-            refund=int(old.get('nSuiYinPayback',0))-int(target.get('nSuiYinPayback',0))
-        slots[slot][position]=tid;op['source_id']=old_id;reply=p.operation_response([op])
+            if command['costs']or src!=old_id or target!=base(old):raise ValueError('琅纹分解目标无效')
+            slots[slot][position]=0
+            fragment_grant(old,1)
+            refund+=int(old.get('nSuiYinPayback')or 0)
+        op['source_id']=old_id;reply=p.operation_response([op])
     elif action=='langwen_swap':
-        target_command=command['target'];old_id,_=source(target_command['position'],target_command['in_bag'])
-        old=items[old_id];target=items.get(target_command['id'])
-        if not any(c['position']==target_command['position']and c['in_bag']==target_command['in_bag']and c['count']>=1 for c in command['costs']):raise ValueError('培养材料未包含指定来源')
-        funded=charge(command['costs'])
-        if target is None or target['nGroupId']!=old['nGroupId']or funded[old_id]<1:raise ValueError('背包培养目标与材料不符')
+        target_command=command['target'];old_id=target_source(target_command);old=items[old_id]
+        count=target_command['count'];funded=charge(command['costs'])
+        base_row=base(old)
         if command['type']==0:
-            if int(target['nLevel'])!=int(old['nLevel'])+1:raise ValueError('背包升级目标无效')
-            base_id=int(base(old)['nId']);needed=int(target['nCultivateCost'])-int(old['nCultivateCost'])
-            if funded!=Counter({old_id:1})+Counter({base_id:needed}):raise ValueError('背包升级一级琅纹材料数量不符')
-            bag[int(target['nId'])]+=1;money=int(target.get('nSuiYinCost',0))-int(old.get('nSuiYinCost',0))
+            target=next_level(old)
+            if target is None:raise ValueError('背包升级目标无效')
+            base_id=int(base_row['nId'])
+            if old_id==base_id:
+                needed=Counter({old_id:count*int(target['nCultivateCost'])})
+            else:
+                needed=Counter({old_id:count})+Counter({base_id:count*(int(target['nCultivateCost'])-int(old['nCultivateCost']))})
+            if funded!=needed:raise ValueError('背包升级一级琅纹材料数量不符')
+            bag[int(target['nId'])]+=count;money=count*(int(target.get('nSuiYinCost',0))-int(old.get('nSuiYinCost',0)))
+            reply=wire.swap_response(command['type'],target_command,int(target['nId']),old_id)
         elif command['type']==1:
-            if funded!=Counter({old_id:1})or target!=base(old)or int(old['nLevel'])<=1:raise ValueError('背包分解目标无效')
-            bag[int(target['nId'])]+=int(old['nCultivateCost']);refund=int(old.get('nSuiYinPayback',0))
+            if funded!=Counter({old_id:count}):raise ValueError('背包分解目标无效')
+            fragment_grant(old,count)
+            refund+=count*int(old.get('nSuiYinPayback')or 0)
+            reply=wire.swap_response(command['type'],target_command,int(base_row['nId']),old_id)
         else:raise ValueError('未知背包琅纹培养类型')
-        reply=wire.swap_response(command['type'],target_command,int(target['nId']),old_id)
     elif action=='langwen_smelt':
+        if not command['costs']or len(command['costs'])>24:raise ValueError('熔炼数量无效')
+        if any(type(c['count'])is not int or not 1<=c['count']<=9999 for c in command['costs']):raise ValueError('熔炼数量无效')
         funded=charge(command['costs'])
-        if not funded or sum(funded.values())>9999:raise ValueError('熔炼数量无效')
-        rewards=Counter()
+        if not funded:raise ValueError('熔炼数量无效')
         for tid,count in funded.items():
             row=items[tid]
             if row.get('bAllowRonglian','TRUE')=='FALSE':raise ValueError('该琅纹不能熔炼')
-            rewards[int(groups[int(row['nGroupId'])]['nDecomposeBackItemId'])]+=int(row['nCultivateCost'])*count
-            refund+=int(row.get('nSuiYinPayback',0))*count
-        grants=[dict(template_id=tid,count=min(65535,count-offset),flags=1)for tid,count in rewards.items()for offset in range(0,count,65535)]
-        reply=wire.smelt_response()
+            frag=int(groups[int(row['nGroupId'])]['nDecomposeBackItemId'])
+            rate=SMELT_POINTS.get(frag)
+            if rate is None:raise ValueError('琅纹熔炼档位缺失')
+            smelt_points+=rate*int(row['nCultivateCost'])*count
+            refund+=int(row.get('nSuiYinPayback')or 0)*count
+        entries=[dict(kind='item',item_id=g['template_id'],count=g['count'],bind=g.get('flags',1))for g in grants]
+        if refund:entries.append(dict(kind='money',money_type=1,count=refund))
+        if smelt_points:entries.append(dict(kind='money',money_type=19,count=smelt_points))
+        reply=wire.smelt_response(entries=entries)
+    elif action=='langwen_batch_decompose':
+        targets=command.get('targets')
+        if not isinstance(targets,list)or not 1<=len(targets)<=wire.MAX_BATCH_DECOMPOSE:raise ValueError('分解数量无效')
+        seen=set();funded=Counter()
+        for target in targets:
+            if not isinstance(target,dict):raise ValueError('琅纹分解目标无效')
+            position,count,in_bag,tid=(target.get(k)for k in('position','count','in_bag','tid'))
+            if type(position)is not int or position<0 or type(count)is not int or not 1<=count<=9999 or in_bag not in(0,1) or type(tid)is not int or tid<=0:
+                raise ValueError('琅纹分解目标无效')
+            if (position,in_bag)in seen:raise ValueError('琅纹分解来源重复')
+            seen.add((position,in_bag))
+            src_tid,row=source(position,in_bag)
+            if src_tid!=tid:raise ValueError('琅纹分解目标与库存不符')
+            if row is None:
+                if bag[src_tid]<count:raise ValueError('琅纹库存不足')
+                bag[src_tid]-=count
+            else:
+                if row['count']<count:raise ValueError('背包琅纹数量不足')
+                consumes.append(dict(guid=row['guid'],count=count))
+            funded[src_tid]+=count
+        fragments=Counter()
+        for tid,count in funded.items():
+            row=items[tid]
+            group=groups.get(int(row['nGroupId']))
+            frag=group and group.get('nDecomposeBackItemId')
+            if not frag:raise ValueError('琅纹分解碎片配置缺失')
+            fragments[int(frag)]+=int(row['nCultivateCost'])*count
+            refund+=int(row.get('nSuiYinPayback')or 0)*count
+        for frag,amount in sorted(fragments.items()):add_grant(frag,amount)
+        entries=[dict(kind='item',item_id=frag,count=amount,bind=1)for frag,amount in sorted(fragments.items())]
+        if refund:entries.append(dict(kind='money',money_type=1,count=refund))
+        reply=wire.batch_decompose_response(entries=entries)
     elif action.startswith('langwen_scheme_'):
         schemes=value['schemes'];selected=value['selected'];suffix=action.removeprefix('langwen_scheme_')
         if suffix in('switch','delete','rename'):
@@ -217,13 +300,17 @@ def _quote(role,progress,command,now):
     else:raise ValueError('Unsupported advanced Langwen action')
     value['bag']=[[tid,count]for tid,count in sorted(bag.items())if count]
     proposed=_finish(progress,value,slots)
+    wallet_grants={}
+    if refund:wallet_grants['bound_silver']=refund
+    if smelt_points:wallet_grants['langwen_smelt_points']=smelt_points
     return dict(progress=proposed,consumes=consumes,costs={'bound_silver':money}if money else{},
-                wallet_grants={'bound_silver':refund}if refund else{},grants=grants,response=reply)
+                wallet_grants=wallet_grants,grants=grants,response=reply)
 
 
 def failure(command,error):
     action=command['action']
     if action=='langwen_operation':return p.operation_response(command['operations'],-120008)
-    if action=='langwen_swap':return wire.swap_response(command['type'],command['target'],command['target']['id'],0,-120008)
+    if action=='langwen_swap':return wire.swap_response(command['type'],command['target'],0,0,-120008)
     if action=='langwen_smelt':return wire.smelt_response(-120008)
+    if action=='langwen_batch_decompose':return wire.batch_decompose_response(-120008)
     return wire.scheme_response(action,index=command.get('index',0),ret=-120008)

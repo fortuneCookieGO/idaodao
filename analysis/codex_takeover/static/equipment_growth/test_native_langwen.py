@@ -35,10 +35,10 @@ class LangwenPlans(unittest.TestCase):
         self.assertEqual(p,old)
     def test_unmount_to_managed_inventory_and_remount(self):
         p=self.operation(self.unlock(),[self.op(0)],[dict(position=35,count=1,in_bag=1)])['progress']
-        plan=self.operation(p,[self.op(1)])
+        plan=self.operation(p,[self.op(1,tid=0)])
         self.assertEqual(plan['progress']['langwen']['bag'],[[432110101,1]])
         self.assertEqual(plan['consumes'],[])
-        plan=self.operation(plan['progress'],[self.op(0)],[dict(position=432110101,count=1,in_bag=0)])
+        plan=self.operation(plan['progress'],[self.op(0)],[dict(position=0,count=1,in_bag=0)])
         self.assertEqual(plan['progress']['langwen']['bag'],[])
         self.assertEqual(plan['progress']['slots'][0]['langwen'],[[0,432110101]])
     def test_two_operation_move_needs_no_second_item(self):
@@ -64,5 +64,42 @@ class LangwenPlans(unittest.TestCase):
     def test_saved_active_scheme_mismatch_rejects(self):
         p=self.unlock();p['langwen']['schemes'][0]['slots'][0]=[[0,432110101]]
         with self.assertRaisesRegex(ValueError,'differs'):n.state(p)
+    def test_new_save_preset_opens_all_65_sockets_and_stays_pure(self):
+        positions=list(n.initial_open_sockets())
+        self.assertEqual(len(positions),65)
+        self.assertEqual([(slot,position)for slot in range(13)for position in range(5)],positions)
+        base=copy.deepcopy(self.progress)
+        preset=n.preset_open(base)
+        self.assertEqual(base,self.progress)
+        self.assertEqual(sum(len(row['langwen'])for row in preset['slots']),65)
+        expected=[[position,0]for position in range(5)]
+        for row in preset['slots']:self.assertEqual(row['langwen'],expected)
+        self.assertEqual(preset['langwen']['bag'],[])
+        self.assertEqual(preset['langwen']['selected'],0)
+        self.assertEqual(preset['langwen']['schemes'][0]['slots'],
+                         [row['langwen']for row in preset['slots']])
+        n.state(preset)
+        self.assertEqual(n.preset_open(preset),preset)
+    def test_new_save_preset_preserves_mounts_bag_selected_and_all_schemes(self):
+        p=self.operation(self.unlock(),[self.op(0)],[dict(position=35,count=1,in_bag=1)])['progress']
+        second=dict(name='备用',slots=[[[0,432110201]]]+[[]for _ in range(12)])
+        p['langwen']['schemes'].append(second);p['langwen']['bag']=[[432110201,1]];p['langwen']['selected']=0
+        preset=n.preset_open(p)
+        expected=[[position,0]for position in range(5)]
+        self.assertEqual(preset['slots'][0]['langwen'],[[0,432110101]]+expected[1:])
+        self.assertEqual(preset['langwen']['schemes'][0]['slots'],[row['langwen']for row in preset['slots']])
+        self.assertEqual(preset['langwen']['schemes'][1]['slots'][0],[[0,432110201]]+expected[1:])
+        for row in preset['langwen']['schemes'][1]['slots'][1:]:self.assertEqual(row,expected)
+        self.assertEqual(preset['langwen']['bag'],[[432110201,1]])
+        self.assertEqual(preset['langwen']['selected'],0)
+        n.state(preset)
+        self.assertEqual(n.preset_open(preset),preset)
+    def test_level_one_mount_and_unlock_still_rejected_after_preset(self):
+        preset=n.preset_open(self.progress);self.role['level']=1
+        with self.assertRaisesRegex(ValueError,'等级'):
+            self.operation(preset,[self.op(0)],[dict(position=35,count=1,in_bag=1)])
+        with self.assertRaisesRegex(ValueError,'等级'):
+            self.unlock(preset,slot=0,position=0)
+        self.assertEqual(preset['slots'][0]['langwen'],[[position,0]for position in range(5)])
 
 if __name__=='__main__':unittest.main()

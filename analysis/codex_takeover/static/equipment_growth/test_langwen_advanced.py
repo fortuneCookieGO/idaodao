@@ -1,7 +1,29 @@
 from pathlib import Path
-import copy,sys,unittest
+from collections import Counter
+import copy,struct,sys,unittest
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT))
 import langwen_advanced as a,native_langwen as b,longzhu_protocol as lp
+
+
+def parse_reward(reply):
+    mid=int.from_bytes(reply[4:8],'big');body=reply[12:]
+    ret,=struct.unpack_from('>i',body)
+    module,show,star,count=struct.unpack_from('>ihii',body,4)
+    assert (module,show,star)==(0,0,0)
+    offset=18;entries=[]
+    for _ in range(count):
+        mr,rt=struct.unpack_from('>ii',body,offset);assert mr==0
+        if rt==2:
+            mt,mc,pad=struct.unpack_from('>iii',body,offset+8);assert pad==0
+            entries.append(('money',mt,mc))
+        else:
+            assert rt==1
+            iid,cnt,bind=struct.unpack_from('>iiB',body,offset+8)
+            assert body[offset+17:offset+20]==b'\0'*3
+            entries.append(('item',iid,cnt,bind))
+        offset+=20
+    assert body[offset:]==bytes(20)
+    return mid,ret,entries
 
 
 class AdvancedPlans(unittest.TestCase):
@@ -18,8 +40,11 @@ class AdvancedPlans(unittest.TestCase):
         self.assertEqual(plan['costs'],{'bound_silver':50000});self.assertEqual(plan['consumes'],[dict(guid=111,count=2)])
         self.assertEqual(plan['progress']['slots'][0]['langwen'],[[0,432110102]])
         down=self.quote(self.operation(4,432110101,432110102),plan['progress'])
-        self.assertEqual(down['progress']['langwen']['bag'],[[432110101,2]])
-        self.assertEqual(down['wallet_grants'],{'bound_silver':50000});self.assertEqual(old,saved)
+        self.assertEqual(down['progress']['langwen']['bag'],[])
+        self.assertEqual(down['progress']['slots'][0]['langwen'],[[0,0]])
+        self.assertEqual(down['wallet_grants'],{'bound_silver':50000})
+        self.assertEqual(down['grants'],[dict(template_id=432340007,count=3,flags=1)])
+        self.assertEqual(old,saved)
         for count in(1,3):
             with self.assertRaises(ValueError):self.quote(self.operation(3,432110102,cost=[dict(position=35,count=count,in_bag=1)]),old)
         with self.assertRaisesRegex(ValueError,'目标无效'):self.quote(self.operation(3,432110103,cost=[dict(position=35,count=5,in_bag=1)]),old)
@@ -27,30 +52,83 @@ class AdvancedPlans(unittest.TestCase):
         self.assertEqual(level3['costs'],{'bound_silver':100000})
         with self.assertRaises(ValueError):self.quote(self.operation(4,432110101,0),plan['progress'])
     def test_unmounted_upgrade_decompose_target_must_be_funded(self):
-        command=dict(action='langwen_swap',type=0,target=dict(position=35,id=432110102,in_bag=1),costs=[dict(position=35,count=3,in_bag=1)])
+        command=dict(action='langwen_swap',type=0,target=dict(position=35,count=1,in_bag=1),costs=[dict(position=35,count=3,in_bag=1)])
         plan=self.quote(command);self.assertEqual(plan['progress']['langwen']['bag'],[[432110102,1]])
         self.assertEqual(plan['costs'],{'bound_silver':50000})
-        down=self.quote(dict(action='langwen_swap',type=1,target=dict(position=432110102,id=432110101,in_bag=0),costs=[dict(position=432110102,count=1,in_bag=0)]),plan['progress'])
-        self.assertEqual(down['progress']['langwen']['bag'],[[432110101,3]])
+        down=self.quote(dict(action='langwen_swap',type=1,target=dict(position=0,count=1,in_bag=0),costs=[dict(position=0,count=1,in_bag=0)]),plan['progress'])
+        self.assertEqual(down['progress']['langwen']['bag'],[])
         self.assertEqual(down['wallet_grants'],{'bound_silver':50000})
-        upgraded=self.quote(dict(action='langwen_swap',type=0,target=dict(position=432110102,id=432110103,in_bag=0),costs=[dict(position=432110102,count=1,in_bag=0),dict(position=35,count=3,in_bag=1)]),plan['progress'])
+        self.assertEqual(down['grants'],[dict(template_id=432340007,count=3,flags=1)])
+        upgraded=self.quote(dict(action='langwen_swap',type=0,target=dict(position=0,count=1,in_bag=0),costs=[dict(position=0,count=1,in_bag=0),dict(position=35,count=3,in_bag=1)]),plan['progress'])
         self.assertEqual(upgraded['progress']['langwen']['bag'],[[432110103,1]])
+        self.assertEqual(upgraded['costs'],{'bound_silver':100000})
         self.role['inventory'].append(dict(self.role['inventory'][0],guid=112,position=36))
         command['costs']=[dict(position=36,count=3,in_bag=1)]
         with self.assertRaisesRegex(ValueError,'来源'):self.quote(command)
     def test_smelt_original_prohibition_and_offline_settlement(self):
         plan=self.quote(dict(action='langwen_smelt',costs=[dict(position=35,count=3,in_bag=1)]))
         self.assertEqual(plan['consumes'],[dict(guid=111,count=3)])
-        self.assertEqual(plan['grants'],[dict(template_id=432340007,count=3,flags=1)])
+        self.assertEqual(plan['grants'],[])
+        self.assertEqual(plan['wallet_grants'],{'langwen_smelt_points':15})
         prohibited=next(int(r['nId'])for r in b.catalog()['items'].values()if r.get('bAllowRonglian')=='FALSE')
         self.role['inventory'][0]['template_id']=prohibited
         with self.assertRaisesRegex(ValueError,'不能熔炼'):self.quote(dict(action='langwen_smelt',costs=[dict(position=35,count=1,in_bag=1)]))
-    def test_large_smelt_splits_without_losing_materials(self):
+    def test_large_decompose_splits_fragments_and_smelt_settles_points(self):
         row=next(r for r in b.catalog()['items'].values()if int(r['nCultivateCost'])>10 and r.get('bAllowRonglian')!='FALSE')
+        frag=int(b.catalog()['groups'][int(row['nGroupId'])]['nDecomposeBackItemId'])
         self.role['inventory'][0].update(template_id=int(row['nId']),count=9999)
         plan=self.quote(dict(action='langwen_smelt',costs=[dict(position=35,count=9999,in_bag=1)]))
-        self.assertEqual(sum(r['count']for r in plan['grants']),9999*int(row['nCultivateCost']))
-        self.assertTrue(all(1<=r['count']<=65535 for r in plan['grants']))
+        self.assertEqual(plan['grants'],[])
+        self.assertEqual(plan['wallet_grants'],{'bound_silver':int(row.get('nSuiYinPayback')or 0)*9999,
+                                                'langwen_smelt_points':a.SMELT_POINTS[frag]*int(row['nCultivateCost'])*9999})
+        decomposed=self.quote(dict(action='langwen_swap',type=1,target=dict(position=35,count=9999,in_bag=1),costs=[dict(position=35,count=9999,in_bag=1)]))
+        self.assertEqual(sum(r['count']for r in decomposed['grants']),9999*int(row['nCultivateCost']))
+        self.assertTrue(all(1<=r['count']<=65535 for r in decomposed['grants']))
+    def test_smelt_result_reward_view_matches_wallet_grants(self):
+        items=b.catalog()['items'];groups=b.catalog()['groups']
+        row=next(r for r in items.values()if int(r.get('nCultivateCost')or 0)>1 and int(r.get('nSuiYinPayback')or 0)>0 and r.get('bAllowRonglian')!='FALSE')
+        tid=int(row['nId']);frag=int(groups[int(row['nGroupId'])]['nDecomposeBackItemId'])
+        self.role['inventory'][0].update(template_id=tid,count=10)
+        plan=self.quote(dict(action='langwen_smelt',costs=[dict(position=35,count=2,in_bag=1)]))
+        points=a.SMELT_POINTS[frag]*int(row['nCultivateCost'])*2
+        refund=int(row['nSuiYinPayback'])*2
+        self.assertEqual(plan['grants'],[])
+        self.assertEqual(plan['wallet_grants'],{'bound_silver':refund,'langwen_smelt_points':points})
+        mid,ret,entries=parse_reward(plan['response'])
+        self.assertEqual((mid,ret),(0x435b,0))
+        self.assertEqual(entries,[('money',1,refund),('money',19,points)])
+        self.assertFalse(any(e[0]=='item'for e in entries))
+    def test_batch_decompose_grants_fragments_and_reward_view(self):
+        upgraded=self.quote(dict(action='langwen_swap',type=0,target=dict(position=35,count=1,in_bag=1),costs=[dict(position=35,count=3,in_bag=1)]))
+        progress=upgraded['progress']
+        self.assertEqual(progress['langwen']['bag'],[[432110102,1]])
+        command=dict(action='langwen_batch_decompose',targets=[dict(position=0,count=1,in_bag=0,tid=432110102),dict(position=35,count=2,in_bag=1,tid=432110101)])
+        plan=self.quote(command,progress)
+        items=b.catalog()['items'];groups=b.catalog()['groups'];expected=Counter();refund=0
+        for tid,count in((432110102,1),(432110101,2)):
+            row=items[tid];frag=int(groups[int(row['nGroupId'])]['nDecomposeBackItemId'])
+            expected[frag]+=int(row['nCultivateCost'])*count
+            refund+=int(row.get('nSuiYinPayback')or 0)*count
+        self.assertEqual(plan['consumes'],[dict(guid=111,count=2)])
+        self.assertEqual(plan['progress']['langwen']['bag'],[])
+        self.assertEqual(plan['grants'],[dict(template_id=frag,count=count,flags=1)for frag,count in sorted(expected.items())])
+        self.assertEqual(plan['wallet_grants'],{'bound_silver':refund}if refund else{})
+        mid,ret,entries=parse_reward(plan['response'])
+        self.assertEqual((mid,ret),(0x438d,0))
+        expected_entries=[('item',frag,count,1)for frag,count in sorted(expected.items())]
+        if refund:expected_entries.append(('money',1,refund))
+        self.assertEqual(entries,expected_entries)
+        for bad in( dict(action='langwen_batch_decompose',targets=[]),
+                    dict(action='langwen_batch_decompose',targets=[dict(position=0,count=1,in_bag=0,tid=432110101)]),
+                    dict(action='langwen_batch_decompose',targets=[dict(position=35,count=1,in_bag=1,tid=432110101),dict(position=35,count=1,in_bag=1,tid=432110101)]),
+                    dict(action='langwen_batch_decompose',targets=[dict(position=35,count=99,in_bag=1,tid=432110101)])):
+            with self.assertRaises(ValueError):self.quote(bad,progress)
+    def test_failure_replies_include_empty_reward_view(self):
+        for action,mid in(('langwen_smelt',0x435b),('langwen_batch_decompose',0x438d)):
+            reply=a.failure(dict(action=action),'err')
+            self.assertEqual(int.from_bytes(reply[4:8],'big'),mid)
+            self.assertEqual(struct.unpack('>i',reply[12:16])[0],-120008)
+            self.assertEqual(reply[16:],bytes(34))
     def test_scheme_copy_switch_rename_delete_conservation(self):
         mounted=self.mount();plan=self.quote(dict(action='langwen_scheme_create',name='备用',copy_from=0),mounted)
         self.assertEqual(plan['consumes'],[]);self.assertEqual(plan['progress']['langwen']['bag'],[])

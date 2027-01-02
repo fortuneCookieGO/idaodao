@@ -65,6 +65,35 @@ def initial(actor,progress):
     return [p.data(value['bag'],value['schemes'],value['selected'])]
 
 
+@lru_cache(maxsize=1)
+def initial_open_sockets():
+    """All original Langwen sockets opened for a new character."""
+    sockets=sorted(catalog()['sockets'])
+    if sockets!=[(slot,position)for slot in range(13)for position in range(5)]:
+        raise ValueError('Original Langwen socket layout differs')
+    return tuple(sockets)
+
+
+def preset_open(progress):
+    """纯函数：为新建存档补齐全部已开启空孔；保留既有镶嵌、库存与选中方案。"""
+    value=state(progress)
+    positions=tuple(sorted({position for _,position in initial_open_sockets()}))
+    def padded(row):
+        merged={position:tid for position,tid in row}
+        if len(merged)!=len(row):raise ValueError('Duplicate saved Langwen socket')
+        for position in positions:merged.setdefault(position,0)
+        return [[position,merged[position]]for position in sorted(merged)]
+    for scheme in value['schemes']:
+        if len(scheme['slots'])!=13:raise ValueError('Langwen scheme requires13 slots')
+        scheme['slots']=[padded(row)for row in scheme['slots']]
+    proposed=copy.deepcopy(progress)
+    for slot_row,row in zip(proposed['slots'],value['schemes'][value['selected']]['slots']):
+        slot_row['langwen']=copy.deepcopy(row)
+    proposed['langwen']=value
+    state(proposed)
+    return proposed
+
+
 def decode_request(inner,actor):return p.decode_request(int.from_bytes(inner[4:8],'big'),inner,actor)
 
 
@@ -99,7 +128,7 @@ def quote(role,progress,command,now):
             if source!=0:raise ValueError('此琅纹来源字段尚未恢复')
             old=slots[slot][position]
             if kind==1:
-                if not old or old!=tid:raise ValueError('卸下的琅纹已变化')
+                if not old or tid not in(0,old):raise ValueError('卸下的琅纹已变化')
                 slots[slot][position]=0
             elif kind in (0,2):
                 if (kind==0 and old)or(kind==2 and not old):raise ValueError('琅纹孔状态已变化')
@@ -121,7 +150,11 @@ def quote(role,progress,command,now):
                     raise ValueError('背包琅纹材料不存在或数量不足')
                 tid=item['template_id'];consumes.append(dict(guid=item['guid'],count=count))
             else:
-                tid=position
+                # 客户端在管理库存(0x8AC2)里按槽位索引引用琅纹，模板id在operation行；
+                # position是0-based库存槽位，不是模板id(原实现误当id导致永远查不到)。
+                if type(position)is not int or not 0<=position<len(value['bag']):
+                    raise ValueError('琅纹库存槽位无效')
+                tid=value['bag'][position][0]
                 if bag.get(tid,0)<count:raise ValueError('琅纹库存数量不足')
                 bag[tid]-=count
             if tid not in resources['items']:raise ValueError('材料不是琅纹')
