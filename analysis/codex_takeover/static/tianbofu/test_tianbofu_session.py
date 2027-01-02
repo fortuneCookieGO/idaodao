@@ -45,16 +45,19 @@ class TianbofuSessionTests(unittest.TestCase):
                 self.assertEqual(c.dungeon.boss['row']['template_id'],tid)
                 self.assertEqual(sum(fixture.f.op(p)==0x58d for p in spawned),(12,1)[mode])
                 self.assertEqual(len(c.dungeon.dungeon_units),(12,1)[mode])
+                challenge=copy.deepcopy(c.instances.context['location'])
                 leave=self.base.req(0x7fec,struct.pack('>i',0))
                 out=c.handle_request(0x7fec,leave)
                 cues=[struct.unpack_from('>3i',p,12)[2]for p in out if fixture.f.op(p)==0x138d]
                 self.assertTrue(set(LEAVE[mode])<=set(cues))
                 self.assertFalse(set(STOP[mode])&set(cues))
                 scene=decode_scene(next(p for p in out if fixture.f.op(p)==0x3fd))
-                self.assertEqual((scene['map_id'],scene['instance']),(origin['map_id'],0))
-                self.base.loaded(origin['map_id'])
+                self.assertEqual((scene['map_id'],scene['instance']),(10010,0))
+                self.assertEqual((scene['x'],scene['y'],scene['z'],scene['layer']),
+                                 (challenge['x'],challenge['y'],challenge['z'],challenge['layer']))
+                self.base.loaded(10010)
                 self.assertIsNone(c.instances.context);self.assertIsNone(c.dungeon.boss)
-                self.assertEqual(c.travel.location,origin)
+                self.assertEqual(c.travel.location,dict(challenge,map_id=10010))
 
     def test_liyuan_and_wudu_cast_phases_after_timeout_then_return(self):
         (self.base.f.root/'offline_world_mob_rules.json').write_text((CORE/'offline_world_mob_rules.json').read_text('utf8'),encoding='utf8')
@@ -66,13 +69,14 @@ class TianbofuSessionTests(unittest.TestCase):
                 self.base.loaded(origin['map_id'])
                 clock=[100.];entry=c.active[0].entry_skills
                 entry.clock=c.dungeon.clock=lambda:clock[0]
-                def cast(flow):
-                    self.base.sample(origin['x'],origin['y'],origin['map_id'])
+                def cast(flow,where=None):
+                    where=origin if where is None else where
+                    self.base.sample(where['x'],where['y'],where['map_id'])
                     out=c.handle_request(0x172,cast_request(spell,flow,actor=role['actor_id']))
                     self.assertTrue(entry.last_result['accepted'],entry.last_result)
                     self.assertIsNotNone(entry.pending)
                     clock[0]=entry.pending['next_at']+.01
-                    self.base.sample(origin['x'],origin['y'],origin['map_id'])
+                    self.base.sample(where['x'],where['y'],where['map_id'])
                     out+=c.accepted_combat(c.active[0].poll_replies())
                     self.assertTrue(any(fixture.f.op(p)==0x15f for p in out))
                     return entry.scope
@@ -84,11 +88,12 @@ class TianbofuSessionTests(unittest.TestCase):
                 clock[0]=c.dungeon.reference_run_started+61.01;c.dungeon.poll_replies()
                 self.assertEqual(c.dungeon.context['phase'],'complete')
                 c.handle_request(0x7fec,self.base.req(0x7fec,struct.pack('>i',0)))
-                self.base.loaded(origin['map_id'])
+                landing=copy.deepcopy(c.travel.location)
+                self.base.loaded(10010)
                 self.assertIsNone(entry.pending);self.assertFalse(c.dungeon.casts)
-                new_scope=cast(12)
+                new_scope=cast(12,landing)
                 self.assertNotEqual(old_scope,new_scope)
-                self.assertEqual(new_scope[1],origin['map_id']);self.assertEqual(new_scope[3],0)
+                self.assertEqual(new_scope[1],10010);self.assertEqual(new_scope[3],0)
 
     def test_real_basic_attack_hits_multiple_simultaneous_targets(self):
         c=self.c;clock=[100.];entry=c.active[0].entry_skills
@@ -647,7 +652,9 @@ class TianbofuSessionTests(unittest.TestCase):
         self.assertIn(0x53d,[fixture.f.op(p)for p in out])
         self.assertNotIn(0x58d,[fixture.f.op(p)for p in out])
         self.assertEqual(store.state.powers[0][0],store.state.powers[0][1])
-        self.base.loaded(origin['map_id']);self.base.sample(origin['x'],origin['y'],origin['map_id'])
+        landing=copy.deepcopy(c.travel.location)
+        self.assertEqual(landing['map_id'],10010)
+        self.base.loaded(10010);self.base.sample(landing['x'],landing['y'],10010)
         c.handle_request(0x172,cast_request(17100001,31,actor=c.role['actor_id']))
         self.assertTrue(c.active[0].entry_skills.last_result['accepted'],c.active[0].entry_skills.last_result)
 

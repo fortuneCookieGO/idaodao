@@ -28,14 +28,20 @@ def reward_status(progress):
     # Native356F7AC clears a claimed reward to 0; Native35703D8 tests 1.
     return [0 if n in progress['claimed'] else 1 for n in range(1,progress['cleared']+1)]
 
-def query(progress):
+def query(progress,accessible_rounds=None):
     # Native39249E0: 7 integers, two count-governed Q arrays, exactly 3 astInfo.
+    # 每个模式行字段顺序为 iCur_round,iCur_round_time,iMax_round,iMin_challenge_time,iMin_challenge_round,reward_status。
+    # iCur_round 同时决定 reward_status 数组长度（最后一格为尚未通关的当前层，0 表示不可领）。
     body=struct.pack('>7i',progress['assist_flag'],0,0,0,0,0,0)
-    for row,limit in zip(progress['modes'],LIMITS):
+    for index,(row,limit) in enumerate(zip(progress['modes'],LIMITS)):
         # Native356C1D3 advances Cur_round to the next challengeable floor.
         current=row['cleared']+1 if limit else 0
-        values=[current,row['cleared_at'],min(current,limit),row['best_time'],row['best_round'],*reward_status(row)]
-        if limit:values.append(0)
+        max_round=min(current,limit)
+        if limit and accessible_rounds is not None:
+            max_round=max(max_round,min(int(accessible_rounds[index]),limit))
+        statuses=reward_status(row)
+        if limit:statuses.append(0)
+        values=[current,row['cleared_at'],max_round,row['best_time'],row['best_round'],*statuses]
         body+=struct.pack('>'+str(len(values))+'i',*values)
     return packet(0x7fe6,body)
 

@@ -535,7 +535,12 @@ SCENE_ENTRY_REGIONS = {
 }
 
 
+TIANBOFU_PLANE_MAPS = frozenset((750000,754000,758000,756000))
+
 def return_location(context, *, story_quest=None):
+    if context['map_id'] in TIANBOFU_PLANE_MAPS:
+        # 天波府退出只离开位面，回到杭州(10010)对应挑战点并保留挑战点坐标。
+        return dict(context['location'],map_id=10010)
     if (context['map_id'],context['plane_id'],context['phase']) == (521722,521722,'complete'):
         from native_travel_catalog import tables, transfer_location
         return transfer_location(tables()[1][1153])
