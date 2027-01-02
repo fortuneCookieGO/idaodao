@@ -74,7 +74,7 @@ class MallBagExpansionTests(unittest.TestCase):
         self.assertEqual(mall.store.state.installed_bags,
                          [NormalItem(BAG, source.guid, 1, 0, container=3, flags=1)])
         self.assertEqual(next(i.position for i in mall.store.state.items if i.guid == 7), 50)
-        self.assertEqual(struct.unpack_from('>ii', packets[0], 20), (350, 8))
+        self.assertEqual(struct.unpack_from('>ii', packets[0], 20), (350, 10))
         self.assertEqual(mall.items.transfers.bag_slots, 50)
         before = deepcopy(mall.store.state)
         saved = mall.store.path.read_bytes()
@@ -185,28 +185,28 @@ class MallBagExpansionTests(unittest.TestCase):
         self.assertEqual(again.store.state, replace(reloaded.store.state,
                          items=sorted(reloaded.store.state.items, key=lambda i: i.position)))
 
-    def test_ninth_bag_returns_explicit_error_without_consumption_or_capacity_change(self):
+    def test_eleventh_bag_returns_explicit_error_without_consumption_or_capacity_change(self):
         mall, handler = self.attach()
-        self.purchase(mall, count=9)
+        self.purchase(mall, count=11)
         sources = sorted(mall.store.state.items, key=lambda i: i.position)
-        for sequence, source in enumerate(sources[:8], 1):
+        for sequence, source in enumerate(sources[:10], 1):
             self.action(handler, use(2, source.position, sequence))
             self.assertEqual(mall.store.state.bag_slots, 32 + 18 * sequence)
         before = deepcopy(mall.store.state)
         saved = mall.store.path.read_bytes()
-        ninth = use(2, sources[8].position, sequence=9)
-        self.action(handler, ninth, error=-120008)
+        eleventh = use(2, sources[10].position, sequence=11)
+        self.action(handler, eleventh, error=-120008)
         self.assertEqual(mall.store.state, before)
         self.assertEqual(mall.store.path.read_bytes(), saved)
-        self.assertEqual(len(mall.store.state.bag_expansion_history), 8)
-        self.assertEqual(mall.store.state.items, [sources[8]])
+        self.assertEqual(len(mall.store.state.bag_expansion_history), 10)
+        self.assertEqual(mall.store.state.items, [sources[10]])
         self.action(handler, use(2, sources[0].position))
         self.assertEqual(mall.store.path.read_bytes(), saved)
         reloaded, new_handler = self.attach(nonce='bag-b')
-        self.action(new_handler, ninth, error=-120008)
+        self.action(new_handler, eleventh, error=-120008)
         self.assertEqual(reloaded.store.state, before)
         self.assertEqual(reloaded.store.path.read_bytes(), saved)
-        self.assertIn('八个扩展背包槽已满', self.events[-1][1]['reason'])
+        self.assertIn('10个扩展背包槽已满', self.events[-1][1]['reason'])
 
     def test_invalid_batch_and_partial_transfer_keep_paid_bag_and_save(self):
         mall, handler = self.attach()

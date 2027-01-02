@@ -4,12 +4,13 @@ from types import SimpleNamespace
 import copy,sys,unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from gm_core import snapshot
+from native_bag_expansion import INSTALLED_SLOTS
 from native_items import NormalItem
 from native_purchase_store import State
 
 class BagMetadataTests(unittest.TestCase):
     def test_snapshot_preserves_explicit_capacity_and_container_identity(self):
-        for slots,number,template in ((32,0,9554009),(50,1,9554009),(352,8,9554077)):
+        for slots,number,template in ((32,0,9554009),(50,1,9554009),(352,8,9554077),(432,10,9554077)):
             with self.subTest(slots=slots):
                 ordinary=NormalItem(2002018,10,2,slots-1);special=NormalItem(2220250,11,4,slots)
                 installed=[NormalItem(template,20+i,1,i,container=3,flags=1) for i in range(number)]
@@ -18,7 +19,7 @@ class BagMetadataTests(unittest.TestCase):
                 mall=SimpleNamespace(catalog=catalog,store=SimpleNamespace(state=state,mono_clock=lambda:100.),items=SimpleNamespace(bag=SimpleNamespace(effect_handler=SimpleNamespace(powers={}))))
                 before=copy.deepcopy(state)
                 result=snapshot(mall,dict(actor_id=1,name='test',level=130,career=5),dict(name='五毒',skills=[],primary=[0]*6,fight=[0]*169))
-                self.assertEqual((result['bag_slots'],result['special_bag_slots'],result['installed_bag_slots']),(slots,300,8))
+                self.assertEqual((result['bag_slots'],result['special_bag_slots'],result['installed_bag_slots']),(slots,300,INSTALLED_SLOTS))
                 self.assertEqual([r['container'] for r in result['items']],[2,2])
                 self.assertEqual([r['position'] for r in result['items']],[slots-1,slots])
                 self.assertEqual(len(result['installed_bags']),number)

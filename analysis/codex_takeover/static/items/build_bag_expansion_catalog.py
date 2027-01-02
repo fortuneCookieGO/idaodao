@@ -43,8 +43,8 @@ def build(source):
         source_sha256=hashlib.sha256(blob).hexdigest(),executable_sha256=capture['exe_sha256'],
         ext_table_xml_sha256=hashlib.sha256((HERE/'ext_items.xml').read_bytes()).hexdigest(),items=items,
         metadata_note='m_nCategoryArray at1a0 is captured category metadata [6,10000], not arbitrary executable UseCondition; exact ExtItem membership identifies bags.',
-        offline_policy=dict(base_ordinary_slots=32,installed_slots=8,
-            right_click='First empty installed slot; refuse all eight full.',
+        offline_policy=dict(base_ordinary_slots=32,installed_slots=10,
+            right_click='First empty installed slot; refuse all ten full.',
             explicit_replacement='Original container3 transfer, retaining old bag GUID in container2.',
             shrink='Retain ordinary positions below new capacity; refill only overflow into first free ordinary slots; shift all special offsets.',
             capacity='existing offline base32 + sum of original ExtItem nValue for actual installed bags'))

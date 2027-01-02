@@ -15,7 +15,7 @@ ORDINARY_SLOTS=32
 SPECIAL_SLOTS=300
 TOTAL_SLOTS=ORDINARY_SLOTS+SPECIAL_SLOTS
 # Native container2 combined domain is51..814 (764 positions). Installed bags
-# occupy the following eight slots in separate container3, not this domain.
+# occupy the following ten slots in separate container3, not this domain.
 MAX_ORDINARY_SLOTS=464
 MAX_TOTAL_SLOTS=MAX_ORDINARY_SLOTS+SPECIAL_SLOTS
 _ROOT=Path(__file__).resolve().parent

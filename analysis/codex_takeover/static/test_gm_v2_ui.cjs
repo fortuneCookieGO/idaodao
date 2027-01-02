@@ -37,7 +37,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
    await page.waitForFunction(n=>document.querySelectorAll('#bag-grid .slot').length===n,slots);
    assert.equal(await page.locator('#bag-grid .filled').count(),1);
    assert.equal(await page.locator('#special-bag-grid .filled').count(),1);
-   assert.equal(await page.locator('#installed-bag-grid .slot').count(),8);
+   assert.equal(await page.locator('#installed-bag-grid .slot').count(),10);
    assert.equal(await page.locator('#installed-bag-grid .filled').count(),installed);
    assert.match(await page.locator('#bag-metric').innerText(),new RegExp(`1\\s*/ ${slots} 格`));
    assert.match(await page.locator('#special-bag-grid').innerText(),/特殊区食物/);

@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as temporary:
     bus=CommandBus(Path(temporary)/'commands.sqlite3');catalog=MallCatalog();items=item_catalog(catalog)
     roles=[dict(actor_id='9000001',name='GM验收角色',career='五毒',level=130),dict(actor_id='9000002',name='另一个角色',career='太白',level=110)]
     fixture=dict(online=True,gm_version=3,updated_at=time.time(),items=[],equipment=[],bag_slots=50,special_bag_slots=300,
-        installed_bag_slots=8,installed_bags=[],wallets={k:'1000000' for k in WALLETS},
+        installed_bag_slots=10,installed_bags=[],wallets={k:'1000000' for k in WALLETS},
         powers={'0':[10390,10390],'1':[718,718],'3':[100,100],'4':[1500,3000]},
         power_labels={'0':'气血','1':'内息','3':'定力','4':'杀意'},cooldowns={},skills=[],
         attributes={'力道':300,'根骨':400,'气劲':500,'身法':600,'洞察':700},ratings={'gongli':1234,'zhanli':2345},

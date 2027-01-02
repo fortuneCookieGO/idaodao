@@ -2,7 +2,7 @@
 
 Keep each actual bag item/GUID. Base ordinary32 is the existing offline policy;
 ExtItemTable supplies every installed bag's additional capacity. Right-click
-chooses the first empty installed slot; all eight full is an explicit refusal.
+chooses the first empty installed slot; all ten full is an explicit refusal.
 Explicit drag/drop may replace a bag. A shrinking operation only relocates
 ordinary overflow into free ordinary cells and shifts the300 special cells.
 Neither path consumes a bag or guesses scripted/temporary item semantics.
@@ -17,7 +17,7 @@ from original_bag_layout import (ORDINARY_SLOTS,SPECIAL_SLOTS,ordinary_capacity,
 
 HERE=Path(__file__).resolve().parent
 CATALOG_PATH=HERE/'static/items/bag_expansion_catalog.json'
-INSTALLED_SLOTS=8
+INSTALLED_SLOTS=10
 MAX_HISTORY=4096
 POLICY='offline_existing_base32_original_extitem_capacity_first_empty_installed_slot_v1'
 EMPTY_STRINGS=('condition','other_effect','other_batch_effect','client_effect')
@@ -239,7 +239,7 @@ class BagExpansion:
                     request['reward'] or request['slots'] or request['amounts']):raise BagError('不支持背包批量或目标使用')
                 if container==2:
                     slot=next((p for p in range(INSTALLED_SLOTS) if not any(i.position==p for i in proposed.installed_bags)),None)
-                    if slot is None:raise BagError('八个扩展背包槽已满，请明确拖动替换')
+                    if slot is None:raise BagError(f'{INSTALLED_SLOTS}个扩展背包槽已满，请明确拖动替换')
                     self._install(proposed,source,slot)
                 else:self._remove(proposed,source,None)
         else:
