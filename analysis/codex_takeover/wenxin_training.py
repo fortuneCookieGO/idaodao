@@ -84,42 +84,83 @@ def extract_rules():
                 step=int(row['wuxing_inc_val']),interval=int(row['wuxing_inc_time']),cap=int(row['wuxing_acc_max_val']))
 
 
+def accrual(training,now):
+    """Return (accrued pool, settled refresh time) for 1B32/1B35.
+
+    The pool is anchored at pool_at and accrues wuxing_inc_val every
+    wuxing_inc_time seconds up to wuxing_acc_max_val. Missing pool_at in
+    legacy saves is the original zero epoch, so elapsed offline time is
+    counted and immediately capped at 2000.
+    """
+    rules=extract_rules()
+    now=int(now)
+    if training is None:
+        return rules['cap'],now
+    anchor=training.get('pool_at',0)
+    ticks=max(0,now-anchor)//rules['interval']
+    amount=min(rules['cap'],rules['step']*ticks)
+    return amount,now if amount==rules['cap'] else anchor+ticks*rules['interval']
+
+
 def extractable(training,now):
     """3621B50 resolves llWuxing_cap_val/iWuxing_cap_update_time exactly this way."""
-    rules=extract_rules()
-    return min(rules['cap'],rules['step']*(max(0,now-training.get('pool_at',0))//rules['interval']))
+    return accrual(training,now)[0]
+
+
+def extract_status(state,now):
+    """Current balance and refresh anchor returned on every 1B36 reply."""
+    training=state.get('training') if isinstance(state,dict) else None
+    balance=0 if training is None else training['wuxing']
+    return balance,accrual(training,now)[1]
+
+
+def has_extracted(training):
+    """Whether the client should leave its first-time Wenxin panel state."""
+    if not training:
+        return False
+    if 'extracted' in training:
+        return bool(training['extracted'])
+    # Legacy progress predates the explicit flag: any existing Wenxin state
+    # was already usable before the flag existed, so do not hide its values.
+    return True
 
 
 def quote_extract(role,progress,state,now):
     """1B35 长按领悟 extracts the accrued insight for the original xiuwei cost."""
     now=int(now)
     rules=extract_rules()
+    balance,refresh=extract_status(state,now)
     if role['level']<rules['level']:
-        return dict(progress=progress,response=[wire.extract_result(-7822701)])
+        return dict(progress=progress,response=[wire.extract_result(-7822701,balance=balance,refresh_time=refresh)])
     training=state.get('training')
-    amount=0 if training is None else extractable(training,now)
+    amount=extractable(training,now)
     if not amount:
-        return dict(progress=progress,response=[wire.extract_result(-7822719)])
+        return dict(progress=progress,response=[wire.extract_result(-7822719,balance=balance,refresh_time=refresh)])
     cost=amount*rules['rate']
     if role['wallets'].get('xiuwei',0)<cost:
-        return dict(progress=progress,response=[wire.extract_result(-7822723)])
+        return dict(progress=progress,response=[wire.extract_result(-7822723,balance=balance,refresh_time=refresh)])
+    if training is None:
+        training=empty(now);state['training']=training
     training['wuxing']+=amount
     training['pool_at']=now
+    training['extracted']=True
     return dict(progress=state,costs={'xiuwei':cost},
                 response=[wire.extract_result(gained=amount,balance=training['wuxing'],refresh_time=now)])
 
 
-def empty():
-    return dict(wuxing=0,nodes={})
+def empty(now):
+    return dict(wuxing=0,nodes={},pool_at=int(now),extracted=False)
 
 
 def validate(state):
-    if type(state) is not dict or set(state)-{'breakthroughs','tree','pool_at'}!={'wuxing','nodes'}:
+    if type(state) is not dict or set(state)-{'breakthroughs','tree','pool_at','extracted'}!={'wuxing','nodes'}:
         raise ValueError('Invalid 文心修习 progress')
     if type(state['wuxing']) is not int or not 0<=state['wuxing']<2**63:
         raise ValueError('Invalid 文心悟性 balance')
     if 'pool_at' in state and (type(state['pool_at']) is not int or not 0<=state['pool_at']<2**31):
         raise ValueError('Invalid 文心悟性 extractable refresh time')
+    if 'extracted' in state and type(state['extracted']) is not bool:
+        raise ValueError('Invalid 文心悟性 first extract flag')
     rules={str(tid):row for tid,row in nodes().items()}
     progress=state['nodes']
     if type(progress) is not dict or not progress.keys()<=rules.keys():

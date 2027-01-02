@@ -133,9 +133,11 @@ def encode_loadout(loadout):
         body+=struct.pack('>I',len(label))+label+struct.pack(f'>B{len(guids)}Q',len(guids),*guids)
     return bytes(body)
 
-def snapshot(serial=0,source_skills=(),loadout=None,*,wuxing=0,realms=None,from_buff=0,extract_refresh=0):
+def snapshot(serial=0,source_skills=(),loadout=None,*,wuxing=0,realms=None,from_buff=0,extract_pool=0,extract_refresh=0,extracted=False):
     """3B2B100 query reply with independent spell and equipment selections."""
     if type(serial)is not int or not 0<=serial<=28:raise ValueError('Original fusion serial bounds')
+    if type(extract_pool)is not int or not 0<=extract_pool<2**63:raise ValueError('Original Wenxin insight pool bounds')
+    if type(extracted)is not bool:raise ValueError('Original Wenxin first extract flag')
     if serial:
         if len(source_skills)!=2 or any(type(s)is not int or not 0<s<2**31 for s in source_skills):raise ValueError('Original source pair required')
         fusion=struct.pack('>iiii',1,serial,2,source_skills[0])+struct.pack('>i',source_skills[1])
@@ -146,9 +148,10 @@ def snapshot(serial=0,source_skills=(),loadout=None,*,wuxing=0,realms=None,from_
     records=() if realms is None else realms.items()
     # stWenxin_common_info, then stWenxin_xinjing_info. 3B291C0 names the25byte
     # prefix: llWuxing_val, llWuxing_cap_val, iWuxing_cap_update_time,
-    # bExtracted, iWuxing_val_from_buff. The offline extract always settles the
-    # whole accrued amount, so only the original refresh time moves.
-    training=bytearray(struct.pack('>qqiBii',wuxing,0,extract_refresh,0,from_buff,len(records)))
+    # bExtracted, iWuxing_val_from_buff. cap_val carries the settled extractable
+    # pool, update_time is the anchor from which the next point accrues, and
+    # bExtracted toggles the client's first-time panel (bFirstWuXing = !bExtracted).
+    training=bytearray(struct.pack('>qqiBii',wuxing,extract_pool,extract_refresh,int(extracted),from_buff,len(records)))
     for realm,(nodes,spent_wuxing) in records:
         training+=struct.pack('>ii',realm,len(nodes))
         for node in nodes:training+=struct.pack('>iiBii',*node)
