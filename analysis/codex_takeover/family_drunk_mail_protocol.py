@@ -149,8 +149,9 @@ def mail_list(rows, *, error=0):
     body = bytearray(struct.pack('>Qi', 0, len(rows)))
     for row in rows:
         source = 0 if row.get('personal') else MAIL_SOURCE
+        # 该字段是未读标记：1=未读，0=已读；存档 read_at=0 表示未读。
         body.extend(struct.pack('>QiBiiiQ', row['id'], row.get('kind', MAIL_TYPE), 0, source,
-                                int(bool(row['read_at'])), int(not row['claimed']), 0))
+                                int(not row['read_at']), int(not row['claimed']), 0))
         body.extend(_string(row['sender'], 32))
         body.extend(_string(row['title'], 64))
         body.extend(struct.pack('>ii', row['expires'], row['sent']))
@@ -163,7 +164,7 @@ def read_mail(actor, name, row, *, error=0):
         row = dict(id=0, sender='', title='', text='', template=0, sent=0, read_at=0, expires=0, claimed=True)
     source = 0 if row.get('personal') else MAIL_SOURCE
     body = bytearray(struct.pack('>iQiB7iQ', error, row['id'], row.get('kind', MAIL_TYPE), 0, 0, source,
-                                 int(bool(row['read_at'])), int(not row['claimed']),
+                                 int(not row['read_at']), int(not row['claimed']),
                                  row['sent'], row['read_at'], row['expires'], row.get('sender_id', 0)))
     body.extend(_string(row['sender'], 32))
     body.extend(struct.pack('>IBQ', 0, 0, actor))
