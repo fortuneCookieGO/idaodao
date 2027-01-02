@@ -21,22 +21,40 @@ REWARD_FIELDS = ('freeRewardId', 'payRewardId', 'eliteRewardId')
 EMPTY = dict(tier=0, experience=0, claimed={})
 
 
+SEASON_KEYS = ('37.0', '1012.1001', '12.0', '38.0', '1013.1001', '39.0', '1014.1001')
+
+
 @cache
 def seasons():
-    windows, _ = medal_calendar.catalogue()
-    windows = dict(windows)
-    windows[YUNHAI_BOOK] = medal_calendar.yunhai_window()
-    contents = json.loads((RESOURCE / 'MedalLevelCfgTable_1341133175.xml.rows.json').read_bytes())
-    payloads = {str(row['m_nId']): row for row in
-                json.loads((RESOURCE / 'common_reward_ptt_decoded_20261112.json').read_bytes())}
-    groups = {'37.0': (2460281, 50), '1012.1001': (2460283, 25), YUNHAI_SEASON: (YUNHAI_BOOK, 150)}
+    from datetime import datetime
+    from weekly_calendar_state import LOCAL_TIME
+
+    season_rows = json.loads((RESOURCE / 'MedalSeasonCfgTable_183359369.xml.rows.json').read_bytes())['rows']
+    windows = {}
+    for entry in season_rows:
+        row = entry['attributes']
+        key = f"{row['seasonId']}.{row.get('medalId') or '0'}"
+        if key not in SEASON_KEYS:
+            continue
+        start, end = (datetime(*map(int, row[field].split(';')), tzinfo=LOCAL_TIME).timestamp()
+                      for field in ('startTime', 'endTime'))
+        if start >= end or key in windows:
+            raise ValueError('Invalid medal season window')
+        windows[key] = (start, end)
+    if set(windows) != set(SEASON_KEYS):
+        raise ValueError('Missing medal season window')
+    contents = json.loads((RESOURCE / 'MedalLevelCfgTable_172473254.xml.rows.json').read_bytes())
+    payloads = {}
+    for filename in ('common_reward_ptt_decoded_20261112.json', 'common_reward_ptt_decoded_20261229.json'):
+        payloads.update({str(row['m_nId']): row for row in
+                         json.loads((RESOURCE / filename).read_bytes())})
     result = {}
-    for key, (item, count) in groups.items():
+    for key in SEASON_KEYS:
         sid, mid = key.split('.')
         levels = {}
         for entry in contents['rows']:
             row = entry['attributes']
-            if (row.get('season_id'), row.get('medal_id')) != (sid, mid):
+            if (row.get('season_id'), row.get('medal_id') or '0') != (sid, mid):
                 continue
             level = int(row['level'])
             if level in levels:
@@ -58,9 +76,9 @@ def seasons():
                     rewards.append((raw['m_nId'], goods, money))
                 tracks.append(tuple(rewards))
             levels[level] = int(row['levelExp']), tuple(tracks)
-        if sorted(levels) != list(range(1, count + 1)):
+        if not levels or sorted(levels) != list(range(1, len(levels) + 1)):
             raise ValueError('Missing original medal reward levels')
-        result[key] = dict(window=windows[item], levels=levels)
+        result[key] = dict(window=windows[key], levels=levels)
     return result
 
 
@@ -101,17 +119,18 @@ def validate(data):
     for key, row in data.items():
         if (key not in configs or type(row) is not dict or set(row) != {'tier', 'experience', 'claimed'}
                 or type(row['tier']) is not int or row['tier'] not in (0, 2, 3)
-                or (key != '37.0' and row['tier'] == 3)
                 or type(row['experience']) is not int or not 0 <= row['experience'] < 2**31
                 or type(row['claimed']) is not dict):
             raise ValueError('Invalid seasonal medal')
         levels = configs[key]['levels']
+        if row['tier'] == 3 and not any(entry[1][2] for entry in levels.values()):
+            raise ValueError('Invalid seasonal medal')
         for level, mask in row['claimed'].items():
             if not isinstance(level, str) or not level.isascii() or not level.isdecimal():
                 raise ValueError('Invalid seasonal medal claim level')
             entry = levels.get(int(level))
             allowed = (1 << max(1, row['tier'])) - 1
-            if (str(int(level)) != level or entry is None or entry[0] > row['experience']
+            if (str(int(level)) != level or entry is None or int(level) > current_level(key, row['experience'])
                     or type(mask) is not int or not 1 <= mask <= allowed
                     or any(mask & (1 << i) and not track for i, track in enumerate(entry[1]))):
                 raise ValueError('Invalid seasonal medal claim')
@@ -144,11 +163,27 @@ def wallet_caps():
     return {rule['currency']: rule['maximum'] for rule in rules}
 
 
+def required_experience(key, level):
+    levels = seasons()[key]['levels']
+    return 0 if level == 1 else levels[level - 1][0]
+
+
+def current_level(key, experience):
+    # 战令初始为1级；达到上一级levelExp进入下一级，与客户端0x24a9630一致。
+    result = 1
+    for level in sorted(seasons()[key]['levels']):
+        if level > 1 and experience < required_experience(key, level):
+            break
+        result = level
+    return result
+
+
 def claim_level(store, proposed, key, level, selected):
     from native_purchase_store import MAX_MONEY, Offer, PurchaseError
 
     current = proposed.medals.get(key, EMPTY)
-    required, tracks = seasons()[key]['levels'][level]
+    tracks = seasons()[key]['levels'][level][1]
+    required = required_experience(key, level)
     # 原客户端一键领取会同时选择三个档位，仅结算已解锁且有奖励的档位。
     selected &= ((1 << max(1, current['tier'])) - 1)
     selected &= sum(bool(track) << index for index, track in enumerate(tracks))
@@ -173,6 +208,8 @@ def claim_level(store, proposed, key, level, selected):
                 proposed.wallets[wallet] = total
     claimed = previous | selected
     if pending:
+        if key not in proposed.medals:
+            proposed.medals[key] = deepcopy(current)
         proposed.medals[key]['claimed'][str(level)] = claimed
     return claimed, pending
 
@@ -203,8 +240,8 @@ def claim_expired_rewards(mall):
             for key, config in seasons().items():
                 if now < config['window'][1] or key not in proposed.medals:
                     continue
-                for level, (required, _) in config['levels'].items():
-                    if proposed.medals[key]['experience'] < required:
+                for level in config['levels']:
+                    if proposed.medals[key]['experience'] < required_experience(key, level):
                         continue
                     _, pending = claim_level(store, proposed, key, level, 7)
                     if pending:
@@ -250,21 +287,46 @@ def handle_request(mall, message, inner):
     flags = tuple(request[k] for k in ('free', 'paid', 'elite'))
     selected = sum(flag << i for i, flag in enumerate(flags))
 
-    def response(result, mask):
-        return wire.build_reward(sid, mid, level, free=mask & 1, paid=(mask >> 1) & 1,
+    def response(target, result, mask):
+        return wire.build_reward(sid, mid, target, free=mask & 1, paid=(mask >> 1) & 1,
                                  elite=(mask >> 2) & 1, error=result)
 
     with transaction_lock(store):
         try:
             store.assert_current_save()
+            if level == 0:
+                if not available or not selected:
+                    raise PurchaseError('该战令奖励当前不可领取。')
+                proposed = deepcopy(store.state)
+                current = proposed.medals.get(key, EMPTY)
+                unlocked = current_level(key, current['experience'])
+                claims = []
+                for target in sorted(config['levels']):
+                    if target > unlocked:
+                        break
+                    tracks = config['levels'][target][1]
+                    available_tracks = selected & ((1 << max(1, current['tier'])) - 1)
+                    available_tracks &= sum(bool(track) << index for index, track in enumerate(tracks))
+                    if not available_tracks:
+                        continue
+                    claimed, pending = claim_level(store, proposed, key, target, selected)
+                    claims.append((target, claimed, pending))
+                if not claims:
+                    raise PurchaseError('尚未满足该战令奖励的领取条件。')
+                claimed_packets = [response(target, 0, claimed) for target, claimed, _ in claims]
+                if not any(pending for _, _, pending in claims):
+                    return claimed_packets
+                store._commit(proposed)
+                mall._restore()
+                return [*claimed_packets, *mall.snapshot_packets(), mall.money()]
             if not available or level not in config['levels'] or not selected:
                 raise PurchaseError('该战令奖励当前不可领取。')
             proposed = deepcopy(store.state)
             claimed, pending = claim_level(store, proposed, key, level, selected)
             if not pending:
-                return [response(0, claimed)]
+                return [response(level, 0, claimed)]
             store._commit(proposed)
         except PurchaseError as error:
-            return [response(-120008, 0), build_system_chat(str(error), server_time=int(now))]
+            return [response(level, -120008, 0), build_system_chat(str(error), server_time=int(now))]
         mall._restore()
-        return [response(0, claimed), *mall.snapshot_packets(), mall.money()]
+        return [response(level, 0, claimed), *mall.snapshot_packets(), mall.money()]
