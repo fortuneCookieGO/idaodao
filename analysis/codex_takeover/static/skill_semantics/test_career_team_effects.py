@@ -212,7 +212,7 @@ class TeamEffectTests(unittest.TestCase):
   with self.assertRaises(TeamRejected):view()
   w.c.session_nonce=nonce;self.registry.leave(team.lease);out=view()
   self.assertTrue(out['team_roster_verified']);self.assertFalse(out['party_authorized']);self.assertEqual(out['trusted_party'],[])
- def test_tianxiang_actual_spring_party_tick_heals_self_only_and_needs_membership(self):
+ def test_tianxiang_actual_spring_party_tick_heals_self_with_or_without_membership(self):
   for joined in(True,False):
    with self.subTest(joined=joined):
     self.ready(source_career=7);f,w,e=self.source
@@ -225,7 +225,7 @@ class TeamEffectTests(unittest.TestCase):
     self.advance(1);ticks.bind(w,e)
     with patch.object(w.store,'_commit',wraps=w.store._commit)as writes:ticks.poll(e)
     self.assertEqual(writes.call_count,1)
-    self.assertEqual(w.store.state.powers[0][0]-before,maximum*2//100 if joined else 0)
+    self.assertEqual(w.store.state.powers[0][0]-before,maximum*2//100)
     self.assertEqual((self.target[1].store.state,self.target[2].state,self.target[0].effect.powers),other_before)
     self.doCleanups()
  def test_shendao_actual_zhuo_qisha_keeps_base_self_crit_in_real_party(self):

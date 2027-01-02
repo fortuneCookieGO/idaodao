@@ -5,14 +5,54 @@ from static.combat import audit_normal_skill_routes as fixture
 from native_knack_effects import expand_groups
 from native_career_enhancements import enhance_profile
 import native_tianxiang_mechanics as tx
+from native_career_motion_owner import _events
+from native_dungeon_packets import _cast_layout
+
+def _behavior59(packet):
+ return [int.from_bytes(v[1:5],'big')for v in _events(packet)if v[0]==59]
+def _cast_tags(packet):return _cast_layout(packet)[3]
+def _buff_adds(packets,buff):
+ out=[]
+ for packet in packets:
+  if len(packet)<49 or int.from_bytes(packet[4:8],'big')!=0x161:continue
+  body=packet[12:];target=int.from_bytes(body[:8],'big');found=int.from_bytes(body[12:16],'big')
+  if found==buff:out.append(dict(target=target,buff=found,source=int.from_bytes(body[16:24],'big'),
+   instance=int.from_bytes(body[24:28],'big'),milliseconds=int.from_bytes(body[29:33],'big')))
+ return out
+def _buff_removes(packets,buff):
+ out=[]
+ for packet in packets:
+  if len(packet)<32 or int.from_bytes(packet[4:8],'big')!=0x162:continue
+  body=packet[12:];found=int.from_bytes(body[16:20],'big')
+  if found==buff:out.append(dict(target=int.from_bytes(body[:8],'big'),buff=found,
+   instance=int.from_bytes(body[12:16],'big')))
+ return out
+def _hp_syncs(packets):
+ out=[]
+ for packet in packets:
+  if len(packet)<32 or int.from_bytes(packet[4:8],'big')!=0xda3 or packet[22]!=26:continue
+  body=packet[12:];mask=int.from_bytes(body[11:15],'big')
+  if mask&1:out.append(dict(actor=int.from_bytes(body[:8],'big'),
+   current=int.from_bytes(body[16:20],'big',signed=True),
+   maximum=int.from_bytes(body[20:24],'big',signed=True)))
+ return out
 
 class CurrentDescriptionTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   fixture.fixture.RuntimeTests.setUpClass();cls.profiles=fixture.load_profiles(130)
- def ready(self,groups=(),common=False):
+  from pathlib import Path
+  from native_buff_extra_categories import ExtraCategories
+  from native_shared_buff_resources import bind_extra_categories
+  bind_extra_categories(ExtraCategories(Path(__file__).resolve().parents[2]/
+   'static/combat/extra_buff_categories_bound.json'))
+ def ready(self,groups=(),common=False,heart=None):
   p=dict(copy.deepcopy(self.profiles[7]),_description_semantics_enabled=True)
   if groups:p.update(_knack_deco_groups=list(groups),deco_ids=expand_groups(groups))
+  if heart is not None:
+   from native_longzhu import catalog
+   position,current=heart;p['_longzhu_effects']=catalog().effects(
+    [dict(position=position,current=current,exp=0)],7)
   if common:
    from native_offline_learning import decorate_profile
    p=decorate_profile(p)
@@ -79,7 +119,7 @@ class CurrentDescriptionTests(unittest.TestCase):
     with patch.object(action,'quote_player',capture):self.cast(f,e,tx.EMPOWER,2)
     self.assertTrue(quotes);q=quotes[-1][1];self.assertGreater(q['damage'],0)
     self.assertTrue(quotes[-1][0].unblockable);self.assertEqual(quotes[-1][0].damage_factor,2)
-    self.assertEqual(quotes[-1][0].crit_add,.5 if group else 0)
+    self.assertEqual(quotes[-1][0].crit_add,.35 if group else 0)
     self.assertIsNone(e.authorize(old));self.assertNotIn('channel',e.state['career_semantics']['7']['statuses'])
     self.assertEqual(e.state['status']['career_controls'][str(f.r.boss['actor'])]['control'],'launch')
     self.assertFalse([a for k,v in f.events for a in v.get('unexecuted',())if a.get('source_root')==tx.EMPOWER]);self.doCleanups()
@@ -142,7 +182,7 @@ class CurrentDescriptionTests(unittest.TestCase):
      f.clock.advance(.05)
     self.assertTrue(raw);quotes=[]
     if root==tx.BURST:
-     self.assertEqual(first_stage['delay'],1000);self.assertGreaterEqual(f.clock()-started,1-1e-6)
+     self.assertEqual(first_stage['delay'],0);self.assertLess(f.clock()-started,1)
     def capture(phase,primary,**kw):
      if phase.controller is e and phase.issued['root']==root:quotes.append((phase.math.damage_factor,copy.deepcopy(primary)))
      return original(phase,primary,**kw)
@@ -200,6 +240,12 @@ class CurrentDescriptionTests(unittest.TestCase):
      self.assertEqual(len(self.hit_events(f,tx.RUSH)),2);self.assertEqual(f.r.cooldowns,cd);self.assertEqual(len(f.f.terrain.calls),calls)
      self.assertEqual(e.state['status']['career_controls'][str(f.r.boss['actor'])]['control'],'suppress')
     self.doCleanups()
+ def test_actual_rush_without_sushou_wuqu_is_rejected_before_payment(self):
+  f,e=self.ready();hp=f.store.state.powers[0];xq=f.effect.powers[9];moves=len(f.f.terrain.calls)
+  f.route(tx.RUSH,2)
+  self.assertFalse(e.last_result['accepted'])
+  self.assertEqual(f.store.state.powers[0],hp);self.assertEqual(f.effect.powers[9],xq)
+  self.assertEqual(len(f.f.terrain.calls),moves)
  def test_wall_actual_incoming_block_four_seconds_and_expiry(self):
   f,e=self.ready();self.cast(f,e,tx.WALL);hp=f.store.state.powers[0]
   self.assertEqual(self.attack(f,e).damage_remaining,0);self.assertEqual(f.store.state.powers[0],hp)
@@ -218,6 +264,28 @@ class CurrentDescriptionTests(unittest.TestCase):
  def test_sushou_wuqu_actual_counter_blocks_and_damages_attacker(self):
   f,e=self.ready((12102101,));self.cast(f,e,tx.SUSHOU);hp=f.store.state.powers[0];boss=f.r.boss['hp'][0]
   self.assertEqual(self.attack(f,e).damage_remaining,0);self.assertEqual(f.store.state.powers[0],hp);self.assertLess(f.r.boss['hp'][0],boss)
+ def test_sushou_wuqu_current_contract_no_cost_no_heal_original_visual_counter_armor_and_gcd(self):
+  from native_career_motion_owner import _events
+  f,e=self.ready((12102101,));mx=f.store.state.powers[0][1]
+  self.powers(f,{0:(500,mx),9:(100,100)})
+  out=self.cast(f,e,tx.SUSHOU);out+=f.skills.poll_replies()
+  self.assertEqual(f.store.state.powers[0],(500,mx));self.assertEqual(f.effect.powers[9],(100,100))
+  self.assertAlmostEqual(f.r.cooldowns[tx.SUSHOU]-f.clock(),15,places=3)
+  stage=e.pending['plan']['stages'][0]
+  self.assertEqual((stage['skill'],stage['override'],stage['strike_type']),(tx.SUSHOU,125160,0))
+  self.assertTrue(any(59 in _cast_tags(p) and 125160 in _behavior59(p)for p in out
+   if int.from_bytes(p[4:8],'big')==0x15f))
+  boss=f.r.boss['hp'][0];hit=self.attack(f,e)
+  self.assertEqual(hit.damage_remaining,0);self.assertEqual(f.store.state.powers[0],(500,mx));self.assertLess(f.r.boss['hp'][0],boss)
+  statuses=e.state['career_semantics']['7']['statuses']
+  self.assertNotIn('sushou_counter',statuses)
+  self.assertEqual(statuses['sushou_counter_ready']['until'],100+10)
+  self.assertEqual(statuses['sushou_counter_armor']['until'],100+1)
+  armor=[v for v in e.state['status']['career_effect_leases'].values()
+   if v.get('source')==tx.SUSHOU and v.get('kind')=='superarmor']
+  self.assertEqual(len(armor),1);self.assertEqual(armor[0]['until'],101.)
+  self.assertLessEqual(f.c.fashion_summons.cooldowns[(e.actor,0)],f.clock())
+  self.cast(f,e,tx.RUSH,2)
  def test_xp_costs_five_hundred_once_and_runs_all_original_positive_stages(self):
   f,e=self.ready();self.powers(f,{4:(1000,1000)});self.cast(f,e,tx.XP)
   self.assertEqual(f.effect.powers[4],(500,1000))
@@ -234,12 +302,54 @@ class CurrentDescriptionTests(unittest.TestCase):
    f,e=self.ready(groups);self.cast(f,e,root);self.assertEqual(f.r.cooldowns[binding(root)['cd_id']],f.clock()+seconds);self.doCleanups()
   f,e=self.ready((12110101,));self.cast(f,e,tx.BURST);self.pump(f,1.1);self.cast(f,e,tx.BURST,2);self.pump(f,3.3)
   self.assertEqual(len(self.hit_events(f,tx.BURST)),2);self.assertAlmostEqual(f.r.cooldowns[binding(tx.BURST)['cd_id']],116,places=2)
- def test_actual_burst_wuqu_shorter_windup_and_suppression(self):
-  for group,expected in((None,1000),(12110201,700)):
-   f,e=self.ready(()if group is None else(group,));self.cast(f,e,tx.BURST);self.assertEqual(e.pending['plan']['stages'][0]['delay'],expected)
-   self.pump(f,.8);self.assertEqual(bool(self.hit_events(f,tx.BURST)),group is not None)
-   if group:self.assertEqual(e.state['status']['career_controls'][str(f.r.boss['actor'])]['control'],'suppress')
-   self.doCleanups()
+ def test_actual_burst_wuqu_no_artificial_windup_and_suppression(self):
+  for group in(None,12110201):
+   with self.subTest(group=group):
+    f,e=self.ready(()if group is None else(group,));self.cast(f,e,tx.BURST)
+    stage=e.pending['plan']['stages'][0];self.assertEqual(stage['delay'],0)
+    self.assertNotIn('_current_tianxiang_burst_windup',stage['row'])
+    self.pump(f,.8);self.assertTrue(self.hit_events(f,tx.BURST))
+    if group:self.assertEqual(e.state['status']['career_controls'][str(f.r.boss['actor'])]['control'],'suppress')
+    else:
+     self.assertFalse(any(v.get('source')==tx.BURST and v.get('control')for v in e.state['status']['career_controls'].values()))
+    self.doCleanups()
+ def test_empower_client_ready_category17_buff_follows_real_channel_and_is_removed_on_empower(self):
+  f,e=self.ready();actor=e.actor
+  def rows():return(e.state or{}).get('buffs',{}).get(str(actor),{})
+  self.assertNotIn('121061',rows())
+  out=self.cast(f,e,tx.MARK)
+  row=rows()['121061'];self.assertTrue(row.get('career_empower_ready'))
+  self.assertIn(17,row['effective_categories']);self.assertTrue(row['definition_captured'])
+  adds=_buff_adds(out,121061);self.assertEqual(len(adds),1)
+  self.assertEqual((adds[0]['target'],adds[0]['source']),(actor,actor));self.assertGreaterEqual(adds[0]['milliseconds'],2900)
+  self.pump(f,.1);self.assertIn('121061',rows())
+  out=self.cast(f,e,tx.EMPOWER,2)
+  self.assertNotIn('121061',rows());self.assertEqual(len(_buff_removes(out,121061)),1)
+ def test_empower_client_ready_category17_buff_follows_real_spin_window(self):
+  f,e=self.ready();actor=e.actor
+  def rows():return(e.state or{}).get('buffs',{}).get(str(actor),{})
+  self.cast(f,e,tx.SPIN);self.pump(f,.1)
+  self.assertNotIn('121061',rows())
+  for _ in range(30):
+   self.ground_pump(f,.05)
+   if '121061'in rows():break
+  self.assertIn('121061',rows());row=rows()['121061'];self.assertIn(17,row['effective_categories'])
+  self.assertIn('spin_blink',e.state['career_semantics']['7']['statuses'])
+  out=self.cast(f,e,tx.EMPOWER,2)
+  self.assertNotIn('121061',rows());self.assertEqual(len(_buff_removes(out,121061)),1)
+ def test_longxin_teji_original_121401_visual_buff_requires_equipped_heart(self):
+  cases=(((4,26201),tx.WALL,4000),((4,26201),tx.SPIN,3000),((6,26101),tx.WALL,None),(None,tx.WALL,None))
+  for heart,root,expected in cases:
+   with self.subTest(heart=heart,root=root):
+    f,e=self.ready(heart=heart);out=self.cast(f,e,root)
+    adds=_buff_adds(out,121401)
+    if expected is None:self.assertEqual(adds,[])
+    else:
+     self.assertEqual(len(adds),1);self.assertEqual((adds[0]['target'],adds[0]['source']),(e.actor,e.actor))
+     self.assertEqual(adds[0]['milliseconds'],expected)
+     row=e.state['buffs'][str(e.actor)]['121401'];self.assertTrue(row.get('client_visual_only'))
+     self.assertFalse(row['definition_captured'])
+    self.doCleanups()
  def test_show_original_start_and_finish_toggle_store_failure_atomic(self):
   f,e=self.ready();self.cast(f,e,tx.SHOW);self.pump(f,.1)
   self.assertTrue(e.state['career_semantics']['7']['counters']['umbrella_walk']);self.pump(f,1)
@@ -282,6 +392,27 @@ class CurrentDescriptionTests(unittest.TestCase):
   for _ in range(2):f.clock.advance(1.001);f.r.accepted(f.skills.poll_replies())
   self.assertEqual(f.effect.powers[1][0],mp-20);self.assertEqual(f.effect.powers[9][0],23)
   self.cast(f,e,1107005,3);after_roll=f.effect.powers[1][0];self.pump(f,1.1);self.assertEqual(f.effect.powers[1][0],after_roll)
+ def test_solo_sushou_spring_hot_rain_restore_self_hp_with_client_sync(self):
+  for root,seconds,self_target in((tx.SUSHOU,.3,False),(tx.SPRING,2.2,False),
+    (tx.HOT,2.2,False),(tx.RAIN,2.2,True)):
+   with self.subTest(root=root):
+    f,e=self.ready();maximum=f.store.state.powers[0][1]
+    self.cast(f,e,tx.STANCE);self.pump(f,1.05)
+    self.powers(f,{0:(maximum//2,maximum)})
+    if self_target:
+     raw=fixture.fixture.request(root,2,e.actor);pre=f.r.preflight(0x172,raw)
+     out=pre if pre is not None else f.r.accepted(f.skills.handle_request(0x172,raw) or [])
+     self.assertTrue(e.last_result.get('accepted'),e.last_result)
+    else:out=self.cast(f,e,root)
+    packets=list(out)
+    for _ in range(round(seconds/.05)):
+     replies=f.skills.poll_replies();packets+=replies;f.r.accepted(replies);f.clock.advance(.05)
+    self.assertGreater(f.store.state.powers[0][0],maximum//2,root)
+    self.assertEqual(f.effect.powers[0],f.store.state.powers[0])
+    self.assertTrue(any(s['actor']==e.actor and maximum//2<s['current']<=maximum and s['maximum']==maximum
+     for s in _hp_syncs(packets)),(root,_hp_syncs(packets)[-5:]))
+    if root==tx.HOT:self.assertIn('hot:'+str(e.actor),e.state['career_semantics']['7']['statuses'])
+    self.doCleanups()
  def test_curtain_empower_wuqu_six_seconds_and_real_target_facing_ground_path(self):
   import math
   f,e=self.ready((12106301,));self.cast(f,e,tx.CURTAIN);self.pump(f,.1);self.cast(f,e,tx.EMPOWER,2)
@@ -340,9 +471,11 @@ class CurrentDescriptionTests(unittest.TestCase):
   with patch.object(action,'quote_player',side_effect=AssertionError('replay quoted again')),patch.object(w.store,'_commit',side_effect=AssertionError('replay saved again')):self.assertEqual(f.route(tx.EMPOWER,9482),[])
   self.assertEqual((e.state,e.pending,f.effect.powers,w.state,w.rng.getstate(),w.cooldowns,e.serial,e.generation),after);self.assertEqual(w.store.path.read_bytes(),disk)
  def test_actual_mark_wuqu_installs_current_target_qinggong_and_recovery_restrictions(self):
-  from native_career_target_conditions import restrictions
+  from native_career_target_conditions import restrictions,npc_speed
   f,e=self.ready((12114301,));self.cast(f,e,tx.MARK);self.pump(f,.1)
   self.assertEqual(restrictions(e,f.r.boss['actor']),dict(deny_qinggong=True,deny_control_output=False,resource_recovery_multiplier=.5))
+  self.assertEqual(npc_speed(f.r,e,f.r.boss['actor'],300),210)
+  f.clock.advance(4.9);self.assertEqual(npc_speed(f.r,e,f.r.boss['actor'],300),300)
  def test_actual_wall_wuqu_five_layers_and_qisha_gust_double(self):
   import native_career_phase_bridge as phase
   for group in(12109001,12109101):

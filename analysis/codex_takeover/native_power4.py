@@ -129,7 +129,8 @@ class Power4Ticker:
             return []
         from native_item_effects import build_power_sync
         packet=build_power_sync(self.store.actor,{INDEX:pair})
-        proposed=copy.deepcopy(self.store.state);proposed.powers[INDEX]=pair
+        from native_purchase_store import resource_power_draft
+        proposed=resource_power_draft(self.store,INDEX,pair)
         from native_resource_tick_receipt import commit as commit_tick
         try:commit_tick(self,proposed)
         except Exception:

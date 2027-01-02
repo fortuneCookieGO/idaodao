@@ -767,6 +767,9 @@ class Controller:
   if self.owner.store.state.powers.get(0,(1,1))[0]==0:
    from native_career_shendao_flaw import owner_death_installed
    owner_death_installed(self.owner,self.entry,committed_store=self.owner.store.state)
+  from native_tianxiang_current_source import reduce_sushou_public_cooldown
+  cooldown=reduce_sushou_public_cooldown(self.owner,self.entry,t.batch.actions)
+  if cooldown:result=dict(result,packets=(*result['packets'],*cooldown))
   return result
 
 def bind(owner,controller,context,**identity):return Controller(owner,controller,context,**identity)

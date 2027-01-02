@@ -128,6 +128,7 @@ class TianxiangLayerOwnerTests(unittest.TestCase):
   self.assertFalse(self.e.state['buffs'].get(str(self.e.actor),{}).get('125105'));self.assertEqual(quotes[-1].handled_indices,())
  def test_actual_entry_original_attack_cost_hook_consumes_one_not_wholebuff(self):
   self.route_real_sushou();e=self.e;f=self.f
+  f.clock.advance(1);self.c['now']=f.clock()
   f.route(12107001,992)
   self.assertTrue(e.last_result['accepted'],e.last_result);self.assertEqual(e.state['buffs'][str(e.actor)]['125105']['layers'],1)
   ctx=dict(self.c,root=12107001,flow=992,generation=e.generation,phase=12107101)

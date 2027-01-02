@@ -9,6 +9,10 @@ import json,math
 from pathlib import Path
 
 JUMP_IDS=frozenset((1101091,1105013))
+# The client target union is an opaque one-byte selector. Observed live jump
+# casts use 0x33, 0x34 and 0x39; keep one audited set for request projection
+# and later phase preflights so an accepted Entry cannot fail with 0x17d.
+TARGET_RAW=frozenset(('33','34','39'))
 SOURCE=Path(__file__).resolve().parent/'static/movement/jump_skills.json'
 
 @lru_cache(maxsize=1)
@@ -24,6 +28,6 @@ def jump_rows():
 
 def validate_jump(request,inner,actor):
     if int.from_bytes(inner[16:24],'big')!=actor:raise ValueError('jump belongs to another actor')
-    if request['sequence_id']!=0 or request['target_type']!=0 or request['target_raw'] not in ('33','34','39') or request['selected_target_id'] or request['interact_positions']:
+    if request['sequence_id']!=0 or request['target_type']!=0 or request['target_raw'] not in TARGET_RAW or request['selected_target_id'] or request['interact_positions']:
         raise ValueError('unverified native jump request variant')
     if not math.isfinite(request['caster_direction']):raise ValueError('nonfinite jump direction')

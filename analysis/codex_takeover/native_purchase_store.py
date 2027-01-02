@@ -583,6 +583,28 @@ def copy_store_draft(state):
     return copy.deepcopy(state)
 
 
+def resource_power_draft(store,index,pair):
+    """Detach only powers for a periodic resource commit.
+
+    Deferred writeback proves unchanged top-level fields by object identity.
+    A full deepcopy destroys that identity and forces the whole multi-megabyte
+    state through validation every active second. Keep every other field on
+    its immutable Store snapshot and copy only the small powers mapping.
+    """
+    state=store.state
+    pair=tuple(pair)
+    if type(state) is State and getattr(store,'_deferred_writeback_interval',0)>0:
+        proposed=State.__new__(State)
+        for key,value in state.__dict__.items():
+            setattr(proposed,key,value)
+        proposed.powers=dict(state.powers)
+        proposed.powers[index]=pair
+        return proposed
+    proposed=copy.deepcopy(state)
+    proposed.powers[index]=pair
+    return proposed
+
+
 def integer(n,lo,hi,label):
     if type(n) is not int or not lo<=n<=hi:raise PurchaseError('Invalid '+label)
     return n
@@ -1421,8 +1443,9 @@ class PurchaseStore:
             raise PurchaseError('角色存档已在其他会话更新，请重新登录。')
         self._persisted_stat = stat_sig
 
-    def _serialize(self,s,prev=None):
-        self._validate(s,prev=prev);wall=self.wall_clock();mono=self.mono_clock()
+    def _serialize(self,s,prev=None,*,validate=True):
+        if validate:self._validate(s,prev=prev)
+        wall=self.wall_clock();mono=self.mono_clock()
         doc=self._legacy_shell(s,wall,mono)
         rc=getattr(self,'_row_cache',None)
         if rc is None:rc={};self._row_cache=rc
@@ -1685,7 +1708,14 @@ class PurchaseStore:
                     expected_sha = self.persisted_sha256
                 # Serialize and fsync temp file OUTSIDE purchase_save_guard so combat
                 # _commit() on the main loop is never stalled by 300ms+ JSON serialization.
-                data = self._serialize(snap, prev=prev)
+                serialize = self._serialize
+                if _background and getattr(serialize, '__func__', None) is PurchaseStore._serialize:
+                    # Deferred commits were validated before becoming self.state.
+                    # Background writeback serializes that exact snapshot; do not
+                    # repeat a whole-store validation while combat shares the GIL.
+                    data = serialize(snap, prev=prev, validate=False)
+                else:
+                    data = serialize(snap, prev=prev)
                 digest = _save_digest(data)
                 temp = None
                 try:

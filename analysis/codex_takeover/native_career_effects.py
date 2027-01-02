@@ -176,6 +176,32 @@ def prepare(controller,actions,state,context,*,registry=None,cooldowns=None,allo
             mark=out['buffs'][str(controller.actor)][str(buff_id)]
             mark.update(career_effect_source=root,career_effect_scope=scope,career_effect_policy=POLICY)
             applied.append(dict(kind=kind,buff=buff_id,seconds=seconds,source_root=root));continue
+        if kind=='client_visual_buff':
+            from native_buff_protocol import build_buff_add,build_buff_remove
+            from native_tianxiang_mechanics import longxin_teji_active
+            buff=action.get('buff_id')
+            if buff!=121401 or not longxin_teji_active(controller.profile):
+                raise ValueError('仅已装备长辛伞舞旋/盾特技时允许原121401客户端视觉Buff')
+            actor=action.get('target',controller.actor)
+            if actor!=controller.actor:raise ValueError('原121401客户端视觉Buff只能属于施法者')
+            milliseconds=max(1,math.ceil(_seconds(action)*1000))
+            if milliseconds>10000:raise ValueError('原121401客户端视觉Buff期限超出LOCAL上限')
+            rows=out.setdefault('buffs',{}).setdefault(str(actor),{})
+            old=rows.get(str(buff))
+            if old and now<old.get('until',0):
+                if old.get('client_visual_only')is not True or old.get('career_effect_source')!=root:
+                    raise ValueError('外部原121401 Buff碰撞')
+                if old.get('native'):packets.append(build_buff_remove(actor,buff,old['serial']))
+            clone.serial=(clone.serial+1)&0xffffffff
+            serial=clone.serial
+            packets.append(build_buff_add(actor,buff,controller.actor,serial,milliseconds))
+            rows[str(buff)]=dict(id=buff,group=buff,category=0,categories=[0,0,0,0],serial=serial,
+                until=now+milliseconds/1000,native=True,original_lifetime_literal=milliseconds,
+                lifetime_policy='offline literal ms',effective_categories=[0,0,0,0],
+                extra_categories_captured=False,definition_captured=False,source=controller.actor,layers=1,
+                client_visual_only=True,career_effect_source=root,career_effect_scope=scope,career_effect_policy=POLICY)
+            applied.append(dict(kind=kind,source_root=root,buff=buff,target=actor,
+                milliseconds=milliseconds,client_visual_only=True));continue
         if kind=='shenwei_instant_sky_buff':
             buff_id=action.get('buff')
             op=action.get('operation','add')
@@ -766,6 +792,9 @@ def prepare(controller,actions,state,context,*,registry=None,cooldowns=None,allo
     status['career_effect_leases']={k:v for k,v in leases.items()if now<v['until']
         or v.get('sequence_owner')and sequence_lease_active(controller,v,now)}
     status['career_controls']={k:v for k,v in controls.items()if now<v['until']}
+    from native_tianxiang_current_source import sync_empower_ready
+    ready=sync_empower_ready(clone,out,now,packets)
+    if ready is not None:applied.append(ready)
     from native_wudu_soul_shared import stage as stage_shared_soul
     stage_shared_soul(controller,context,patches)
     from native_career_state_patch import clone_plain

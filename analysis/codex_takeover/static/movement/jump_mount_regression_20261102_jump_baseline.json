@@ -1,0 +1,831 @@
+{
+  "schema": "jump-regression-readonly-baseline-v1",
+  "session": "9a2414f9cd1f406aad13d8a9e8dc6557",
+  "actor": 281475032260659,
+  "read_only_game": true,
+  "game_writes": false,
+  "game_input": false,
+  "new_live_observation": false,
+  "log": {
+    "path": "offline_sessions\\9a2414f9cd1f406aad13d8a9e8dc6557.server.jsonl",
+    "sha256": "7d6f2ce9aec240e6c1591a8e18d316f19d6b7a930a13bf4f26819fbd3508f2e3",
+    "records": 1801
+  },
+  "sources": {
+    "native_gameplay.py": "2ccd7d18b5e450d529016e589f73f81849f7d64bd4eeeac0e87cee93b1b4c370",
+    "native_entry_skills.py": "6f810f8a4a4305f99798fa7ee5fd823159c6b3906a48c35be1a84c156809f774",
+    "native_common_skills.py": "c3baed7236233c41e1b54b34edb1bd96cf7347e5963b271014e412b87d258715",
+    "native_jump.py": "5f855fe8c806015099428eea8d936577aa69542415c0a74865e382600d390848",
+    "skill_child_visuals.py": "73e11a7a2f4909baf8029f4071ecc488038b954a083231481d4135d538857888",
+    "static/learning/common_conditions.json": "fc442ec1acc6d60bb810910c0c209a9c929bd0794b66fd60e176dad549db4ff0",
+    "static/combat/shared_buff_resources.json": "884583d15dfc7590b293379ede8ceb0e61d4f77211b3569365ada3018d6b45e1",
+    "static/protocol/skill_resource_reflection_full.txt": "5ecfe13857a7e004bef14aba56eb6bdae95ad331a91c110c3d3604e52ccb5909",
+    "static/movement/jump_repair_live_summary.json": "835ee6e8580232713f72100680aaa3bc1a295fd2c8635b744bc2f3a29519e0bc",
+    "static/learning/skills_release_freeze.json": "27a27115be3b882ad83f12f4a11c0ec6194dd2ada2bbdf040cd952abbac090c2"
+  },
+  "ack_comparison": {
+    "spell": 1105013,
+    "flow": 1,
+    "direction": -1.5707963705062866,
+    "observed": "000000350000015f0000015f0010dc7500010000034fa03300000000000000000000010101012400bfc90fdb010000000000000000",
+    "legacy_builder": "000000350000015f0000015f0010dc7500010000034fa03300000000000000000000010101012400bfc90fdb010000000000000000",
+    "byte_identical": true,
+    "length": 53
+  },
+  "events": [
+    {
+      "kind": "request",
+      "time": 1793603256.226261,
+      "mid": 370,
+      "opcode": "0x172",
+      "length": 57,
+      "hex": "000000390000017200000000000006c200010000034fa03300000172000000000010dc7500010033bfc90fdb14d74800000000000000000000",
+      "truncated": false,
+      "_source_line": 819,
+      "_source_byte_offset": 412008
+    },
+    {
+      "kind": "skill_cast_request",
+      "time": 1793603256.2332883,
+      "sequence_id": 0,
+      "spell_id": 1105013,
+      "request_flow": 1,
+      "target_type": 0,
+      "target_raw": "33",
+      "caster_direction": -1.5707963705062866,
+      "caster_level_direction": 2.17378511042702e-26,
+      "selected_target_id": 0,
+      "interact_positions": [],
+      "_source_line": 820,
+      "_source_byte_offset": 412246
+    },
+    {
+      "kind": "career_world_entry_cost_committed",
+      "time": 1793603256.2537565,
+      "spell": 1105013,
+      "flow": 1,
+      "changes": {
+        "1": [
+          798,
+          808
+        ]
+      },
+      "policy": "offline-career-entry-families-v1",
+      "_source_line": 821,
+      "_source_byte_offset": 412542
+    },
+    {
+      "kind": "career_entry_accepted",
+      "time": 1793603256.254017,
+      "accepted": true,
+      "spell": 1105013,
+      "flow": 1,
+      "mode": "variant",
+      "stages": 1,
+      "policy": "offline-career-entry-families-v1",
+      "_source_line": 822,
+      "_source_byte_offset": 412722
+    },
+    {
+      "kind": "career_world_entry_phase_committed",
+      "time": 1793603256.2582576,
+      "root": 1105013,
+      "skill": 1105013,
+      "flow": 1,
+      "ordinal": 1,
+      "reason": null,
+      "policy": "offline-career-entry-families-v1",
+      "_source_line": 823,
+      "_source_byte_offset": 412909
+    },
+    {
+      "kind": "response",
+      "time": 1793603256.2586634,
+      "mid": 3491,
+      "length": 36,
+      "hex": "0000002400000da300000da300010000034fa03301001a00000002010000031e00000328",
+      "_source_line": 824,
+      "_source_byte_offset": 413107
+    },
+    {
+      "kind": "response",
+      "time": 1793603256.2588217,
+      "mid": 353,
+      "length": 49,
+      "hex": "00000031000001610000016100010000034fa0330000000100002b1400010000034fa033455300020005265c0000010000",
+      "_source_line": 825,
+      "_source_byte_offset": 413267
+    },
+    {
+      "kind": "response",
+      "time": 1793603256.258962,
+      "mid": 351,
+      "length": 53,
+      "hex": "000000350000015f0000015f0010dc7500010000034fa03300000000000000000000010101012400bfc90fdb010000000000000000",
+      "_source_line": 826,
+      "_source_byte_offset": 413452
+    },
+    {
+      "kind": "request",
+      "time": 1793603256.2795746,
+      "mid": 370,
+      "opcode": "0x172",
+      "length": 57,
+      "hex": "000000390000017200000000000006c500010000034fa03300000172000000000010dc6a00020033bfc90fdb14df5800000000000000000000",
+      "truncated": false,
+      "_source_line": 827,
+      "_source_byte_offset": 413644
+    },
+    {
+      "kind": "skill_cast_request",
+      "time": 1793603256.289551,
+      "sequence_id": 0,
+      "spell_id": 1105002,
+      "request_flow": 2,
+      "target_type": 0,
+      "target_raw": "33",
+      "caster_direction": -1.5707963705062866,
+      "caster_level_direction": 2.2551955558458285e-26,
+      "selected_target_id": 0,
+      "interact_positions": [],
+      "_source_line": 828,
+      "_source_byte_offset": 413883
+    },
+    {
+      "kind": "unsupported_spell",
+      "time": 1793603256.2898633,
+      "spell": 1105002,
+      "sequence": 0,
+      "_source_line": 829,
+      "_source_byte_offset": 414180
+    },
+    {
+      "kind": "response",
+      "time": 1793603256.290195,
+      "mid": 381,
+      "length": 22,
+      "hex": "000000160000017d0000017d0010dc6a0002ff897045",
+      "_source_line": 830,
+      "_source_byte_offset": 414272
+    },
+    {
+      "kind": "request",
+      "time": 1793603256.3112638,
+      "mid": 4,
+      "opcode": "0x4",
+      "length": 76,
+      "hex": "0000004c0000000400000000000006c700010000034fa03300000004000000020003ace2000202ef00001d1b000003ace20002015f00001d13000000000301bfc90fdb000001f40000000000",
+      "truncated": false,
+      "_source_line": 831,
+      "_source_byte_offset": 414402
+    }
+  ],
+  "source_control": {
+    "id": 1105002,
+    "client_skill_byte_at_0x3c": 0,
+    "need_not_learn_byte_at_0x3d": 1,
+    "behavior_at_0x1a0": 0,
+    "costMP": 0,
+    "cdLength": 0.0,
+    "raw_sha256": "a251f33f904de247d4dc565be327e4a03afabce75d56ddb8b53b530742a00018",
+    "functions": {
+      "PreCastFunc": [
+        {
+          "index": 0,
+          "conditions": [
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "ID",
+                "11021",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "ID",
+                "11049",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "And",
+              "arguments": []
+            }
+          ],
+          "operations": [
+            {
+              "name": "ChangeSkillBehavior",
+              "arguments": [
+                "11022",
+                "ST_DEFAULT"
+              ]
+            }
+          ]
+        }
+      ],
+      "LogicFunc": [
+        {
+          "index": 0,
+          "conditions": [
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "ID",
+                "11021",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "ID",
+                "11049",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "And",
+              "arguments": []
+            }
+          ],
+          "operations": [
+            {
+              "name": "Ascend",
+              "arguments": [
+                "-50",
+                "300",
+                "0"
+              ]
+            },
+            {
+              "name": "Slide",
+              "arguments": [
+                "0",
+                "2000",
+                "1",
+                "600",
+                "100000",
+                "False"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "conditions": [
+            {
+              "name": "None",
+              "arguments": []
+            }
+          ],
+          "operations": [
+            {
+              "name": "ClearBuff",
+              "arguments": [
+                "1",
+                "Self",
+                "EventSource",
+                "Group",
+                "11015"
+              ]
+            },
+            {
+              "name": "ClearBuff",
+              "arguments": [
+                "1",
+                "Self",
+                "EventSource",
+                "Group",
+                "11018"
+              ]
+            },
+            {
+              "name": "ClearBuff",
+              "arguments": [
+                "1",
+                "Self",
+                "EventSource",
+                "Group",
+                "11021"
+              ]
+            },
+            {
+              "name": "ClearBuff",
+              "arguments": [
+                "1",
+                "Self",
+                "EventSource",
+                "ID",
+                "11054"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "producer_root": 1105001,
+    "producer_functions": {
+      "NeedsCostExtraFunc": [
+        {
+          "index": 0,
+          "conditions": [
+            {
+              "name": "MatchRes",
+              "arguments": [
+                "EventSource",
+                "Mana",
+                ">",
+                "60",
+                "Number"
+              ]
+            },
+            {
+              "name": "Not",
+              "arguments": []
+            }
+          ],
+          "operations": [
+            {
+              "name": "ErrorMsg",
+              "arguments": [
+                "25004"
+              ]
+            },
+            {
+              "name": "BlockEvent",
+              "arguments": [
+                "All"
+              ]
+            }
+          ]
+        }
+      ],
+      "NeedsStatusFunc": [
+        {
+          "index": 0,
+          "conditions": [
+            {
+              "name": "IsInStatus",
+              "arguments": [
+                "EventSource",
+                "StatusBattle"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "name": "ErrorMsg",
+              "arguments": [
+                "25006"
+              ]
+            },
+            {
+              "name": "BlockEvent",
+              "arguments": [
+                "All"
+              ]
+            }
+          ]
+        }
+      ],
+      "LogicFunc": [
+        {
+          "index": 0,
+          "conditions": [
+            {
+              "name": "IsInStatus",
+              "arguments": [
+                "EventSource",
+                "StatusWater"
+              ]
+            },
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "Group",
+                "11015",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "Not",
+              "arguments": []
+            },
+            {
+              "name": "And",
+              "arguments": []
+            }
+          ],
+          "operations": [
+            {
+              "name": "CastSkill",
+              "arguments": [
+                "EventSource",
+                "EventSource",
+                "1105012",
+                "0",
+                "0"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "conditions": [
+            {
+              "name": "IsInStatus",
+              "arguments": [
+                "EventSource",
+                "StatusWater"
+              ]
+            },
+            {
+              "name": "Not",
+              "arguments": []
+            },
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "Group",
+                "11015",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "Not",
+              "arguments": []
+            },
+            {
+              "name": "And",
+              "arguments": []
+            }
+          ],
+          "operations": [
+            {
+              "name": "CastSkill",
+              "arguments": [
+                "EventSource",
+                "EventSource",
+                "1105013",
+                "0",
+                "0"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "conditions": [
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "Group",
+                "11015",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "name": "CastSkill",
+              "arguments": [
+                "EventSource",
+                "EventSource",
+                "1105002",
+                "0",
+                "0"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native_run_buff": {
+    "id": 11028,
+    "group": 11015,
+    "behavior": 11015,
+    "raw_sha256": "c8badf060802b56dc2d109d492e8c38ef6bd48acc6203e42957e9146716bf829",
+    "functions": {
+      "PersistFunc": [
+        {
+          "index": 0,
+          "conditions": [],
+          "operations": [
+            {
+              "name": "ModifyProperty",
+              "arguments": [
+                "SpeedWalk",
+                "Add",
+                "500"
+              ]
+            },
+            {
+              "name": "ModifyStatus",
+              "arguments": [
+                "StatusRestrictTurn",
+                "1"
+              ]
+            },
+            {
+              "name": "TurnOffMpRestore",
+              "arguments": []
+            }
+          ]
+        }
+      ],
+      "BuffInFunc": [
+        {
+          "index": 0,
+          "conditions": [
+            {
+              "name": "IsEventBuffAttrib",
+              "arguments": [
+                "Group",
+                "3100"
+              ]
+            }
+          ],
+          "operations": [
+            {
+              "name": "DestructBuff",
+              "arguments": []
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "conditions": [
+            {
+              "name": "IsEventBuffAttrib",
+              "arguments": [
+                "ID",
+                "1012"
+              ]
+            },
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "ID",
+                "11054",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "MatchVerticalSpeed",
+              "arguments": [
+                "EventSource",
+                "=",
+                "0"
+              ]
+            },
+            {
+              "name": "Or",
+              "arguments": []
+            },
+            {
+              "name": "And",
+              "arguments": []
+            }
+          ],
+          "operations": [
+            {
+              "name": "AddBuff",
+              "arguments": [
+                "EventSource",
+                "EventSource",
+                "11028",
+                "0",
+                "1",
+                "0",
+                "1",
+                "None"
+              ]
+            },
+            {
+              "name": "AddBuff",
+              "arguments": [
+                "EventSource",
+                "EventSource",
+                "11021",
+                "5400",
+                "1",
+                "0",
+                "1",
+                "None"
+              ]
+            },
+            {
+              "name": "AddBuff",
+              "arguments": [
+                "EventSource",
+                "EventSource",
+                "11076",
+                "5400",
+                "1",
+                "0",
+                "1",
+                "None"
+              ]
+            },
+            {
+              "name": "AddBuff",
+              "arguments": [
+                "EventSource",
+                "EventSource",
+                "11048",
+                "4200",
+                "1",
+                "0",
+                "1",
+                "None"
+              ]
+            },
+            {
+              "name": "AddBuff",
+              "arguments": [
+                "EventSource",
+                "EventSource",
+                "11049",
+                "4400",
+                "1",
+                "0",
+                "1",
+                "None"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "conditions": [
+            {
+              "name": "IsEventBuffAttrib",
+              "arguments": [
+                "ID",
+                "1012"
+              ]
+            },
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "ID",
+                "11054",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "Not",
+              "arguments": []
+            },
+            {
+              "name": "And",
+              "arguments": []
+            },
+            {
+              "name": "MatchVerticalSpeed",
+              "arguments": [
+                "EventSource",
+                ">",
+                "0"
+              ]
+            },
+            {
+              "name": "And",
+              "arguments": []
+            }
+          ],
+          "operations": [
+            {
+              "name": "DestructBuff",
+              "arguments": []
+            },
+            {
+              "name": "ClearBuff",
+              "arguments": [
+                "10",
+                "Self",
+                "EventSource",
+                "Group",
+                "11015"
+              ]
+            }
+          ]
+        }
+      ],
+      "ShowIconFunc": [
+        {
+          "index": 0,
+          "conditions": [
+            {
+              "name": "IsHaveBuff",
+              "arguments": [
+                "EventSource",
+                "ID",
+                "11021",
+                "Stack",
+                "1",
+                "Source",
+                "All",
+                ">=",
+                "0",
+                "True"
+              ]
+            },
+            {
+              "name": "Not",
+              "arguments": []
+            }
+          ],
+          "operations": []
+        }
+      ]
+    }
+  },
+  "source_offsets": {
+    "need_not_learn_reflection": "049ea0b7..049ea139;add rcx/rdx,0x3d, label m_bNeedNotLearn",
+    "client_skill_reflection": "049ea01a m_bClientSkill;offset0x3c",
+    "restriction": "native_gameplay.py unsupported_spell branch before Entry handling",
+    "ack": "native_entry_skills.py handle_entry native_prediction_ack_only;routine0x101"
+  },
+  "observations": [
+    "1105013 new53B ACK equals legacy builder byte-for-byte.",
+    "After new real16111028(group11015),original client immediately sends1105002 self/33 and server rejects it with17D.",
+    "Original1105001 Logic has HasGroup11015->CastSkill1105002.",
+    "1105002 unconditional Logic clearsGroup11015/11018/11021 andID11054,currently never reached.",
+    "1105002 conditional Ascend/Slide requiresID11021 AND11049;their current live owned membership was not captured.",
+    "Later1101091 flow25 still has legacy ACK and clientC2S5 airborne path records;these are not fresh native physical-arrival proof."
+  ],
+  "inference": "Missing producer-qualified1105002 cleanup can leave the new run Buff active and its17D can interrupt native prediction;exact keyboard mapping/counterfactual physical effect still require controlled live validation.",
+  "limits": [
+    "No live hooks/RPM/input were executed by this analysis.",
+    "Current log does not identify exact keyboard keys.",
+    "No claim that every jump failure is explained by this one control leaf.",
+    "No server-generated second trajectory is proposed."
+  ]
+}

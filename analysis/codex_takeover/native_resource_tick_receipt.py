@@ -12,7 +12,16 @@ class Receipt:
 
 
 def _signature(store,producer,index,before,after):
-    return hashlib.sha256(pickle.dumps((id(store),id(producer),index,before,after),protocol=5)).hexdigest()
+    # This runs on the socket-owner thread once per active second. Pickling
+    # two complete multi-megabyte state graphs here made every XP4/MP tick
+    # stall the loop for tens of milliseconds. Store states are immutable
+    # snapshots: bind their exact top-level object references and the exact
+    # power maps, which are the only values changed by a resource tick.
+    # Full value matching of the before/after chains remains in matches().
+    field_refs=lambda state:tuple((key,id(value))for key,value in state.__dict__.items())
+    bound=(id(store),id(producer),index,id(before),id(after),
+           field_refs(before),field_refs(after),before.powers,after.powers)
+    return hashlib.sha256(pickle.dumps(bound,protocol=5)).hexdigest()
 
 
 def commit(producer,proposed):
@@ -23,8 +32,19 @@ def commit(producer,proposed):
     else:raise ValueError('资源周期凭据必须来自原杀意或MP恢复器')
     store=producer.store;before=store.state
     old=before.powers[index];new=proposed.powers[index]
-    expected=copy.deepcopy(before);expected.powers[index]=new
-    if proposed!=expected:raise ValueError('资源周期恢复提交了额外Store变化')
+    # Deferred resource drafts share every unchanged top-level field with the
+    # immutable Store snapshot. Accept that identity-preserving form without
+    # deep-copying and comparing the entire multi-megabyte graph every tick.
+    shallow=(type(proposed)is type(before)
+        and hasattr(before,'__dict__') and proposed.__dict__.keys()==before.__dict__.keys()
+        and proposed.powers is not before.powers
+        and all(getattr(proposed,key)is value for key,value in before.__dict__.items() if key!='powers')
+        and set(proposed.powers)==set(before.powers)
+        and all(proposed.powers[key]==value for key,value in before.powers.items() if key!=index)
+        and proposed.powers[index]==new)
+    if not shallow:
+        expected=copy.deepcopy(before);expected.powers[index]=new
+        if proposed!=expected:raise ValueError('资源周期恢复提交了额外Store变化')
     store._commit(proposed)
     # 最大值重算不属于周期恢复，不授权位移接受这种资料变更。
     if new[1]!=old[1]or not old[0]<new[0]<=new[1]:return

@@ -118,13 +118,17 @@ class TianxiangTests(unittest.TestCase):
    if f=='knack.46102':self.apply('hit',t.BURST)
    if f=='knack.46103':self.apply('before_damage',t.BURST)
    if f=='knack.46104':self.step(4)
-  elif f in('knack.46302','knack.46304'):self.apply('hit',t.BLOOD)
+  elif f=='knack.46302':self.apply('hit',t.BLOOD)
+  elif f=='knack.46304':
+   self.apply('hit',t.BLOOD);self.apply('before_damage',t.BLOOD,target_count=8)
   elif f=='knack.46303':self.apply('before_damage',t.BLOOD)
   elif f in('knack.46702','knack.46703'):
    self.apply('cast',t.SPRING,native_healing_stance=True)
    if f=='knack.46702':self.apply('incoming',0,incoming_control_ordinary=True)
   elif f=='knack.46704':self.apply('cast',t.SUSHOU);self.apply('incoming',0,incoming_ordinary=True,attacker=ENEMY,attacker_is_enemy=True)
-  elif f in('knack.46902','knack.46904'):self.apply('hit',t.MARK,target_count=8)
+  elif f=='knack.46902':self.apply('hit',t.MARK,target_count=8)
+  elif f=='knack.46904':
+   self.apply('hit',t.MARK,target_count=8);self.apply('before_damage',t.MARK,target_count=8)
   elif f=='knack.46903':self.apply('before_damage',t.MARK)
   elif f=='knack.47102':self.empower(t.CURTAIN)
   elif f=='knack.47103':self.empower(t.SPRING)
@@ -160,8 +164,8 @@ class TianxiangTests(unittest.TestCase):
   self.healing()
   with self.assertRaises(ValueError):self.apply('cast',t.REVIVE,party_authorized=False)
  def test_sushou_guards_service_or_unknown_source_without_counterattack(self):
-  self.select(12102101);self.apply('cast',t.SUSHOU)
   for enemy in(False,None):
+   self.select(12102101);self.apply('cast',t.SUSHOU)
    p=self.apply('incoming',0,incoming_ordinary=True,attacker=ENEMY,attacker_is_enemy=enemy)
    self.assertEqual(p.modifiers['incoming_damage_multiplier'],0)
    self.assertFalse(any(a['kind']=='counter_attack'for a in p.actions))
@@ -186,7 +190,22 @@ class TianxiangTests(unittest.TestCase):
   self.step(.5);hot=self.state[NAMESPACE]['7']['statuses']['hot:'+str(ALLY)]
   self.assertEqual(hot['end_at'],110.5)
   self.party[1]['generation']=2;p=self.step(.5)
-  self.assertFalse(any(a['kind']=='heal_target'for a in p.actions))
+  self.assertFalse(any(a['kind']=='heal_target'and a['target']==ALLY for a in p.actions))
+ def test_hot_is_original_group_heal_including_self_and_party(self):
+  self.apply('cast',t.HOT,native_healing_stance=True)
+  statuses=self.state[NAMESPACE]['7']['statuses']
+  self.assertTrue(all('hot:'+str(actor)in statuses for actor in(ACTOR,ALLY,OTHER)))
+  self.assertNotIn('hot:'+str(ENEMY),statuses)
+  p=self.step()
+  self.assertEqual(self.powers[0],(510,1000))
+  self.assertEqual({a['target']for a in p.actions if a['kind']=='heal_target'},{ALLY,OTHER})
+ def test_hot_solo_applies_to_self_without_party_or_friendly_target(self):
+  self.apply('cast',t.HOT,native_healing_stance=True,party_authorized=False,target=ENEMY)
+  statuses=self.state[NAMESPACE]['7']['statuses']
+  self.assertIn('hot:'+str(ACTOR),statuses)
+  self.assertFalse(any(tag.startswith('hot:')and tag!='hot:'+str(ACTOR)for tag in statuses))
+  self.step(1,party_authorized=False,target=ENEMY)
+  self.assertEqual(self.powers[0],(510,1000))
  def test_lightfoot_and_confirmed_control_cancel_channels(self):
   self.apply('cast',t.CURTAIN);self.step(qinggong_accepted=True)
   self.step(3,target=ENEMY);self.assertFalse(self.actions('control'))
@@ -310,6 +329,45 @@ class TianxiangTests(unittest.TestCase):
    self.assertEqual(self.state,before);self.assertEqual(store.path.read_bytes(),saved);self.assertEqual(self.powers[0],(500,1000))
    store._commit(proposed);self.state=p.install(self.state);self.powers.update(p.power_changes());c['powers']=self.powers
    q=t.evaluate('hit',self.profile,self.state,c);self.assertTrue(q.duplicate);self.assertFalse(q.power_changes())
+ def test_sushou_wuqu_waives_cost_and_heal_then_consumes_counter_and_grants_armor_window(self):
+  self.select(12102101);cast=self.apply('cast',t.SUSHOU)
+  self.assertEqual(self.powers[9],(50,100));self.assertEqual(self.powers[0],(500,1000))
+  self.assertFalse(self.actions('heal_target'))
+  claim=next(a for a in cast.actions if a['kind']=='resource_owner_claim')
+  self.assertEqual((claim['pools'],claim['source_root'],claim['suppress_duplicate_cost_extra']),([9],t.SUSHOU,True))
+  self.assertEqual(self.state[NAMESPACE]['7']['statuses']['sushou_counter']['until'],100.8)
+  p=self.apply('incoming',0,incoming_ordinary=True,incoming_control_ordinary=True,
+   attacker=ENEMY,attacker_is_enemy=True)
+  self.assertEqual(p.modifiers['incoming_damage_multiplier'],0);self.assertEqual(p.modifiers['immune_control'],1)
+  self.assertTrue(any(a['kind']=='counter_attack'and a['source_root']==t.SUSHOU for a in p.actions))
+  armor=[a for a in p.actions if a['kind']=='superarmor_request']
+  self.assertEqual([(a['seconds'],a['source_root'])for a in armor],[(1,t.SUSHOU)])
+  statuses=self.state[NAMESPACE]['7']['statuses']
+  self.assertNotIn('sushou_counter',statuses)
+  self.assertEqual(statuses['sushou_counter_ready']['until'],110)
+  self.assertEqual(statuses['sushou_counter_armor']['until'],101)
+  q=self.apply('incoming',0,incoming_ordinary=True,attacker=ENEMY+1,attacker_is_enemy=True)
+  self.assertNotIn('incoming_damage_multiplier',q.modifiers)
+  self.assertFalse(any(a['kind']=='counter_attack'for a in q.actions))
+ def test_blood_and_mark_pojun_damage_scales_with_actual_target_count_with_local_caps(self):
+  for root,group in((t.BLOOD,12104101),(t.MARK,12114201)):
+   with self.subTest(root=root,group=group):
+    self.select(group)
+    for count,expected in((1,None),(2,1.1),(3,1.2),(6,1.5),(8,1.5),(None,None)):
+     p=self.apply('before_damage',root,target_count=count)
+     if expected is None:self.assertNotIn('damage_multiplier',p.modifiers)
+     else:self.assertAlmostEqual(p.modifiers['damage_multiplier'],expected)
+     self.assertFalse(any(a['kind']=='cooldown'for a in p.actions))
+ def test_mark_wuqu_slow_is_attached_to_current_target_condition(self):
+  self.select(12114301);p=self.apply('hit',t.MARK,target_count=8)
+  deb=next(a for a in p.actions if a['kind']=='debuff')
+  self.assertEqual((deb['target'],deb['tag'],deb['movement_speed_percent']), (ENEMY,'qi_disorder',-30))
+  self.assertEqual(deb['local_resource_recovery_multiplier'],.5)
+ def test_empower_pojun_crit_changes_from_fifty_to_thirty_five_percent(self):
+  self.select(12106201)
+  self.empower(t.MARK,flow=81)
+  p=self.apply('before_damage',t.MARK,empower_receipt=f'{t.EMPOWER}:81:1')
+  self.assertAlmostEqual(p.modifiers['crit_add'],.35)
 
 ACTION_EXPECT={
  'sushou.lowest':('heal_target',dict(target=ALLY,amount=100)),
@@ -347,7 +405,7 @@ ACTION_EXPECT={
  'knack.46304':('periodic_area_damage',dict(additional_hits=2,trigger_recursive=False)),
  'knack.46703':('stat_lease',dict(speed_multiplier=1.2)),
  'knack.46704':('counter_attack',dict(coefficient_from_root=t.RUSH)),
- 'knack.46902':('debuff',dict(tag='qi_disorder',local_resource_recovery_multiplier=.5)),
+ 'knack.46902':('debuff',dict(tag='qi_disorder',local_resource_recovery_multiplier=.5,movement_speed_percent=-30)),
  'knack.46904':('cooldown',dict(skill=t.SPIN,delta_ms=-6000)),
  'knack.47102':('control',dict(control='bind',seconds=6)),
  'knack.47103':('heal_target',dict(amount=900)),
@@ -355,8 +413,9 @@ ACTION_EXPECT={
 MOD_EXPECT={'blood.execute':('force_crit',1),'spin.more':('damage_multiplier',1.3),
  'wall.block':('incoming_damage_multiplier',0),'knack.46103':('damage_multiplier',3),
  'knack.46702':('immune_control',1),'knack.46903':('damage_multiplier',1.3),
-  'knack.46303':('damage_multiplier',1.5),
-  'knack.47104':('crit_add',.5),'knack.47203':('damage_multiplier',2)}
+   'knack.46303':('damage_multiplier',1.5),
+   'knack.46304':('damage_multiplier',1.5),'knack.46904':('damage_multiplier',1.5),
+   'knack.47104':('crit_add',.35),'knack.47203':('damage_multiplier',2)}
 def _feature_test(feature):
  def test(self):
   self.feature(feature);self.assertTrue(any(feature in p.handled for p in self.plans),feature)
@@ -371,6 +430,15 @@ def _feature_test(feature):
   if feature=='sushou.refund':self.assertEqual(self.powers[9],(55,100))
   if feature=='blood.elite':self.assertEqual(self.powers[0],(800,1000));self.assertEqual(self.powers[9],(80,100))
   if feature=='knack.46302':self.assertFalse(self.actions('control'))
+  if feature=='knack.46704':
+   self.assertEqual(self.powers[9],(50,100));self.assertFalse(self.actions('heal_target'))
+   claim=next(a for a in self.actions('resource_owner_claim')if a['source_root']==t.SUSHOU)
+   self.assertEqual(claim['pools'],[9])
+   statuses=self.state[NAMESPACE]['7']['statuses']
+   self.assertNotIn('sushou_counter',statuses)
+   self.assertEqual(statuses['sushou_counter_ready']['until'],110)
+   self.assertEqual(statuses['sushou_counter_armor']['until'],101)
+   self.assertTrue(any(a.get('kind')=='superarmor_request'and a.get('seconds')==1 for a in self.actions()))
   if feature=='mark.longzhu':self.assertEqual(self.powers[3],(26,100))
   if feature=='hot.cost':self.assertEqual(self.powers[9],(45,100))
   if feature=='rain.cost':self.assertEqual(self.powers[9],(48,100))

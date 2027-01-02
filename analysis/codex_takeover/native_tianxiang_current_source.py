@@ -10,7 +10,7 @@ CAP='tianxiang_empower_source'
 BLOOD_LEAF=12104101
 BLOOD_AREA_LEAF=12104201
 BLOOD_SHAPE='LOCAL_tianxiang_blood_target_round'
-BLOOD_POLICY='LOCAL selected46302 original12104201 ref1 round350/height300 selects the target group for current12104101 single damage phase;root1600/child3000 retained;native scheduler and collision unverified'
+BLOOD_POLICY='LOCAL original12104201 ref1 round350/height300 selects the target group for current12104101 single damage phase;root1600/child3000 retained;selected46302 retains its single-player launch condition;native scheduler and collision unverified'
 BLOOD_CONTROL_SECONDS=2  # LOCAL retained duration; the long description supplies no duration.
 
 def _blood_original(e):
@@ -39,10 +39,14 @@ def blood_contains(g,origin,position):
 
 def select_targets(owner,e,packet,context,data):
  phase,row,registry,cast,origin=data
- if not blood_enabled(e) or phase['root']!=tx.BLOOD:return None
+ if not enabled(e) or phase['root']!=tx.BLOOD:return None
  if row['id']!=BLOOD_LEAF or phase['ordinal']!=1:raise ValueError('绝命伞须保留唯一原12104101伤害段')
+ # 非武曲形态只扩展已确认的NPC伤害目标集合；玩家分流仍只沿用武曲的
+ # 独立受方/接触事务，避免把未验收的多玩家命中接入普通过程。
+ if not blood_enabled(e) and context.get('target_is_player') is True:return None
  original=_blood_original(e);aim=cast.get('zhenwu_area_aim')
  if aim:
+  if not blood_enabled(e):return None
   service=owner.c.player_combat
   with service.manager.registry.lock:
    service.c.fashion_youyu.publish_current()
@@ -59,6 +63,10 @@ def select_targets(owner,e,packet,context,data):
  for target in within(registry,center,350,height_cm=300):
   if not registry.private and cast['generation_map'].get(target.actor)!=target.generation:
    excluded.append((target.actor,'not_in_accepted_generation_lock'));continue
+  if not blood_enabled(e):
+   from native_player_combat_targets import is_player
+   if is_player(target):
+    excluded.append((target.actor,'player_target_keeps_wuqu_receiver_path'));continue
   if blood_contains(g,origin,target.physical):targets.append(target)
   else:excluded.append((target.actor,'outside_original_scalar_height_layer'))
  if len(targets)>255:raise ValueError('绝命伞实际NPC向量超过255')
@@ -97,6 +105,48 @@ def blood_enabled(e):
  from native_career_mechanic_state import selected_knack
  return enabled(e) and selected_knack(e.profile,12104201)
 def own(state):return(state or{}).get('career_semantics',{}).get('7',{})
+EMPOWER_READY_BUFF=121061
+EMPOWER_READY_POLICY='LOCAL client-cast readiness only:original Buff121061 Category17;no server stat/effect'
+def _empower_ready_end(state,now):
+ statuses=own(state).get('statuses',{})
+ ends=[];ch=statuses.get('channel')
+ if ch and ch.get('root')in(tx.SPRING,tx.CURTAIN,tx.MARK,tx.RAIN)and now<ch.get('end_at',0):
+  ends.append(ch['end_at'])
+ blink=statuses.get('spin_blink')
+ if blink and now<blink.get('until',0):ends.append(blink['until'])
+ return max(ends)if ends else None
+def sync_empower_ready(e,state,now,packets):
+ """Only real empowered windows carry original Category17 readiness to the client.
+
+ The server admission remains the five-source check in project_row/mechanics;
+ this buff exists solely so the unmodified client can pass its original
+ NeedsStatusFunc and send the real 12106001 request. No value is applied from it.
+ """
+ if not enabled(e):return None
+ actor=e.actor;rows=state.get('buffs',{}).get(str(actor),{})
+ old=rows.get(str(EMPOWER_READY_BUFF))
+ ours=old is not None and old.get('career_empower_ready')is True
+ if old is not None and not ours and now<old.get('until',0):
+  raise ValueError('天香意决原Category17就绪Buff与外部121061冲突')
+ end=_empower_ready_end(state,now)
+ if end is None:
+  if not ours:return None
+  rows=state.setdefault('buffs',{}).setdefault(str(actor),{})
+  rows.pop(str(EMPOWER_READY_BUFF),None)
+  if now<old.get('until',0):
+   from native_buff_protocol import build_buff_remove
+   packets.append(build_buff_remove(actor,EMPOWER_READY_BUFF,old['serial']))
+   return dict(kind='empower_ready_off',source_root=tx.EMPOWER,buff=EMPOWER_READY_BUFF,target=actor)
+  return None
+ if ours and now<old.get('until',0)and old['until']+.002>=end:return None
+ milliseconds=max(1,math.ceil((end-now)*1000))
+ e.add_buff(state,actor,EMPOWER_READY_BUFF,milliseconds,packets,at=now)
+ row=state['buffs'][str(actor)][str(EMPOWER_READY_BUFF)]
+ if row.get('definition_captured')is not True:raise ValueError('天香意决原Category17就绪Buff定义缺失')
+ row.update(career_empower_ready=True,career_effect_source=tx.EMPOWER,
+  career_effect_scope=tuple(e.scope)if e.scope else(),career_effect_policy=EMPOWER_READY_POLICY)
+ return dict(kind='empower_ready_on',source_root=tx.EMPOWER,buff=EMPOWER_READY_BUFF,target=actor,
+  milliseconds=milliseconds)
 def channel(e,context):
  ch=own(e.state).get('statuses',{}).get('channel')
  if not ch or context['now']>ch['end_at']:return None
@@ -209,11 +259,6 @@ def adapt(e,plan,context,mechanic):
     reach=g['range']+abs(g['distanceOffset'])
     stage['row']['selection']['distanceMax']=reach
     stage['row']['_current_tianxiang_xp_reach']=dict(reach=reach,original_max=0,policy='LOCAL original phase shape reach plus captured center offset;remove inherited root600cm which made stage7 impossible')
- if root==tx.BURST:
-  s=out['stages'][0]
-  if s['delay']!=0:raise ValueError('芳华原无读条字段改变')
-  s.update(delay=1000,hold=s['hold']+1,open_routine=3)
-  s['row']['_current_tianxiang_burst_windup']=dict(milliseconds=1000,policy='LOCAL 原121100 strikeTime1秒作为服务器蓄劲；武曲缩短300ms；客户端动画速率未声明')
  return out
 
 def show_finishing(e,packet,phase,context):
@@ -296,13 +341,56 @@ def damage_values(e,action,context,values):
  if 12114101 in e.profile.get('_knack_deco_groups',()):
   from native_player_combat_targets import is_player
   if not is_player(selected(bind(e._career_cast_owner,e,context),action['target'])):out['damage_multiplier']*=1.3
- if 12106201 in e.profile.get('_knack_deco_groups',()):out['crit_add']=.5
+ if 12106201 in e.profile.get('_knack_deco_groups',()):
+  out['crit_add']=tx.POLICY_VALUES['empower_pojun_crit_add']
  return out
+
+def _pojun_team_heals(e,context,origin,direction):
+ """真实伤害区内的可信队友治疗；基数与单一队友+50%为明确LOCAL规则。"""
+ if 12106201 not in e.profile.get('_knack_deco_groups',()):return []
+ if context.get('party_authorized')is not True:return []
+ rows=[]
+ for p in context.get('trusted_party',()):
+  if type(p)is not dict or p.get('actor')==e.actor or p.get('is_party')is not True or p.get('is_self')is True:continue
+  if p.get('alive')is not True or 'lease_token'not in p:continue
+  actor=p.get('actor');hp=p.get('hp');pos=p.get('position');scope=p.get('scope')
+  if(type(actor)is not int or actor<=0 or type(p.get('generation'))is not int or p['generation']<=0
+     or type(hp)not in(tuple,list)or len(hp)!=2 or any(type(v)is not int for v in hp)
+     or not 0<hp[0]<hp[1]):
+   continue
+  if(not tx._position(pos)or tuple(scope or())[1:]!=tuple(context['scope'])[1:]
+     or pos[3]!=origin[3]or math.dist(pos[:3],origin[:3])>500):
+   continue
+  dx=pos[0]-origin[0];dy=pos[1]-origin[1]
+  forward=dx*math.cos(direction)+dy*math.sin(direction)
+  lateral=abs(-dx*math.sin(direction)+dy*math.cos(direction))
+  if 0<=forward<=500 and lateral<=300:rows.append(p)
+ if not rows:return []
+ percent=tx.POLICY_VALUES['empower_pojun_heal_max_hp_percent']
+ multiplier=tx.POLICY_VALUES['empower_pojun_single_ally_multiplier']if len(rows)==1 else 1
+ out=[]
+ for p in rows:
+  amount=math.floor(p['hp'][1]*percent/100*multiplier)
+  if amount<=0:continue
+  out.append(dict(kind='heal_target',source_root=tx.EMPOWER,target=p['actor'],
+   expected_hp=list(p['hp']),amount=amount,target_generation=p['generation'],
+   require_authenticated_party=True,require_same_scope=True,require_alive=True,
+   require_range_revalidation=True,policy='LOCAL actual damage-region teammate heal;single teammate x1.5'))
+ return out
+
 def finish_cast(e,proposal,action,context,routed):
- if not enabled(e)or proposal['spell']!=tx.EMPOWER or not any(CAP in a for a in routed):return action
+ if not enabled(e)or proposal['spell']!=tx.EMPOWER:return action
+ routed_cap=any(CAP in a for a in routed)
+ owner=e._career_cast_owner;cast=owner.casts.get((tx.EMPOWER,proposal['flow']))
+ heal_actions=[]
+ if cast is not None and 12106201 in e.profile.get('_knack_deco_groups',()):
+  ch=channel(e,context)
+  if ch and ch['root']==tx.MARK:
+   heal_actions=_pojun_team_heals(e,context,context['position'],cast['request']['caster_direction'])
+ if not routed_cap and not heal_actions:return action
  from native_career_action_owner import prepare_actions
  actual_hit_count=sum(any(hit['hit']for hit in q['damage_plan']['hits'])for q in action.quotes
-  if q['damage_plan']['source_career_root']==tx.EMPOWER)
+  if q['damage_plan']['source_career_root']==tx.EMPOWER)if routed_cap else 0
  if actual_hit_count==1:
   routed=copy.deepcopy(routed)
   for target_action in routed:
@@ -310,14 +398,35 @@ def finish_cast(e,proposal,action,context,routed):
    if meta is not None:meta['actual_hit_count']=1
  from native_career_owner_facts import _controls
  additional=[];registry=action.registry;team=False
- for q in action.quotes:
-  plan=q['damage_plan']
-  if plan['source_career_root']!=tx.EMPOWER or plan['damage']<=0:continue
-  target=selected(registry,q['target']);armor,immune,_=_controls(e,context['scope'],target,context['now'],proposal['state'])
-  additional.append(dict(kind='control',source_root=tx.EMPOWER,target=target.actor,control='launch',seconds=2))
-  team=team or armor
+ if routed_cap:
+  for q in action.quotes:
+   plan=q['damage_plan']
+   if plan['source_career_root']!=tx.EMPOWER or plan['damage']<=0:continue
+   target=selected(registry,q['target']);armor,immune,_=_controls(e,context['scope'],target,context['now'],proposal['state'])
+   additional.append(dict(kind='control',source_root=tx.EMPOWER,target=target.actor,control='launch',seconds=2))
+   team=team or armor
  if team:
   additional.append(dict(kind='team_aura',source_root=tx.EMPOWER,duration=40,radius_cm=3000,external_attack_multiplier=1.05,require_authenticated_party=True))
+ additional.extend(heal_actions)
  if not additional and actual_hit_count!=1:return action
  # Recompute with the same detached original RNG; one final Store and one hit.
  return prepare_actions(e._career_cast_owner,e,[*routed,*additional],proposal['state'],context,registry=registry,cooldowns=e._career_cast_owner.cooldowns)
+
+def reduce_sushou_public_cooldown(owner,e,actions):
+ """成功反制后减少反制公共调息：仅缩短本次素手武曲写入的第0组。"""
+ if not enabled(e) or not any(a.get('kind')=='reduce_public_cooldown'
+     and a.get('source_root')==tx.SUSHOU and a.get('groups')==[0]for a in actions):return []
+ summons=getattr(owner.c,'fashion_summons',None)
+ if summons is None:return []
+ actor=e.actor;key=(actor,0);now=e.clock();until=summons.cooldowns.get(key,0)
+ if until<=now:return []
+ source=summons.shared_group_sources.get(key)
+ if source is None or source[0]!=tx.SUSHOU or source[1]!=until:return []
+ # 原服具体缩短值未从材料恢复；这里取LOCAL最小剩余值0，让10秒反制
+ # 窗口内的既有反制招式不必继续等待本次素手写入的公共调息。
+ summons.cooldowns[key]=now
+ summons.performance_gcd=(actor,now,0)
+ summons.shared_group_sources[key]=(tx.SUSHOU,now,0)
+ summons.shared_group_records[key]=(now,0)
+ from cooldown_protocol import CooldownRow,build_cooldown_instance
+ return [build_cooldown_instance([CooldownRow(0,0,0,0)])]

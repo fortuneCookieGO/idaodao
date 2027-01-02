@@ -232,7 +232,7 @@ def _payload_fields(p):
                p.shared_cast_quotes,p.shared_cast_control_base)
     snapshots_sha=_snapshots_digest(snapshots)
     return dict(scope=p.scope,before_state=p.before_state,snapshots=snapshots_sha,
-        position=p.position,state=p.state,
+        position=p.position,state=_freeze(p.state),
         packets=tuple(b.hex()for b in p.packets),deferred=p.unexecuted_deferred,
         applied=p.applied,deaths=p.death_requests,powers=p.power_changes,rng_after=p.rng_after,
         expected_external_targets=p.expected_external_targets,external_bianfu_hashes=p.external_bianfu_hashes,

@@ -227,7 +227,9 @@ class ManaRestore:
         old=self.store.state.powers[1];cur,maximum=old;new=(min(maximum,cur+amount*count),maximum)
         if new==old:return[]
         from native_item_effects import build_power_sync
-        packet=build_power_sync(self.store.actor,{1:new});proposed=copy.deepcopy(self.store.state);proposed.powers[1]=new
+        packet=build_power_sync(self.store.actor,{1:new})
+        from native_purchase_store import resource_power_draft
+        proposed=resource_power_draft(self.store,1,new)
         from native_resource_tick_receipt import commit as commit_tick
         try:commit_tick(self,proposed)
         except OSError as error:

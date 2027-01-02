@@ -33,13 +33,20 @@ POLICY_VALUES=dict(sushou_heal_max_hp_percent=10,spring_tick_heal_percent=2,
  blood_pojun_additional_hits=2,blood_pojun_interval_seconds=.5,
  spring_qisha_speed_multiplier=1.2,sushou_counter_seconds=.8,
  sushou_counter_source='retainedRUSH coefficient;LOCAL reaction',
+ sushou_counter_ready_seconds=10,sushou_counter_armor_seconds=1,
+ sushou_wuqu_cost=0,sushou_wuqu_cooldown_ms=15000,
  qi_disorder_seconds=5,qi_disorder_resource_recovery_multiplier=.5,
+ qi_disorder_movement_speed_percent=-30,
  spring_stack_bonus_formula='1+1.7*stacks/3;stacks0..3;LOCAL interpolation',
  hot_tick_heal_percent=1,empower_heal_percent=30,revive_hp_percent=30,
  stance_xiang_restore_per_second=1,recover_seconds=4,recover_mana_per_second=10,
  recover_xiang_per_mana=1,retreat_cm=300,control_seconds=2,area_radius_cm=500,
  spin_extra_target_add=.1,spin_extra_target_cap=.5,wall_qisha_nonplayer_multiplier=2,
- burst_shun_seconds=4,burst_wuqu_reading_time_ms=-300,
+ blood_pojun_extra_target_add=.1,blood_pojun_extra_target_cap=.5,
+ mark_pojun_extra_target_add=.1,mark_pojun_extra_target_cap=.5,
+ empower_pojun_crit_add=.35,empower_pojun_heal_max_hp_percent=10,
+ empower_pojun_single_ally_multiplier=1.5,
+  burst_shun_seconds=4,
  mark_extra_target_cd_ms=1000,mark_longzhu_dingli_per_hit=6,
  passive_immunity_seconds=3,passive_base_lockout_seconds=90,passive_description_lockout_seconds=65,party_near_radius_cm=3000,
  longzhu_speed_multiplier=1.5,curtain_periodic_source='LOCAL original first BASIC12112101 positive coefficient,1tick/s;all original CURTAIN leaves are zero',
@@ -51,9 +58,9 @@ FEATURES=(
  ('sushou.lowest',SUSHOU,'自身及真实队内最低气血成员治疗','new'),
  ('sushou.spring',SUSHOU,'消耗全部春光至多治疗+170%','new'),
  ('sushou.refund',SUSHOU,'春光消费最高返30香意','new'),
- ('sushou.cost',SUSHOU,'20点香意/原owner已扣不重扣','new'),
+ ('sushou.cost',SUSHOU,'20点香意/原owner已扣不重扣；武曲形态不消耗香意','new'),
  ('sushou.jianxiang',SUSHOU,'非治疗实际回血SET2/12秒剑香','native_skill_buff_layers'),
- ('spring.channel',SPRING,'持续队内群疗/轻功及击飞击倒压制打断','new'),
+ ('spring.channel',SPRING,'自身及真实队内持续群疗/轻功及击飞击倒压制打断','new'),
  ('blood.damage',BLOOD,'原绝命伞伤害/范围/原阶段','native_gameplay'),
  ('blood.mark_cd',BLOOD,'每次真实命中香意痕CD-1秒','new'),
  ('blood.execute',BLOOD,'20%以下双倍且必会心','new'),
@@ -87,9 +94,9 @@ FEATURES=(
  ('mark.spin_cd',MARK,'多目标香痕命中降低原伞舞旋CD最多6秒','new'),
  ('mark.longzhu',MARK,'当前描述命中回复定力总上限36','new'),
  ('show.toggle',SHOW,'打伞行走开关','new'),
- ('hot.tick',HOT,'队内目标每秒回血10秒','new'),
- ('hot.cost',HOT,'5点香意一次','new'),
- ('rain.channel',RAIN,'单体群内目标3秒/移动控制打断','new'),
+ ('hot.tick',HOT,'自身及真实队内目标每秒回血10秒','new'),
+ ('hot.cost',HOT,'5点香意一次，覆盖自身及队内目标','new'),
+ ('rain.channel',RAIN,'自身或真实队内单体目标3秒/移动控制打断','new'),
  ('rain.cost',RAIN,'每半秒2香意/不足停止不白奶','new'),
  ('rain.refresh',RAIN,'刷新目标清心10秒','new'),
  ('rain.spring',RAIN,'春光普照逐次最高3层','new'),
@@ -106,21 +113,21 @@ FEATURES=(
  ('passive.longzhu',PASSIVE,'当前描述触发+10香意/CD-25秒','new'),
  ('xp.damage',XP,'原500杀意费用和多段范围伤害','native_entry_skills'),
  ('jianxiang.consume',BASIC,'八种精确原攻击回调消费层数/+23%','native_skill_buff_layers'),
- ('knack.46102',BURST,'武曲蓄劲缩短/控制压制','new'),
+ ('knack.46102',BURST,'武曲命中控制改为压制；原蓄劲缩短未建模','new'),
  ('knack.46103',BURST,'七杀仅非玩家伤害提升200%','new'),
  ('knack.46104',BURST,'破军瞬状态免调息/结束12秒','new'),
  ('knack.46302',BLOOD,'武曲同批恰一实际玩家命中才由受方击飞；NPC不计','new'),
  ('knack.46303',BLOOD,'七杀对确认非玩家目标伤害+50%','new'),
- ('knack.46304',BLOOD,'破军范围多次爆炸','new'),
+ ('knack.46304',BLOOD,'破军范围两次追加爆炸，并按实际命中人数LOCAL增伤','new'),
  ('knack.46702',SPRING,'武曲引导霸体','new'),
  ('knack.46703',SPRING,'七杀引导移速','new'),
- ('knack.46704',SUSHOU,'武曲素手反制/开放战斗驱散技','new'),
- ('knack.46902',MARK,'武曲真气紊乱','new'),
+ ('knack.46704',SUSHOU,'武曲无香意不回血15秒调息，反制成功1秒霸体并开10秒窗口','new'),
+ ('knack.46902',MARK,'武曲真气紊乱并降低目标移速LOCAL-30%','new'),
  ('knack.46903',MARK,'七杀仅非玩家伤害提升30%','new'),
- ('knack.46904',MARK,'破军多目标减伞旋CD最多6秒，不重复基础','new'),
+ ('knack.46904',MARK,'破军多目标减伞旋CD最多6秒，并按人数LOCAL增伤最多50%','new'),
  ('knack.47102',EMPOWER,'武曲玉帘控制+1秒且闪到目标身前','new'),
  ('knack.47103',EMPOWER,'七杀强化春风直接加1400治疗','new'),
- ('knack.47104',EMPOWER,'破军强化香痕会心+50%','new'),
+ ('knack.47104',EMPOWER,'破军强化香痕会心+35%，范围内真实队友治疗且单队友+50%LOCAL','new'),
  ('knack.47202',WALL,'武曲非治疗SET5剑香/+23%','native_skill_buff_layers'),
  ('knack.47203',WALL,'七杀非玩家多倍伤害','new'),
  ('knack.47204',WALL,'破军CD-3秒','new'))
@@ -149,6 +156,11 @@ def _position(v):return type(v)in(tuple,list)and len(v)==4 and all(type(x)in(int
 def _hostile(c):
  return(c.get('target_alive')is True and c.get('target_is_enemy')is True and type(c.get('target'))is int
   and c['target']>0 and type(c.get('target_generation'))is int and c['target_generation']>0)
+def longxin_teji_active(profile):
+ """当前已激活的珑铸「伞舞旋·长辛」原61201行为装饰行。"""
+ return any(isinstance(row,dict)and any(isinstance(deco,dict)and deco.get('mID')==61201
+  for deco in row.get('behavior_decorators',()))
+  for row in profile.get('_longzhu_effects',()))
 def _party(d,*,dead=False,radius_cm=5000,team=False):
  c=d.context
  raid=team and c.get('team_authorized')is True
@@ -192,6 +204,16 @@ def _group_heal(d,root,percent,*,multiplier=1,flat=0,self_always=False):
  rows=_party(d,radius_cm=600 if root==SPRING else 3000)
  if self_always and not any(p['actor']==d.actor for p in rows):rows=[_self(d),*rows]
  return sum(_heal(d,root,p,percent,multiplier=multiplier,flat=flat)for p in rows)
+def _hot_targets(d):
+ """原清心悬玉群体持续治疗：自身及原行5000cm范围内真实队伍成员。"""
+ rows=_party(d)
+ if not any(p['actor']==d.actor for p in rows):rows=[_self(d),*rows]
+ return rows
+def _rain_target(d,ch):
+ """沐雨含光是单体目标，但自身可作为无队伍时的合法目标。"""
+ if ch.get('target')==d.actor:return _self(d)if d.pair(0)[0]>0 else None
+ return next((p for p in _party(d,radius_cm=1500)
+  if p['actor']==ch.get('target')and p.get('generation')==ch.get('target_generation')),None)
 def _channel(d,root,seconds,interval):
  d.remove_status('channel')
  d.set_status('channel',seconds+(1.001 if root==CURTAIN else .001),root=root,target=d.context.get('target'),
@@ -267,23 +289,31 @@ def evaluate(event,profile,state,context):
     operation='set'if healing else'remove',replace_legacy_unconditional_treatment_driver=True)
    d.handled.add('stance.toggle')
   if root==SUSHOU:
-   _paid(d,9,20);d.handled.add('sushou.cost')
+   wuqu=d.selected(12102101)
+   if wuqu:
+    _action(d,SUSHOU,'resource_owner_claim',pools=[9],
+     suppress_duplicate_cost_extra=True,original_pool_snapshot_required=True)
+    d.handled.add('knack.46704')
+   else:
+    _paid(d,9,20);d.handled.add('sushou.cost')
    spring=d.remove_status('spring_layers');stacks=spring['layers']if spring else 0
    multiplier=1+1.7*stacks/3
    if stacks:d.change(9,stacks*10);d.handled.update(('sushou.spring','sushou.refund'))
-   targets=[p for p in _party(d,radius_cm=2000)if p['actor']!=d.actor]
-   p=min(targets,key=lambda p:(p['hp'][0]/p['hp'][1],p['actor']))if targets else None
-   self_healed=_heal(d,SUSHOU,_self(d),10,multiplier=multiplier)
-   other_healed=_heal(d,SUSHOU,p,10,multiplier=multiplier)
-   healed=self_healed+(0 if c.get('actual_team_delivery_owner')is True else other_healed)
-   d.handled.add('sushou.lowest')
-   if not healing and healed>0:_layer(d,'tianxiang_heal_success',healing_stance=False,quoted_healed_amount=healed,require_positive_committed_heal=True)
-   if d.selected(12102101):
+   if not wuqu:
+    targets=[p for p in _party(d,radius_cm=2000)if p['actor']!=d.actor]
+    p=min(targets,key=lambda p:(p['hp'][0]/p['hp'][1],p['actor']))if targets else None
+    self_healed=_heal(d,SUSHOU,_self(d),10,multiplier=multiplier)
+    other_healed=_heal(d,SUSHOU,p,10,multiplier=multiplier)
+    healed=self_healed+(0 if c.get('actual_team_delivery_owner')is True else other_healed)
+    d.handled.add('sushou.lowest')
+    if not healing and healed>0:_layer(d,'tianxiang_heal_success',healing_stance=False,quoted_healed_amount=healed,require_positive_committed_heal=True)
+   else:
     d.modify('allow_while_suppressed',1,operation='replace');d.handled.add('knack.46704')
     d.set_status('sushou_counter',.8)
   if root in(SPRING,CURTAIN,SPIN,MARK,RAIN,RECOVER):
    seconds={SPRING:3,CURTAIN:3,SPIN:3,MARK:3,RAIN:3,RECOVER:4}[root]
-   if root==RAIN and not any(p['actor']==c.get('target')for p in _party(d,radius_cm=1500)):raise ValueError('Owned living party Rain target required')
+   if root==RAIN and c.get('target')!=d.actor and not any(p['actor']==c.get('target')for p in _party(d,radius_cm=1500)):
+    raise ValueError('Owned living party or self Rain target required')
    _channel(d,root,seconds,.5 if root==RAIN else 1)
    d.handled.add({SPRING:'spring.channel',CURTAIN:'curtain.channel',SPIN:'spin.area',MARK:'mark.channel',RAIN:'rain.channel',RECOVER:'recover.convert'}[root])
    if root==CURTAIN and c.get('target_is_player')is True:
@@ -307,10 +337,10 @@ def evaluate(event,profile,state,context):
     source=ch['root'];_interrupt(d,'empowered');d.handled.add('empower.gate')
     if source==SPRING:
      flat=1400 if d.selected(12106101)else 0
-     _group_heal(d,EMPOWER,30,flat=flat);d.handled.add('empower.spring')
+     _group_heal(d,EMPOWER,30,flat=flat,self_always=True);d.handled.add('empower.spring')
      if flat:d.handled.add('knack.47103')
     elif source==RAIN:
-     p=next((p for p in _party(d,radius_cm=1500)if p['actor']==ch['target']and p['generation']==ch['target_generation']),None)
+     p=_rain_target(d,ch)
      if p is None:raise ValueError('Rain empowered target changed')
      _paid(d,9,30);_heal(d,EMPOWER,p,30);d.handled.add('empower.rain')
     elif source==CURTAIN:
@@ -367,9 +397,12 @@ def evaluate(event,profile,state,context):
    counts['umbrella_walk']=not counts.get('umbrella_walk',False)
    d.action('presentation_stance',umbrella_walk=counts['umbrella_walk']);d.handled.add('show.toggle')
   if root==HOT:
-   p=_target(d)
-   if p is None:raise ValueError('Actual living party HOT target required')
-   _paid(d,9,5);d.set_status('hot:'+str(p['actor']),10.001,target=p['actor'],target_generation=p['generation'],next_tick=now+1,end_at=now+10,receipt=_key(c))
+   targets=_hot_targets(d)
+   if not targets:raise ValueError('Actual living self or party HOT target required')
+   _paid(d,9,5)
+   for p in targets:
+    d.set_status('hot:'+str(p['actor']),10.001,target=p['actor'],target_generation=p.get('generation',0),
+     next_tick=now+1,end_at=now+10,receipt=_key(c))
    d.handled.update(('hot.tick','hot.cost'))
   if root==SONG:
    d.action('team_aura',duration=1800,radius_cm=3000,external_attack_multiplier=1.01,
@@ -385,25 +418,40 @@ def evaluate(event,profile,state,context):
    else:d.action('movement',mode='rush_forward',distance_cm=1500 if healing else 1000,direction='owner_facing',require_terrain_validation=True)
    d.handled.update(('rush.gate','rush.distance'))
   if root==BURST:
-   if d.selected(12110201):d.modify('reading_time_ms',-300);d.handled.add('knack.46102')
+   if d.selected(12110201):d.handled.add('knack.46102')
    if d.selected(12110101):
     until=counts.get('shun_until',0)
     if now>=until:counts['shun_until']=now+4;counts['shun_cd_pending']=True
     d.action('entry_branch',stage='shun',original_leaf=BURST,bypass_root_cd=True,do_not_start_root_cd=True,
      charge_again=True,until=counts['shun_until']);d.handled.add('knack.46104')
   if root==QIN and c.get('low_airborne')is True:d.modify('allow_low_airborne',1,operation='replace');d.handled.add('qin.control')
+  if root in(SPIN,WALL)and longxin_teji_active(profile):
+   _action(d,root,'client_visual_buff',buff_id=121401,target=d.actor,seconds=3 if root==SPIN else 4,
+    policy='LOCAL original EquipTeJiBehaviorDecoTable61201 mBuffsArray121401 for equipped heart26201;client playback unverified')
  elif event=='before_damage':
   if root in(BASIC,BURST,SPIN,MARK):_area(d,{BASIC:'basic.area',BURST:'burst.area',SPIN:'spin.area',MARK:'mark.channel'}[root])
   if root==BURST and d.selected(12110301)and c.get('target_is_player')is False:
    d.modify('damage_multiplier',3,operation='multiply');d.handled.add('knack.46103')
   if root==MARK and d.selected(12114101)and c.get('target_is_player')is False:
    d.modify('damage_multiplier',1.3,operation='multiply');d.handled.add('knack.46903')
+  if root==MARK and d.selected(12114201):
+   n=_count(c)
+   if n is not None and n>1:
+    d.modify('damage_multiplier',1+min(POLICY_VALUES['mark_pojun_extra_target_cap'],
+     POLICY_VALUES['mark_pojun_extra_target_add']*(n-1)),operation='multiply')
+    d.handled.add('knack.46904')
   if root==SPIN:
    n=_count(c)
    if n is not None and n>1:d.modify('damage_multiplier',1+min(.5,.1*(n-1)),operation='multiply');d.handled.add('spin.more')
   if root==BLOOD:
    if d.selected(12104301)and c.get('target_is_player')is False:
     d.modify('damage_multiplier',1.5,operation='multiply');d.handled.add('knack.46303')
+   if d.selected(12104101):
+    n=_count(c)
+    if n is not None and n>1:
+     d.modify('damage_multiplier',1+min(POLICY_VALUES['blood_pojun_extra_target_cap'],
+      POLICY_VALUES['blood_pojun_extra_target_add']*(n-1)),operation='multiply')
+     d.handled.add('knack.46304')
    hp=c.get('target_hp_before')
    if type(hp)in(tuple,list)and len(hp)==2 and all(type(x)is int for x in hp)and hp[1]>0 and 0<hp[0]*5<=hp[1]:
     if 'tianxiang_blood_execute'not in c.get('existing_effects',()):
@@ -413,7 +461,7 @@ def evaluate(event,profile,state,context):
   if root==MARK and em and em['receipt']==c.get('empower_receipt'):
    d.modify('unblockable',1,operation='replace');d.handled.add('empower.mark')
    if c.get('target_is_player')is False and _count(c)==1:d.modify('damage_multiplier',2,operation='multiply')
-   if d.selected(12106201):d.modify('crit_add',.5);d.handled.add('knack.47104')
+   if d.selected(12106201):d.modify('crit_add',POLICY_VALUES['empower_pojun_crit_add']);d.handled.add('knack.47104')
   gust=d.status('gust_cast')
   if root==BASIC and gust and gust['receipt']==_key(c)and gust['qisha']and c.get('target_is_player')is False:
    d.modify('damage_multiplier',2,operation='multiply');d.handled.add('knack.47203')
@@ -457,7 +505,9 @@ def evaluate(event,profile,state,context):
    d.handled.add('mark.longzhu')
    if d.selected(12114301):
     d.action('debuff',target=c['target'],tag='qi_disorder',duration=5,
-     local_resource_recovery_multiplier=.5,require_trusted_hostile=True);d.handled.add('knack.46902')
+     local_resource_recovery_multiplier=.5,
+     movement_speed_percent=POLICY_VALUES['qi_disorder_movement_speed_percent'],
+     require_trusted_hostile=True);d.handled.add('knack.46902')
    em=d.status('empowered_mark')
    if em and em['receipt']==c.get('empower_receipt'):
     _control(d,'launch','empower.mark')
@@ -480,6 +530,13 @@ def evaluate(event,profile,state,context):
   if d.status('windwall')and c.get('incoming_ordinary')is True:d.modify('incoming_damage_multiplier',0,operation='replace');d.handled.add('wall.block')
   if d.status('sushou_counter')and c.get('incoming_ordinary')is True:
    d.modify('incoming_damage_multiplier',0,operation='replace')
+   d.modify('immune_control',1,operation='replace')
+   d.remove_status('sushou_counter')
+   d.set_status('sushou_counter_ready',POLICY_VALUES['sushou_counter_ready_seconds'])
+   d.set_status('sushou_counter_armor',POLICY_VALUES['sushou_counter_armor_seconds'])
+   _action(d,SUSHOU,'superarmor_request',seconds=POLICY_VALUES['sushou_counter_armor_seconds'])
+   _action(d,SUSHOU,'reduce_public_cooldown',groups=[0],to='now',
+    local_missing_original_amount=True)
    if c.get('attacker_is_enemy')is True:
     _action(d,SUSHOU,'counter_attack',target=c.get('attacker'),coefficient_from_root=RUSH,
      require_trusted_hostile=True,trigger_recursive=False)
@@ -512,9 +569,9 @@ def evaluate(event,profile,state,context):
   if ch and now>=ch['next_tick']and(now<=ch['end_at']or ch['root']==CURTAIN and now<=ch['end_at']+ch['interval']):
    source=ch['root'];d.own['statuses']['channel']['next_tick']=now+ch['interval']
    if source==SPRING:
-    _group_heal(d,SPRING,2);d.modify('replace_builtin_heal',1,operation='replace');d.handled.add('spring.channel')
+    _group_heal(d,SPRING,2,self_always=True);d.modify('replace_builtin_heal',1,operation='replace');d.handled.add('spring.channel')
    elif source==RAIN:
-    p=next((p for p in _party(d,radius_cm=1500)if p['actor']==ch['target']and p['generation']==ch['target_generation']),None)
+    p=_rain_target(d,ch)
     if p is None or d.pair(9)[0]<2:_interrupt(d,'target_or_resource_unavailable')
     else:
      d.spend(9,2);spring=d.status('spring_layers');layers=min(3,1+(spring['layers']if spring else 0))
@@ -522,7 +579,7 @@ def evaluate(event,profile,state,context):
      d.own['statuses']['spring_layers']['source']=RAIN
      hot=d.status('hot:'+str(p['actor']))
      if hot:
-      d.set_status('hot:'+str(p['actor']),10.001,target=p['actor'],target_generation=p['generation'],next_tick=hot['next_tick'],end_at=now+10,receipt=hot['receipt'])
+      d.set_status('hot:'+str(p['actor']),10.001,target=p['actor'],target_generation=p.get('generation',0),next_tick=hot['next_tick'],end_at=now+10,receipt=hot['receipt'])
       d.own['statuses']['hot:'+str(p['actor'])]['source']=HOT;d.handled.add('rain.refresh')
      d.handled.update(('rain.channel','rain.cost','rain.spring'))
      d.modify('replace_builtin_heal',1,operation='replace')
@@ -546,7 +603,8 @@ def evaluate(event,profile,state,context):
    _interrupt(d,'completed')
   for tag,value in list(d.own['statuses'].items()):
    if tag.startswith('hot:')and now>=value['next_tick']and now<=value['end_at']:
-    p=next((p for p in _party(d)if p['actor']==value['target']and p['generation']==value['target_generation']),None)
+    if value['target']==d.actor:p=_self(d)
+    else:p=next((p for p in _party(d)if p['actor']==value['target']and p['generation']==value['target_generation']),None)
     if p:
      _heal(d,HOT,p,1);d.modify('replace_builtin_heal',1,operation='replace');d.handled.add('hot.tick')
     d.own['statuses'][tag]['next_tick']=now+1

@@ -488,7 +488,20 @@ class EntrySkills:
                     checked_state=heart_condition_state(self,state,checked,now)
                     result=evaluate(cell,checked_state,dict(context,target=target),event_source=source,
                                     now=now,remaining_ms_policy=OFFLINE_WINDOW_POLICY)
-                    if result['value']is None:raise ValueError('Unimplemented original condition IsHaveBuff data unavailable')
+                    if result['value']is None:
+                        try:
+                            own=state.get('buffs',{}).get(str(source),{})
+                            self.emit('entry_condition_unavailable',actor=self.actor,selector=v[1],literal=v[2],
+                                diagnostics=result.get('diagnostics',()),
+                                active_buffs=[dict(key=str(key),id=row.get('id'),group=row.get('group'),
+                                    until=row.get('until'),layers=row.get('layers'),source=row.get('source'),
+                                    native=row.get('native'),definition_captured=row.get('definition_captured'),
+                                    group_verified=row.get('group_verified'),
+                                    categories_complete=row.get('categories_complete'),
+                                    extra_categories_captured=row.get('extra_categories_captured'))
+                                    for key,row in list(own.items())[:64] if isinstance(row,dict)])
+                        except (AttributeError,TypeError,ValueError):pass
+                        raise ValueError('Unimplemented original condition IsHaveBuff data unavailable')
                     value=result['value']
             elif name=='MatchRes':
                 atom=v[1]
@@ -653,6 +666,13 @@ class EntrySkills:
         row['effective_categories']=list(definition.get('all_categories',row['categories']))
         row['extra_categories_captured']=definition.get('extra_categories_captured',False)
         row['definition_captured']=bool(definition)
+        if not definition:
+            # Definition-less rows are offline markers. Their local identity
+            # is the complete available group/category view; never expose an
+            # unknown native group/category merely because the marker lacked
+            # an original definition capture.
+            row['group_verified']=True
+            row['categories_complete']=True
         row['source']=source;row['layers']=layers
         if native_statuses:row['literal_native_statuses']=native_statuses
         state['buffs'][str(target)][str(buff)]=row

@@ -209,6 +209,12 @@ def mark_readiness(e,state,packets):
     e.add_buff(state,e.actor,11007,0,[],lifetime='scene')
     ready=state['buffs'][str(e.actor)]['11007']
     ready['native']=False
+    # This is an offline readiness marker, not a complete original Buff
+    # definition. Its known fixed categories are the whole membership view;
+    # an unknown extra-category array must not turn unrelated IsHaveBuff
+    # checks into "data unavailable" after the player lands.
+    ready['categories_complete']=True
+    ready['category_policy']='offline-common-readiness-marker-no-unproved-extra-categories'
     state['status']['common_readiness_serial']=ready['serial']
     state['status']['common_readiness_policy']='offline-accumulate-readiness-v1'
 

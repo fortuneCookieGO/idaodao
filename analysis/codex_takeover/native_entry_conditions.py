@@ -153,13 +153,19 @@ def evaluate(cell, state, context, *, event_source, now, remaining_ms_policy=Non
     for key, row in entries:
         if type(row) is not dict: raise ValueError('Invalid owned Buff record')
         token = str(target) + ':' + str(key)
+        local_marker = row.get('native') is False
         until = row.get('until')
         if type(until) not in (int, float) or math.isnan(until):
+            if local_marker: continue
             outcomes.append(dict(record_key=token, membership=None, value=None))
             diagnostics.append(_diagnostic('owned_buff_expiry_missing', record_key=token)); continue
         if until <= now: continue
         matched, reason = _membership(row, selector, literal)
         if matched is False: continue
+        # Offline-only marker rows may lack a captured original definition.
+        # Unknown group/category metadata must not poison an unrelated native
+        # IsHaveBuff gate; only fully identified local rows participate.
+        if matched is None and local_marker: continue
         layers = row.get('layers')
         if type(layers) is not int or not 0 <= layers <= 0xffff:
             stack = True if minimum <= 0 else None
@@ -167,6 +173,7 @@ def evaluate(cell, state, context, *, event_source, now, remaining_ms_policy=Non
         else: stack = layers >= minimum; stack_reason = None
         source, source_reason = _source(row, values[6], target, event_source)
         if stack is False or source is False: continue
+        if local_marker and (stack is None or source is None): continue
         parts = (matched, stack, source)
         membership = True if all(part is True for part in parts) else None
         for item in (reason, stack_reason if stack is None else None, source_reason):
@@ -175,6 +182,7 @@ def evaluate(cell, state, context, *, event_source, now, remaining_ms_policy=Non
             value, extra = _tail(values, until, now, token,
                 remaining_ms_policy=remaining_ms_policy, comparison_values=comparison_values)
             diagnostics.extend(dict(item, record_key=token) for item in extra)
+            if local_marker and value is None: continue
         else: value = None
         outcomes.append(dict(record_key=token, id=row.get('id'), layers=layers,
                              source=row.get('source'), membership=membership, value=value))

@@ -10,7 +10,9 @@ from native_skill_facts import SkillFacts
 from static.combat import audit_normal_skill_routes as audit
 
 
-def _self_cast_packet(actor, spell, flow, direction=1.0, target_byte=0x34):
+def _self_cast_packet(actor, spell, flow, direction=1.0, target_byte=0x39):
+    # 0x39 is the target-union byte emitted by the current WeGame client for
+    # ordinary jump requests. 0x33/0x34 are older captured variants.
     body = struct.pack('>IIHBBffQB', 0, spell, flow, 0, target_byte, float(direction), 0.0, 0, 0)
     return struct.pack('>IIIIQI', 28 + len(body), 0x172, 0, 0, actor, 0x172) + body
 
@@ -85,6 +87,7 @@ class TestThreeJumpQianjinzhui(unittest.TestCase):
         out1 = self._cast(case, 1101091, 101)
         self.assertTrue(entry.last_result['accepted'], entry.last_result)
         self.assertTrue(out1)
+        self.assertFalse(any(int.from_bytes(p[4:8], 'big') == 0x17D for p in out1))
 
         # Stage 2 in air
         case.clock.advance(0.4)
@@ -92,6 +95,7 @@ class TestThreeJumpQianjinzhui(unittest.TestCase):
         out2 = self._cast(case, 1101291, 102)
         self.assertTrue(entry.last_result['accepted'], entry.last_result)
         self.assertTrue(out2)
+        self.assertFalse(any(int.from_bytes(p[4:8], 'big') == 0x17D for p in out2))
 
         # Stage 3 in air
         case.clock.advance(0.3)
@@ -99,7 +103,14 @@ class TestThreeJumpQianjinzhui(unittest.TestCase):
         out3 = self._cast(case, 1101391, 103)
         self.assertTrue(entry.last_result['accepted'], entry.last_result)
         self.assertTrue(out3)
+        self.assertFalse(any(int.from_bytes(p[4:8], 'big') == 0x17D for p in out3))
         return entry
+
+    def test_00_live_target_39_three_stage_chain_has_no_cast_failure(self):
+        case = self._make_case()
+        entry = self._do_three_jumps(case)
+        self.assertNotIn(CHAIN, entry.state['status'])
+        self.assertGreater(entry.state['air_until'], case.clock())
 
     def test_01_qianjinzhui_succeeds_immediately_after_three_stage_jump(self):
         case = self._make_case()
