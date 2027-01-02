@@ -128,7 +128,7 @@ class ExperienceTransactions(unittest.TestCase):
         self.c.handle_request(0x2014, inner)
         self.assertEqual(self.mall.store.path.read_bytes(), saved)
 
-    def test_crossing_weekly_grade_keeps_original_band_and_level200_rejects_whole_reward(self):
+    def test_crossing_weekly_grade_refreshes_band_and_level200_rejects_whole_reward(self):
         from weekly_calendar_state import initial
         self.c.gm.level_handler(self.mall,self.c.role,dict(action='set_level',level=150),'d'*32)
         proposed=copy.deepcopy(self.mall.store.state)
@@ -138,7 +138,10 @@ class ExperienceTransactions(unittest.TestCase):
         self.c.calendar.initial()
         self.use()
         self.assertEqual(self.c.role['level'],151)
-        self.assertEqual((self.mall.store.state.weekly_calendar['level_min'],self.mall.store.state.weekly_calendar['level_max']),(146,150))
+        proposed=copy.deepcopy(self.mall.store.state)
+        self.c.calendar.weekly.prepare(proposed)
+        self.mall.store._commit(proposed)
+        self.assertEqual((self.mall.store.state.weekly_calendar['level_min'],self.mall.store.state.weekly_calendar['level_max']),(151,155))
         self.c.gm.level_handler(self.mall,self.c.role,dict(action='set_level',level=200),'c'*32)
         proposed=copy.deepcopy(self.mall.store.state)
         proposed.actor_experience=dict(level=200,current=xp_thresholds()[(5,200)]-1,extra=23,extra_ratio=7)

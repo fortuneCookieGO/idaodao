@@ -79,13 +79,26 @@ class WeeklyCalendar:
             raise PurchaseError('周目标统计关系尚未恢复')
         return sum(values) if row['iSttRelation'] == 1 else values[0]
 
+    def goal_status(self, row, progress):
+        if row['iId'] in progress['claimed']:
+            return 2
+        try:
+            done = self.goal_progress(row, progress) >= row['iSttReqValue']
+        except PurchaseError:
+            done = False
+        return 1 if done else 0
+
+    def level_status(self, row, progress):
+        # 客户端只按该字节是否非0判断档位已发放（无档位领取按钮），由服务端达标自动发奖并置1。
+        return 1 if row['iId'] in progress['rewards'] else 0
+
     def packets(self, progress, request_time=0):
         from calendar_statistic_protocol import weekly_statistic_packets
         goals = self.goals(progress)
         levels = self.levels(progress)
         return [*weekly_statistic_packets(progress['statistics']),
-                wire.build_weekly([(row['iId'], int(row['iId'] in progress['claimed'])) for row in goals],
-                                  [(row['iId'], int(row['iId'] in progress['rewards'])) for row in levels],
+                wire.build_weekly([(row['iId'], self.goal_status(row, progress)) for row in goals],
+                                  [(row['iId'], self.level_status(row, progress)) for row in levels],
                                   level_min=progress['level_min'], level_max=progress['level_max'],
                                   through_time=0, active_limit=self.active_limit(progress),
                                   updated=progress['week'], experience=progress['experience'],
@@ -117,6 +130,28 @@ class WeeklyCalendar:
                 from weekly_calendar_events import record
                 record(proposed, 4294, amount, self.role['level'], self.clock())
 
+    def deliver_level_reward(self, proposed, progress, row):
+        if row['bOtherRewardOpen'] and row['iBeginTime'] <= self.clock() <= row['iEndTime']:
+            raise PurchaseError('当前额外周活跃奖励尚未恢复')
+        if row['ExpReward']:
+            from actor_experience_state import credit
+            try:
+                credit(proposed, self.role, row['ExpReward'])
+            except ValueError as error:
+                raise PurchaseError(str(error)) from error
+        self.grant(proposed, row['CommonRewardid'])
+        progress['rewards'].append(row['iId'])
+
+    def grant_reached(self, proposed, progress):
+        granted = []
+        rows = sorted(self.levels(progress), key=lambda row: (row['from'], row['iId']))
+        for row in rows:
+            if row['iId'] in progress['rewards'] or progress['experience'] < row['from']:
+                continue
+            self.deliver_level_reward(proposed, progress, row)
+            granted.append(row['iId'])
+        return granted
+
     def complete(self, proposed, identity):
         progress = self.prepare(proposed)
         available = {row['iId']: row for row in self.goals(progress)}
@@ -139,6 +174,7 @@ class WeeklyCalendar:
             progress['experience'] = min(self.active_limit(progress),
                                          progress['experience'] + row['iRewardActive'])
         progress['claimed'].append(identity)
+        self.grant_reached(proposed, progress)
         return wire.build_weekly_result(wire.WEEKLY_COMPLETE_RSP, identity)
 
     def reward(self, proposed, identity):
@@ -149,26 +185,28 @@ class WeeklyCalendar:
         row = available[identity]
         if progress['experience'] < row['from']:
             raise PurchaseError('周活跃度不足')
+        reward_id = row['CommonRewardid']
+        if row['bOtherRewardOpen'] and row['iBeginTime'] <= self.clock() <= row['iEndTime']:
+            raise PurchaseError('当前额外周活跃奖励尚未恢复')
+        self.grant(proposed, reward_id)
         if row['ExpReward']:
             from actor_experience_state import credit
             try:
                 credit(proposed, self.role, row['ExpReward'])
             except ValueError as error:
                 raise PurchaseError(str(error)) from error
-        reward_id = row['CommonRewardid']
-        if row['bOtherRewardOpen'] and row['iBeginTime'] <= self.clock() <= row['iEndTime']:
-            raise PurchaseError('当前额外周活跃奖励尚未恢复')
-        self.grant(proposed, reward_id)
         progress['rewards'].append(identity)
         return wire.build_weekly_result(wire.WEEKLY_REWARD_RSP, identity)
 
-    def responses(self, packet, progress):
+    def sync_packets(self, progress):
         from jingmai_protocol import build_xiuwei_sync
         from actor_experience_state import packet as experience_packet
         store = self.mall.store
         return [*self.mall.snapshot_packets(), self.mall.money(),
-                build_xiuwei_sync(store.state.wallets.get('xiuwei', 0)), experience_packet(store.state, self.role),
-                packet, *self.packets(progress)]
+                build_xiuwei_sync(store.state.wallets.get('xiuwei', 0)), experience_packet(store.state, self.role)]
+
+    def responses(self, packet, progress):
+        return [*self.sync_packets(progress), packet, *self.packets(progress)]
 
     def handle_request(self, mid, inner):
         if mid not in (wire.WEEKLY_REQ, wire.WEEKLY_COMPLETE_REQ, wire.WEEKLY_REWARD_REQ):
@@ -190,6 +228,19 @@ class WeeklyCalendar:
         try:
             progress = self.prepare(proposed)
             if mid == wire.WEEKLY_REQ:
+                granted = self.grant_reached(proposed, progress)
+                if granted:
+                    token = self.nonce + '.' + hashlib.sha256(inner).hexdigest()
+                    if proposed.actor_experience['level'] != self.role['level']:
+                        if len(progress['history']) >= 4096:
+                            raise PurchaseError('周目标事务记录已满')
+                        progress['history'][token] = self.packets(progress, identity)[-1].hex()
+                    updates = commit_reward(self.mall, self.role, proposed, 'weekly', token, self.experience)
+                    if not updates:
+                        self.mall._restore()
+                    self.emit('weekly_calendar_committed', actor=self.mall.actor,
+                              opcode=mid, identity=identity, auto_granted=granted)
+                    return [*updates, *self.sync_packets(progress), *self.packets(progress, identity)]
                 if progress != store.state.weekly_calendar:
                     store._commit(proposed)
                 return self.packets(progress, identity)

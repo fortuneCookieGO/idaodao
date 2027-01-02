@@ -1,4 +1,4 @@
-"""每周锁档、北京时间重置和真实统计的定向验证。"""
+"""每周等级档、北京时间重置和真实统计的定向验证。"""
 import copy
 from datetime import datetime, timezone, timedelta
 import json
@@ -25,13 +25,16 @@ class WeeklyStateTests(unittest.TestCase):
         self.state = SimpleNamespace(weekly_calendar=w.initial())
         self.now = stamp('2026-11-11T20:30:00')
 
-    def test_first_open_locks_original_level_bracket_without_rewards(self):
+    def test_first_open_uses_current_level_bracket_and_tracks_level_change(self):
         result = w.prepare(self.state, 150, self.now, CATALOG)
         self.assertEqual((result['level_min'], result['level_max']), (146, 150))
         self.assertEqual(result['week'], stamp('2026-11-09T00:00:00'))
         self.assertEqual((result['experience'], result['statistics'], result['claimed'], result['rewards']), (0, {}, [], []))
+        result.update(statistics={'7105': 4}, claimed=[20021], rewards=[2110], experience=85)
         self.assertIs(w.prepare(self.state, 151, self.now + 3600, CATALOG), result)
-        self.assertEqual((result['level_min'], result['level_max']), (146, 150))
+        self.assertEqual((result['level_min'], result['level_max']), (151, 155))
+        self.assertEqual((result['experience'], result['statistics'], result['claimed'], result['rewards']),
+                         (85, {'7105': 4}, [20021], [2110]))
         w.validate(json.loads(json.dumps(result)))
 
     def test_monday_midnight_rolls_once_and_retains_retransmission_receipts(self):
@@ -41,7 +44,7 @@ class WeeklyStateTests(unittest.TestCase):
         key = 'a' * 32 + '.' + 'b' * 64
         old['history'][key] = struct.pack('>IIIII', 20, 0x2013, 0x2013, 20021, 0).hex()
         w.validate(old)
-        self.assertIs(w.prepare(self.state, 151, sunday + .5, CATALOG), old)
+        self.assertIs(w.prepare(self.state, 150, sunday + .5, CATALOG), old)
         new = w.prepare(self.state, 151, sunday + 1, CATALOG)
         self.assertEqual((new['level_min'], new['level_max']), (151, 155))
         self.assertEqual(new['last_experience'], 85)

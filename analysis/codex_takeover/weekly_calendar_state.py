@@ -64,12 +64,20 @@ def validate(progress):
 def prepare(state, role_level, now, catalog):
     progress = state.weekly_calendar
     current_week = week_start(now)
+    if type(role_level) is not int or not 1 <= role_level <= 200:
+        raise ValueError('每周目标角色等级错误')
     if current_week == progress['week']:
+        if not progress['level_min'] <= role_level <= progress['level_max']:
+            brackets = {(int(row['levelmin']), int(row['levelmax']))
+                        for row in catalog['weekly_level_rewards']
+                        if int(row['levelmin']) <= role_level <= int(row['levelmax'])}
+            if len(brackets) > 1:
+                raise ValueError('原始每周奖励目录未唯一覆盖角色等级')
+            if brackets:
+                progress['level_min'], progress['level_max'] = brackets.pop()
         return progress
     if progress['week'] and current_week < progress['week']:
         raise ValueError('当前时间早于已保存的每周目标周期')
-    if type(role_level) is not int or not 1 <= role_level <= 200:
-        raise ValueError('每周目标角色等级错误')
     brackets = {(int(row['levelmin']), int(row['levelmax']))
                 for row in catalog['weekly_level_rewards']
                 if int(row['levelmin']) <= role_level <= int(row['levelmax'])}
