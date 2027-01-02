@@ -24,6 +24,7 @@ import weekly_calendar_state
 import actor_experience_state
 import daily_calendar_state
 import welfare_state
+import welfare_gift_state
 import membership_state
 import monthly_welfare_state
 import gift_cooldowns
@@ -114,6 +115,8 @@ FASHION_SET_UPGRADE_SAVE_VERSION=297
 VERSION=max(VERSION,FASHION_SET_UPGRADE_SAVE_VERSION)
 HEAD_IMAGE_SAVE_VERSION=298
 VERSION=max(VERSION,HEAD_IMAGE_SAVE_VERSION)
+WELFARE_GIFT_SAVE_VERSION=welfare_gift_state.SAVE_VERSION
+VERSION=max(VERSION,WELFARE_GIFT_SAVE_VERSION)
 MAX_BYTES=16*1024*1024;MAX_RECEIPTS=4096
 MAX_LINES=450  # Native cart50: up to7 main grants + first-price split + first bonus.
 RANKING_MONEY={'MONEY_BANGYIN':'bound_silver','MONEY_BANGYUAN':'bound_points'}
@@ -517,6 +520,7 @@ class State:
     rare_exchange:dict=field(default_factory=dict)
     dual_career:dict=field(default_factory=dict)
     rare_backgrounds:list=field(default_factory=list)
+    welfare_gifts:dict=field(default_factory=welfare_gift_state.initial)
 
     def __deepcopy__(self,memo):
         cls=self.__class__
@@ -652,6 +656,7 @@ class PurchaseStore:
             self._last_flushed_state=None
             self._deferred_writeback_interval=2.0 if os.environ.get('TD_DEFERRED_SAVE')=='1' else 0.0
             self.social_revision=0
+            self.new_save=raw is None
             if raw is None:
                 from achievement_duel_store import has_pending
                 if has_pending(self.path.parent,self.actor,self.path.name):
@@ -795,6 +800,7 @@ class PurchaseStore:
         if _bags_unchanged:
             guids=set(_cached_guids)
         else:
+            from native_bag_expansion import INSTALLED_SLOTS
             from native_rare_bag import validate as validate_rare_items
             slots=set();guids=validate_rare_items(s.rare_items,self.policies)
             cloud_guids=native_cloud_city_bag.validate(s.cloud_city_items,self.policies)
@@ -809,7 +815,7 @@ class PurchaseStore:
                 r=row(item);p=self.policies.get(item.template_id)
                 integer(item.template_id,1,2**32-1,'template')
                 if p is None or r['kind']!=p.kind:raise PurchaseError('Unknown item template or kind')
-                integer(item.guid,1,2**64-1,'GUID');integer(item.position,0,COLLECTION_SLOTS-1 if in_collection else 65535 if is_fragment else 7 if is_installed else 255 if is_equipped else total_slots(s.bag_slots)-1,'position')
+                integer(item.guid,1,2**64-1,'GUID');integer(item.position,0,COLLECTION_SLOTS-1 if in_collection else 65535 if is_fragment else INSTALLED_SLOTS-1 if is_installed else 255 if is_equipped else total_slots(s.bag_slots)-1,'position')
                 if not (is_equipped or is_installed or is_fragment or in_collection) and not valid_item_position(item,item.position,s.bag_slots):raise PurchaseError('Invalid original ordinary/special bag position')
                 integer(item.flags,0,255,'flag')
                 integer(item.use_count,0,p.use_count,'remaining item uses')
@@ -1047,6 +1053,7 @@ class PurchaseStore:
             actor_experience_state.validate(s.actor_experience)
             daily_calendar_state.validate(s.daily_calendar)
             welfare_state.validate(s.welfare)
+            welfare_gift_state.validate(s.welfare_gifts)
             world_experience_state.validate(s.world_experience)
             force_calendar_state.validate(s.force_calendar)
             force_reputation.validate_wallets(s.wallets)
@@ -1248,6 +1255,7 @@ class PurchaseStore:
         if d['version']>=HEAD_IMAGE_SAVE_VERSION and 'head_images' in d:expected.add('head_images')
         if d['version']>=176 and 'activity_ticket_mail' in d:expected.add('activity_ticket_mail')
         if d['version']>=206 and 'meridian_compensation_mail' in d:expected.add('meridian_compensation_mail')
+        if 'welfare_gifts' in d:expected.add('welfare_gifts')
         if set(d)!=expected:raise PurchaseError('Invalid purchase schema fields')
         if d['actor_id']!=self.actor or type(d['actor_id']) is not int:raise PurchaseError('Foreign actor save')
         shell={k:d[k] for k in ('actor_id','bag_slots','saved_at','powers','cooldowns')}
@@ -1370,7 +1378,8 @@ class PurchaseStore:
                      card_background=normalize_background(d.get('card_background',{})),
                      head_images=d.get('head_images',{}),
                      activity_ticket_mail=d.get('activity_ticket_mail',[]),
-                     meridian_compensation_mail=d.get('meridian_compensation_mail',[]))
+                     meridian_compensation_mail=d.get('meridian_compensation_mail',[]),
+                     welfare_gifts=d.get('welfare_gifts',welfare_gift_state.initial()))
         if d['version'] < 221:
             from native_bag_expansion import installed_capacity, project_capacity
             try:
@@ -1444,6 +1453,7 @@ class PurchaseStore:
                    xinfa_fragments=_rows('xinfa_fragments',s.xinfa_fragments),
                    fitting_lottery=s.fitting_lottery,fashion_encore=s.fashion_encore,weekly_calendar=s.weekly_calendar,
                    actor_experience=s.actor_experience,daily_calendar=s.daily_calendar,welfare=s.welfare,
+                   welfare_gifts=s.welfare_gifts,
                    fashion_dyes={str(k):v for k,v in sorted(s.fashion_dyes.items())},membership=s.membership,monthly_welfare=s.monthly_welfare,
                    gift_cooldowns=gift_cooldowns.encode(s.gift_ready_at,doc['saved_at'],mono),world_experience=s.world_experience,
                    force_calendar=s.force_calendar,actor_activity=s.actor_activity,force_completion=s.force_completion,

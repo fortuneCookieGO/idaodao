@@ -82,7 +82,8 @@ class WelfareTests(unittest.TestCase):
         self.assertEqual(before,self.path.read_bytes())
         self.assertEqual(self.service.handle_request(wire.SIGNIN,request(wire.SIGNIN,actor=ACTOR+1)),[])
     def test_older_save_migrates_without_changing_other_features(self):
-        self.service.initial();doc=json.loads(self.path.read_bytes());doc['version']=30; del doc['social'];del doc['welfare'];del doc['fashion_dyes'];del doc['membership'];del doc['monthly_welfare'];del doc['gift_cooldowns']
+        self.service.initial();doc=json.loads(self.path.read_bytes());doc['version']=30; del doc['social'];del doc['welfare'];del doc['fashion_dyes'];del doc['membership'];del doc['monthly_welfare'];del doc['gift_cooldowns'];del doc['welfare_gifts']
+        for key in ('partners','children','story_opening'):del doc[key]
         del doc['world_experience']
         for key in ('force_calendar','actor_activity','force_completion','renown','force_ordinary'):del doc[key]
         del doc['cultivation']['affix']
