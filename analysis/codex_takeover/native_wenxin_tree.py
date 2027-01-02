@@ -485,7 +485,7 @@ class WenxinTrees:
             source = self.creation_check(store.state, rule, now)
             proposed = deepcopy(store.state)
             state = normalize(proposed.cultivation['fusion'], c.role['career'])
-            training = state.setdefault('training', empty())
+            training = state.setdefault('training', empty(now // 1000))
             week = week_start(now / 1000)
             tree = training.get('tree')
             if tree is None or tree['week'] != week:
@@ -674,7 +674,7 @@ class WenxinTrees:
             store.assert_current_save()
             proposed = deepcopy(store.state)
             progress = normalize(proposed.cultivation['fusion'], self.c.role['career'])
-            training = progress.setdefault('training', empty())
+            training = progress.setdefault('training', empty(now // 1000))
             tree = training.get('tree')
             week = week_start(now / 1000)
             if tree is None or tree['week'] != week:

@@ -133,7 +133,7 @@ def quote(role,progress,command,now):
             return advanced_quote(role,current,command,now)
         from native_langwen import quote as langwen_quote
         return langwen_quote(role,current,command,now)
-    if action in ('langwen_smelt','langwen_swap','langwen_scheme_switch','langwen_scheme_create','langwen_scheme_delete','langwen_scheme_rename'):
+    if action in ('langwen_smelt','langwen_swap','langwen_batch_decompose','langwen_scheme_switch','langwen_scheme_create','langwen_scheme_delete','langwen_scheme_rename'):
         from langwen_advanced import quote as advanced_quote
         return advanced_quote(role,current,command,now)
     if action in ('fumo_learn','fumo_reset','fumo_confirm','fumo_txz_pull','fumo_txz_confirm'):
@@ -227,7 +227,7 @@ def failure(command,error):
     if command['action']in ('langwen_info','langwen_unlock','langwen_operation'):
         from native_langwen import failure as langwen_failure
         return langwen_failure(command,error)
-    if command['action']in ('langwen_smelt','langwen_swap','langwen_scheme_switch','langwen_scheme_create','langwen_scheme_delete','langwen_scheme_rename'):
+    if command['action']in ('langwen_smelt','langwen_swap','langwen_batch_decompose','langwen_scheme_switch','langwen_scheme_create','langwen_scheme_delete','langwen_scheme_rename'):
         from langwen_advanced import failure as advanced_failure
         return advanced_failure(command,error)
     if command['action']in ('fumo_learn','fumo_reset','fumo_confirm','fumo_txz_pull','fumo_txz_confirm'):

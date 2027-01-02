@@ -549,6 +549,128 @@ class OpeningTests(unittest.TestCase):
         self.assertEqual(loaded.wallets['bound_silver'], before+20)
         self.assertEqual(sum(i.template_id==6006001 for i in loaded.items), count+1)
 
+    def test_bamboo_return_batch_survives_youyu_owner_close(self):
+        import select
+        import socket
+        from static import test_career_session_integration as fixture
+        from career_session import create_career_handlers
+        from fashion_youyu_cast import Casts
+        from fashion_youyu_peers import Peers
+        from native_raid_team import Registry
+        from native_local_server import ReplaySession, LocalServer
+        from native_dungeon_units import stage_hits
+        from native_all_dungeon_content import supported_maps
+        from native_dungeon_runtime import POLICY
+        from npc_terrain import TerrainBridge
+        from intro_protocol import build_generic_event
+        from static.dungeons.test_dungeon_runtime import Terrain as DungeonTerrain
+
+        rules = dict(version=2, enabled=True, policy=POLICY, content='all65', maps=sorted(supported_maps()))
+        (self.fixture.root / 'offline_dungeon_rules.json').write_text(json.dumps(rules), encoding='utf8')
+        now = 100.
+        registry = Registry(clock=lambda: now)
+        terrain = TerrainBridge(clock=lambda: now)
+        terrain.bind(lambda packet: None)
+        casts = Casts(Peers(registry))
+        session = create_career_handlers(
+            fixture.CANDIDATE, lambda *a, **kw: None, terrain=terrain,
+            team_registry=registry, youyu_casts=casts)[0]
+        server, client = socket.socketpair()
+        client.settimeout(1)
+        self.addCleanup(client.close)
+        self.addCleanup(server.close)
+        self.addCleanup(session.close)
+        replay = ReplaySession(fixture.CANDIDATE, [session], connection=server)
+        self.fixture.login(session)
+        self.fixture.session = session
+        self.session = session
+        self.assertTrue(session.expanded)
+
+        def pump():
+            delivered = []
+
+            def take(count):
+                data = b''
+                while len(data) < count:
+                    part = client.recv(count - len(data))
+                    if not part:
+                        raise AssertionError('temporary socket closed before response')
+                    data += part
+                return data
+
+            for packet in session.iter_replies():
+                LocalServer._send_response(None, server, packet, replay)
+                delivered.append(packet)
+                if select.select([client], [], [], 0.01)[0]:
+                    raw = take(struct.unpack('<I', take(4))[0])
+                    self.assertEqual(raw, bytes(packet))
+            return delivered
+
+        self.start(1)
+        self.talk(31, 0, 927)
+        self.submit(31)
+        self.talk(32, 1, 136)
+        self.talk(32, 2, 143)
+        self.submit(32)
+        self.submit(1)
+        self.submit(2, -1)
+        guide = self.meet(117)
+        self.assertIn(0x3fd, map(op, self.send(0x151a, struct.pack('>QiI', guide, 1010100701, 0))))
+        self.assertTrue({0x138b, 0x1391} <= set(map(op, self.send(0xd47, struct.pack('>III', 10042, 0, 0)))))
+        d = self.session.dungeon
+        pump()
+        self.assertIsNotNone(self.session.fashion_youyu)
+
+        for index, row in enumerate(d.rows):
+            d.index = index
+            if index == 38:
+                position = row['position']
+                d.terrain = DungeonTerrain()
+                d.terrain.point = (position['x'], position['y'], 1000, position['layer'])
+                d.poll_replies()
+                d.terrain.complete()
+                arrival = d.poll_replies()
+                self.assertIn(build_generic_event(0, 10200, 186960), arrival)
+            else:
+                d._spawn(row, dict(wire_z=500, physical_z=1000))
+            b = d.boss
+            state = copy.deepcopy(self.store.state)
+            stage_hits(d, state, [dict(target=b['actor'], damage_plan=dict(
+                expected_hp=b['hp'], new_hp=(0, b['hp'][1]), killed=True))], d.rng)
+            self.store._commit(state)
+        self.assertEqual(self.store.state.story_opening['bits'], 1)
+        self.assertEqual(d.context['phase'], 'complete')
+        d.boss = None
+        d.index += 1
+        with patch.object(d, 'clock', return_value=500):
+            self.assertIn(build_generic_event(0, 10200, 187101), pump())
+        self.assertEqual(d.return_at, 506)
+        owner = self.session.fashion_youyu
+        self.assertIsNotNone(owner)
+        sent_to_owner = []
+        original = owner.response_sent
+
+        def record(connection, packet):
+            sent_to_owner.append(op(packet))
+            return original(connection, packet)
+
+        with patch.object(owner, 'response_sent', side_effect=record):
+            with patch.object(d, 'clock', return_value=506):
+                exit_packets = pump()
+        self.assertIn(0x3fd, map(op, exit_packets))
+        self.assertEqual(sent_to_owner, list(map(op, exit_packets)))
+        self.assertTrue(owner.closed)
+        self.assertIsNone(self.session.fashion_youyu)
+        pending = self.store.state.travel['pending']
+        self.assertIsNotNone(pending)
+        self.assertEqual(pending['scope'], 'instance_exit')
+        self.send(0xd47, struct.pack('>III', 10001, 0, 0))
+        self.assertIsNone(self.store.state.travel['pending'])
+        self.assertIsNone(self.store.state.travel['instance'])
+        self.assertEqual(self.session.travel.location['map_id'], 10001)
+        self.submit(2)
+        self.assertEqual(self.store.state.story_opening['quest'], 3)
+
     def test_bamboo_death_transaction_return_reward(self):
         from intro_protocol import build_generic_event
         from native_dungeon_units import stage_hits

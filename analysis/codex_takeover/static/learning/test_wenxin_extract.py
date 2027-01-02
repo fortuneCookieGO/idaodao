@@ -57,7 +57,7 @@ class WenxinExtractTests(unittest.TestCase):
                                     transfers=SimpleNamespace(stack_limits={}))
         emit=lambda *a,**k:None
         mall=Mall(item_server,'wenxin-extract',emit,catalog=self.catalog)
-        adapter=fusion_adapter(role,profile_provider=lambda:dict(id=5,level=level))
+        adapter=fusion_adapter(role,profile_provider=lambda:dict(id=5,level=level),clock=lambda:self.now)
         return mall,Cultivation(mall,role,'wenxin-extract',emit,adapters={'fusion':adapter},
                                 clock=lambda:self.now)
 
@@ -108,27 +108,31 @@ class WenxinExtractTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('>iqqi',result,12),(0,2000,2500,NOW))
         self.assertEqual(store.state.wallets['xiuwei'],before-2000*1000)
         self.assertEqual(store.state.cultivation['fusion']['training'],
-                         dict(wuxing=2500,nodes={},pool_at=NOW))
+                         dict(wuxing=2500,nodes={},pool_at=NOW,extracted=True))
         snapshot=response(packets,0x1b32)
         self.assertLess(packets.index(snapshot),packets.index(result))
         cpu=CPU(snapshot[8:]);cpu.reg['r8']=3
         self.assertEqual(cpu.run(0x3cbddd0),(0,len(snapshot)-8))
-        self.assertEqual(tuple(cpu.read(OUTPUT+offset,size) for offset,size in ((4,8),(0xc,8),(0x14,4))),
-                         (2500,0,NOW))
+        self.assertEqual(tuple(cpu.read(OUTPUT+offset,size) for offset,size in ((4,8),(0xc,8),(0x14,4),(0x18,1))),
+                         (2500,0,NOW,1))
         self.assertIn(struct.pack('>IIIQ',20,0xd39,0xd39,before-2_000_000),packets)
+        # A second long press with an empty pool must keep the client's current
+        # balance and refresh time instead of clearing them to zero.
+        refused=response(self.extract(system,2),0x1b36)
+        self.assertEqual(struct.unpack_from('>iqqi',refused,12),(-7822719,0,2500,NOW))
 
     def test_extracted_pool_must_reaccrue_and_needs_xiuwei(self):
         mall,system=self.fixture()
         store=mall.store
         self.seed(mall,10_000,dict(wuxing=0,nodes={},pool_at=NOW))
         empty=response(self.extract(system,1),0x1b36)
-        self.assertEqual(struct.unpack_from('>i',empty,12),(-7822719,))
+        self.assertEqual(struct.unpack_from('>iqqi',empty,12),(-7822719,0,0,NOW))
         self.assertEqual(store.state.cultivation['fusion']['training'],
                          dict(wuxing=0,nodes={},pool_at=NOW))
         stored=store.path.read_bytes()
         self.seed(mall,1_000,dict(wuxing=0,nodes={},pool_at=NOW-900))
         short=response(self.extract(system,2),0x1b36)
-        self.assertEqual(struct.unpack_from('>i',short,12),(-7822723,))
+        self.assertEqual(struct.unpack_from('>iqqi',short,12),(-7822723,0,0,NOW))
         self.assertEqual(store.state.wallets['xiuwei'],1_000)
         self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=0,nodes={},pool_at=NOW-900))
         self.seed(mall,30_000,dict(wuxing=0,nodes={},pool_at=NOW-900))
@@ -136,7 +140,7 @@ class WenxinExtractTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('>iqqi',full,12),(0,3,3,NOW))
         self.assertEqual(store.state.wallets['xiuwei'],27_000)
         again=response(self.extract(system,4),0x1b36)
-        self.assertEqual(struct.unpack_from('>i',again,12),(-7822719,))
+        self.assertEqual(struct.unpack_from('>iqqi',again,12),(-7822719,0,3,NOW))
         self.assertNotEqual(store.path.read_bytes(),stored)
 
     def test_accrual_caps_at_original_table_limit(self):
@@ -160,11 +164,57 @@ class WenxinExtractTests(unittest.TestCase):
         self.now+=300
         with patch.object(store,'_commit',side_effect=OSError('disk')):
             failed=self.extract(system,2)
-        self.assertEqual(struct.unpack_from('>i',response(failed,0x1b36),12),(-7822708,))
+        self.assertEqual(struct.unpack_from('>iqqi',response(failed,0x1b36),12),
+                         (-7822708,0,1,NOW+300))
         self.assertEqual((store.path.read_bytes(),store.state.wallets['xiuwei']),(saved,wallet))
         repaired=response(self.extract(system,2),0x1b36)
         self.assertEqual(struct.unpack_from('>iqqi',repaired,12),(0,1,2,NOW+300))
         self.assertEqual(store.state.wallets['xiuwei'],wallet-1000)
+
+    def test_query_reports_settled_pool_and_refresh_anchor(self):
+        mall,system=self.fixture()
+        self.seed(mall,0,dict(wuxing=500,nodes={},pool_at=NOW-899))
+        query=system.handle_request(0x1b31,frame(0x1b31,b'\0'))
+        snapshot=response(query,0x1b32)
+        cpu=CPU(snapshot[8:]);cpu.reg['r8']=3
+        self.assertEqual(cpu.run(0x3cbddd0),(0,len(snapshot)-8))
+        self.assertEqual(tuple(cpu.read(OUTPUT+offset,size) for offset,size in ((4,8),(0xc,8),(0x14,4),(0x18,1))),
+                         (500,2,NOW-299,1))
+
+    def test_untracked_pool_starts_at_zero_then_accrues(self):
+        mall,system=self.fixture()
+        self.seed(mall,3_000_000,dict(wuxing=0,nodes={},pool_at=NOW))
+        snapshot=response(system.handle_request(0x1b31,frame(0x1b31,b'\0')),0x1b32)
+        cpu=CPU(snapshot[8:]);cpu.reg['r8']=3
+        self.assertEqual(cpu.run(0x3cbddd0),(0,len(snapshot)-8))
+        self.assertEqual(tuple(cpu.read(OUTPUT+offset,size) for offset,size in ((0xc,8),(0x14,4),(0x18,1))),(0,NOW,1))
+        self.now+=300
+        packets=self.extract(system,1)
+        self.assertEqual(struct.unpack_from('>iqqi',response(packets,0x1b36),12),(0,1,1,self.now))
+
+    def test_fresh_role_legacy_pool_is_capped_and_initializes_state(self):
+        mall,system=self.fixture()
+        self.seed(mall,2_000_000,dict(wuxing=0,nodes={}))
+        packets=self.extract(system,1)
+        self.assertEqual(struct.unpack_from('>iqqi',response(packets,0x1b36),12),(0,2000,2000,NOW))
+        self.assertEqual(mall.store.state.cultivation['fusion']['training'],
+                         dict(wuxing=2000,nodes={},pool_at=NOW,extracted=True))
+        self.assertEqual(mall.store.state.wallets['xiuwei'],0)
+
+    def test_new_training_clears_first_time_panel_only_after_extract(self):
+        from wenxin_training import empty,has_extracted
+        fresh=empty(NOW)
+        self.assertEqual(fresh,dict(wuxing=0,nodes={},pool_at=NOW,extracted=False))
+        self.assertFalse(has_extracted(fresh))
+        mall,system=self.fixture()
+        self.seed(mall,5_000_000,empty(NOW-300))
+        packets=self.extract(system,1)
+        self.assertTrue(mall.store.state.cultivation['fusion']['training']['extracted'])
+        snapshot=response(packets,0x1b32)
+        cpu=CPU(snapshot[8:]);cpu.reg['r8']=3
+        self.assertEqual(cpu.run(0x3cbddd0),(0,len(snapshot)-8))
+        self.assertEqual(tuple(cpu.read(OUTPUT+offset,size) for offset,size in ((4,8),(0xc,8),(0x14,4),(0x18,1))),
+                         (1,0,NOW,1))
 
     def test_level_limit_and_cold_reload_keep_original_gate(self):
         mall,system=self.fixture(level=92)
@@ -177,7 +227,7 @@ class WenxinExtractTests(unittest.TestCase):
         from native_purchase_store import PurchaseStore
         reloaded=PurchaseStore(mall2.store.path,ACTOR,self.catalog.policies)
         self.assertEqual(reloaded.state.cultivation['fusion']['training'],
-                         dict(wuxing=1,nodes={},pool_at=NOW))
+                         dict(wuxing=1,nodes={},pool_at=NOW,extracted=True))
 
 
 if __name__=='__main__':

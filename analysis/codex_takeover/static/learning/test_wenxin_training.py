@@ -22,6 +22,7 @@ from wenxin_training import nodes,potion_rules,realm_records,resonance,sources
 
 
 ACTOR=0x10000034fa033
+NOW=1797693332
 
 
 def frame(mid,body,sequence=1,actor=ACTOR):
@@ -51,8 +52,8 @@ class WenxinTrainingTests(unittest.TestCase):
                                     transfers=SimpleNamespace(stack_limits={}))
         emit=lambda *a,**k:None
         mall=Mall(item_server,'wuxing-test',emit,catalog=self.catalog)
-        adapter=fusion_adapter(role,profile_provider=lambda:dict(id=5,level=level))
-        return mall,Cultivation(mall,role,'wuxing-test',emit,adapters={'fusion':adapter})
+        adapter=fusion_adapter(role,profile_provider=lambda:dict(id=5,level=level),clock=lambda:NOW)
+        return mall,Cultivation(mall,role,'wuxing-test',emit,adapters={'fusion':adapter},clock=lambda:NOW)
 
     def use(self,system,slot,seq,batch=1):
         raw=use_request(tick=seq,slot=slot,actor=ACTOR,batch=batch,indices=(),amounts=())
@@ -103,7 +104,7 @@ class WenxinTrainingTests(unittest.TestCase):
             replies=self.train(system,rule['realm'],node,25)
             self.assertEqual(struct.unpack_from('>iii',response(replies,0x1b34),12),(0,100,node))
         progress=store.state.cultivation['fusion']['training']
-        self.assertEqual(progress,dict(wuxing=0,nodes={str(tid):100 for tid in nodes()}))
+        self.assertEqual(progress,dict(wuxing=0,nodes={str(tid):100 for tid in nodes()},pool_at=NOW,extracted=False))
         self.assertEqual(len(sources(progress,165)),108)
         self.assertEqual([len(rows) for rows,spent in realm_records(progress,165).values()],[12]*9)
         self.assertEqual([len(sources(progress,level)) for level in (91,92,135,161)],[0,36,72,108])
@@ -180,7 +181,9 @@ class WenxinTrainingTests(unittest.TestCase):
         cold=case.fresh();case.login(cold);case.select(cold,role)
         self.assertEqual(cold.profile['primary'],primary)
         store=cold.active[2].store
-        self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=500,nodes={'10101':100}))
+        training=store.state.cultivation['fusion']['training']
+        self.assertEqual((training['wuxing'],training['nodes'],set(training)),(500,{'10101':100},{'wuxing','nodes','pool_at','extracted'}))
+        self.assertIs(type(training['pool_at']),int)
         reset=frame(0x1b39,struct.pack('>i',1),actor=actor)
         initial=store.path.read_bytes()
         packets=cold.handle_request(0x1b39,reset)
@@ -194,7 +197,8 @@ class WenxinTrainingTests(unittest.TestCase):
         result=response(packets,0x1b3a)
         self.assertEqual(struct.unpack_from('>i',result,12),(0,))
         cpu=CPU(result[8:]);cpu.reg['r8']=3;self.assertEqual(cpu.run(0x3cbddd0),(0,len(result)-8))
-        self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=3000,nodes={}))
+        training=store.state.cultivation['fusion']['training']
+        self.assertEqual((training['wuxing'],training['nodes'],set(training)),(3000,{}, {'wuxing','nodes','pool_at','extracted'}))
         self.assertEqual(cold.profile['primary'],before)
         self.assertEqual(cold.profile['_ratings']['gongli'],power)
         self.assertFalse(any(i.template_id in (33350012,33350031) for i in store.state.items))
@@ -208,11 +212,11 @@ class WenxinTrainingTests(unittest.TestCase):
         self.train(system,1,10101,5)
         self.train(system,4,10401,4)
         store=mall.store
-        self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=1900,nodes={'10101':20,'10401':16}))
+        self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=1900,nodes={'10101':20,'10401':16},pool_at=NOW,extracted=False))
         raw=frame(0x1b39,struct.pack('>i',4))
         packets=system.handle_request(0x1b39,raw)
         self.assertEqual(struct.unpack_from('>i',response(packets,0x1b3a),12),(0,))
-        self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=2500,nodes={'10101':20}))
+        self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=2500,nodes={'10101':20},pool_at=NOW,extracted=False))
         self.assertEqual(next(i.count for i in store.state.items if i.template_id==33350012),1)
         saved=store.path.read_bytes()
         packets=system.handle_request(0x1b39,frame(0x1b39,struct.pack('>i',4),2))
@@ -262,7 +266,7 @@ class WenxinTrainingTests(unittest.TestCase):
                 self.assertEqual(amounts,{0:7,1:1})
                 self.assertIn('10101',store.state.cultivation['fusion']['training']['breakthroughs'])
             else:self.assertEqual(amounts,{0:7,1:3})
-        self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=10000,nodes={}))
+        self.assertEqual(store.state.cultivation['fusion']['training'],dict(wuxing=10000,nodes={},pool_at=NOW,extracted=False))
         self.assertLess(result(4,10401,1,4)[0],0)
 
     def test_breakthrough_rejection_and_disk_failure_keep_materials(self):

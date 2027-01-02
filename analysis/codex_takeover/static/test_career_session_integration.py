@@ -151,6 +151,65 @@ class CareerSessionTests(unittest.TestCase):
         record_size = 297 + 2 * len(first['name'].encode('utf-8'))
         self.assertEqual(reply[16 + record_size:], struct.pack('>i', 0))
 
+    def test_new_role_seeds_gem_locks_without_touching_existing_saves(self):
+        import copy
+        from jingmai_catalog import initial_gem_unlocked_locks,gem_slot_locks
+        from native_mall_catalog import MallCatalog
+        from native_purchase_store import PurchaseStore,transaction_lock
+
+        locks=list(initial_gem_unlocked_locks())
+        self.assertEqual(locks,sorted(gem_slot_locks().values()))
+        from native_longzhu import normalize as normalize_longzhu
+        import native_langwen
+        role=self.create(2)
+        old_role=self.create(3)
+        role_path=self.root/f'role_inventory_{role["actor_id"]}.mall.json'
+        old_path=self.root/f'role_inventory_{old_role["actor_id"]}.mall.json'
+        self.assertTrue(role_path.is_file() and old_path.is_file())
+
+        # Simulate an existing save written before this change: no initial gem locks or Langwen sockets.
+        old_store=PurchaseStore(old_path,old_role['actor_id'],MallCatalog().policies)
+        old_longzhu=normalize_longzhu({},old_role['career'])
+        with transaction_lock(old_store):
+            draft=copy.deepcopy(old_store.state);draft.cultivation['jingmai']={}
+            draft.cultivation['longzhu']=copy.deepcopy(old_longzhu)
+            old_store._commit(draft)
+
+        session=self.fresh();self.login(session);self.select(session,role)
+        self.assertEqual(session.active[2].store.state.cultivation['jingmai'],
+                         {'unlocked_locks':locks})
+        self.assertEqual(session.active[2].store.state.cultivation['xinfa'],{})
+        langwen=session.active[2].store.state.cultivation['longzhu']
+        opened=[[[position,0]for position in range(5)]for _ in range(13)]
+        self.assertEqual([row['langwen']for row in langwen['slots']],opened)
+        self.assertEqual(sum(len(row['langwen'])for row in langwen['slots']),65)
+        self.assertEqual(langwen['langwen']['schemes'],[dict(name='方案一',slots=opened)])
+        self.assertEqual((langwen['langwen']['bag'],langwen['langwen']['selected']),([],0))
+        native_langwen.state(langwen)
+        body=struct.pack('>III',session.travel.location['map_id'],0,0)
+        packets=session.handle_request(0xd47,partner_request(0xd47,role['actor_id'],body))
+        mids=[op(p) for p in packets]
+        self.assertIn(0x4589,mids);self.assertIn(0x1d79,mids)
+        self.assertLess(mids.index(0x4589),mids.index(0x1d79))
+        info=packets[mids.index(0x4589)]
+        offset=12+5+2+4+len('经脉一'.encode())+1+4+16
+        mask=info[offset:offset+160]
+        for lock_id in locks:
+            bit=lock_id-1
+            self.assertTrue(mask[bit//8]&(1<<(bit%8)),lock_id)
+        bit=200-1
+        self.assertFalse(mask[bit//8]&(1<<(bit%8)))
+
+        old_session=self.fresh();self.login(old_session);self.select(old_session,old_role)
+        self.assertEqual(old_session.active[2].store.state.cultivation['jingmai'],{})
+        old_state=old_session.active[2].store.state.cultivation['longzhu']
+        self.assertEqual(old_state,old_longzhu)
+        self.assertNotIn('langwen',old_state)
+        import json
+        saved=json.loads(old_path.read_bytes())['cultivation']
+        self.assertEqual(saved['jingmai'],{})
+        self.assertEqual(saved['longzhu'],old_longzhu)
+
     def test_bingdi_dual_idle_slots_require_learned_books_and_restore_after_login(self):
         import copy
         from fashion_dual_idle import SET, RESULT, SYNC
@@ -929,6 +988,9 @@ class CareerSessionTests(unittest.TestCase):
         session=self.fresh();self.login(session);self.select(session,role)
         mall=session.active[2];store=mall.store
         actor=role['actor_id']
+        from jingmai_catalog import initial_gem_unlocked_locks
+        self.assertEqual(store.state.cultivation['jingmai'],
+                         {'unlocked_locks':list(initial_gem_unlocked_locks())})
         sequence=0
 
         def request_packet(mid,body):
@@ -985,8 +1047,6 @@ class CareerSessionTests(unittest.TestCase):
         self.assertEqual(bag_item(140102).count,89)
 
         check(send(0x458c,struct.pack('>BBBBH',0,3,0,0,0)),0x458d)
-        for lock in range(245,262):
-            check(send(0x458a,struct.pack('>i',lock)),0x458b)
 
         def placed(tid,slot):
             result=send(0x458e,struct.pack('>BHBB',0,groups[tid],3,slot))
@@ -3312,9 +3372,9 @@ class CareerSessionTests(unittest.TestCase):
         cold_store.wall_clock = lambda: now
         self.assertTrue(any('已补领到期战令'.encode() in packet for packet in packets))
         self.assertEqual(cold_store.state.medals['37.0'],
-                         dict(tier=2, experience=1000, claimed={str(i): 3 for i in range(1, 11)}))
+                         dict(tier=2, experience=1000, claimed={str(i): 3 for i in range(1, 12)}))
         self.assertEqual(cold_store.state.medals['1012.1001'],
-                         dict(tier=2, experience=1000, claimed={str(i): 3 for i in range(1, 6)}))
+                         dict(tier=2, experience=1000, claimed={str(i): 3 for i in range(1, 7)}))
         self.assertEqual(cold_store.state.medal_challenges, store.state.medal_challenges)
         saved = cold_store.path.read_bytes()
         self.assertEqual(claim_expired_rewards(cold.active[2]), [])
@@ -3338,12 +3398,14 @@ class CareerSessionTests(unittest.TestCase):
         proposed = copy.deepcopy(store.state)
         welfare_state.register(proposed.welfare, datetime(2026, 11, 22).date())
         store._commit(proposed)
-        self.assertEqual(challenge.initial(store)[12:], bytes(8))
+        challenge.initial(store)
+        self.assertEqual(store.state.medal_challenges, {})
         proposed = copy.deepcopy(store.state)
         proposed.welfare['claimed_day'] = 20261123
         proposed.welfare['history']['calendar.signin.20261018'] = build_signin().hex()
         store._commit(proposed)
-        self.assertEqual(challenge.initial(store)[12:], bytes(8))
+        challenge.initial(store)
+        self.assertEqual(store.state.medal_challenges, {'6098': 2, '6249': 2})
         proposed = copy.deepcopy(store.state)
         proposed.welfare['history']['calendar.signin.20261019'] = build_signin().hex()
         store._commit(proposed)
@@ -3352,11 +3414,11 @@ class CareerSessionTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, 'entry recovery write failed'):
                 challenge.initial(store)
         self.assertEqual(path.read_bytes(), saved)
-        self.assertEqual(store.state.medal_challenges, {})
+        self.assertEqual(store.state.medal_challenges, {'6098': 2, '6249': 2})
         packet = challenge.initial(store)
         self.assertEqual(dict(struct.iter_unpack('>ii', packet[16:32])), {6020: 2, 6059: 2})
         loaded = PurchaseStore(path, 123, {}, wall_clock=lambda: now)
-        self.assertEqual(loaded.state.medal_challenges, {'6020': 2, '6059': 2})
+        self.assertEqual(loaded.state.medal_challenges, {'6020': 2, '6059': 2, '6098': 2, '6249': 2})
         self.assertEqual(loaded.state.medals, {})
         saved = path.read_bytes()
         self.assertEqual(challenge.initial(loaded), packet)

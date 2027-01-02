@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as temporary:
     catalog=MallCatalog();bus=CommandBus(Path(temporary)/'commands.sqlite3')
     roles=[dict(actor_id='9000001',name='GM更新验收',career='五毒',level=150)]
     fixture=dict(roles[0],online=True,gm_version=4,items=[],equipment=[],
-        bag_slots=32,special_bag_slots=300,installed_bag_slots=8,installed_bags=[],
+        bag_slots=32,special_bag_slots=300,installed_bag_slots=10,installed_bags=[],
         wallets={k:'0' for k in WALLETS},powers={'0':[100,100],'1':[100,100],'3':[100,100]},
         power_labels={},cooldowns={},skills=[],presets={})
     saved=State([],{},{},{},{})

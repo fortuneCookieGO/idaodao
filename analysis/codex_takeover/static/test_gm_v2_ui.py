@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as temporary:
            dict(actor_id='9000050',name='五十格验收角色',career='五毒',level=130),dict(actor_id='9000352',name='三百五十二格验收角色',career='五毒',level=130)]
     fixture=dict(actor_id='9000001',name='GM验收角色',career='五毒',level=110,online=True,gm_version=2,updated_at=0,
         items=[dict(template_id=2220250,guid='9001001',count=4,position=0,container=2,flags=0,subtype=0,name='特制山药粥',kind='normal')],equipment=[],
-        bag_slots=32,special_bag_slots=300,installed_bag_slots=8,installed_bags=[],
+        bag_slots=32,special_bag_slots=300,installed_bag_slots=10,installed_bags=[],
         wallets={k:'1000000' for k in WALLETS},powers={'0':[10390,10390],'1':[718,718],'3':[100,100],'9':[3613,3613]},
         power_labels={'0':'气血','1':'内息','3':'定力','9':'职业资源1'},cooldowns={},skills=[{'id':s,'name':profile['skill_names'].get(str(s),str(s))} for s in profile['skills']],
         presets={'medicine':[{'template_id':2220250,'count':5,'bound':0},{'template_id':2002018,'count':5,'bound':0}],

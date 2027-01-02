@@ -52,7 +52,7 @@ def record_signin(proposed, level, now):
     if record(proposed, 7105, 1, level, now):
         progress['history'][key] = build_signin().hex()
     from native_medal_challenges import record_statistics
-    record_statistics(proposed, {8603: 1, 20374: 1}, now)
+    record_statistics(proposed, {8603: 1, 20374: 1, 20413: 1, 20452: 1}, now)
 
 
 def record_identity(proposed, before, operation, command, level, now):
@@ -62,10 +62,11 @@ def record_identity(proposed, before, operation, command, level, now):
     if operation in fixed:
         changes[fixed[operation]] = 1
     if operation == 'arrest_finish':
-        medal_statistics.update({8649: 1, 20395: 1})
+        medal_statistics.update({8649: 1, 20395: 1, 20434: 1, 20473: 1})
     elif operation == 'treasure_single':
         changes[4278] = command['count']
-        medal_statistics.update({8622: command['count'], 20394: command['count']})
+        medal_statistics.update({8622: command['count'], 20394: command['count'],
+                                 20433: command['count'], 20472: command['count']})
     elif operation == 'escort_finish':
         old_contracts = before.identity['activities'].get('contracts')
         contracts = proposed.identity['activities'].get('contracts')
@@ -74,7 +75,7 @@ def record_identity(proposed, before, operation, command, level, now):
             active = old_escort['active']
             if (active and active['id'] == command['id'] and not escort['active']
                     and active['id'] not in old_escort['completed'] and active['id'] in escort['completed']):
-                medal_statistics[8683] = 1
+                medal_statistics.update({8683: 1, 20408: 1, 20447: 1, 20486: 1})
                 statistics = escort_statistics().get(active['route_key'])
                 if statistics is not None:
                     # 原SAFE表达式相同、哈希独立；只记这次完成，不回填旧4276累计。
@@ -92,7 +93,7 @@ def record_identity(proposed, before, operation, command, level, now):
             new_amount = sum(item.count for item in proposed.items if type(item) is NormalItem and item.template_id == template and item.fish_weight == weight)
             if new_amount - old_amount >= delta:
                 changes[7500] = delta
-                medal_statistics.update({8808: delta, 20393: delta})
+                medal_statistics.update({8808: delta, 20393: delta, 20432: delta, 20471: delta})
     if medal_statistics:
         from native_medal_challenges import record_statistics
         record_statistics(proposed, medal_statistics, now)

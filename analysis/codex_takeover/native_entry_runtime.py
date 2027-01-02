@@ -18,7 +18,7 @@ from native_career_action_read import active as action_read,now as action_now
 def controller(r):
     active=getattr(r.c,'active',())or[]
     return getattr(active[0],'entry_skills',None)if active else None
-def _snapshot(r,request,*,npc_position_at=None):
+def _snapshot(r,request,*,npc_position_at=None,self_only=False):
     e=controller(r)
     if e is None or e.actor!=r.mall.actor or r.c.profile['id']!=e.profile['id']or not r.c.scene_ready:raise ValueError('entry_role_scene_unavailable')
     if not request.get('observe_only')and not e.handles(request['spell']):raise ValueError('entry_not_learned')
@@ -72,7 +72,7 @@ def _snapshot(r,request,*,npc_position_at=None):
     observing_empty=shared_npc is not None and shared_npc['hp'][0]<=0 and request.get('observe_only') and not requested_target
     shared_actor=shared_npc['actor']if shared_npc is not None and not observing_empty else 0
     from native_zhenwu_self_request import owns as self_request_owned
-    self_owned=self_request_owned(e,image_cast,request.get('spell')) or taibai_self
+    self_owned=self_only or self_request_owned(e,image_cast,request.get('spell')) or taibai_self
     training_wave=False
     training_cast=False
     training_hint=''
@@ -719,12 +719,31 @@ def _accept(r,packet,*,ground_hints=None):
     from native_career_image_transfer import accept as accept_remote_image
     remote_result=accept_remote_image(r,e,packet,phase)
     if remote_result is not None:return remote_result
-    try:context=_snapshot(r,dict(spell=key[0],flow=key[1],target=cast['entry_scope']['boss']or 0,
+    base_request=dict(spell=key[0],flow=key[1],target=cast['entry_scope']['boss']or 0,
         observe_only=bool(phase.get('literal_book_anchor')and e.data['entries'][key[0]].get('literal_temporary_sources')
-            or phase.get('mount_replacement_serial')and e.data['entries'][key[0]].get('mount_replacement'))))
-    except ValueError:e.cancel('scope_unavailable');cast['hit']=True;return []
+            or phase.get('mount_replacement_serial')and e.data['entries'][key[0]].get('mount_replacement')))
+    try:
+        if key[0]==16400000 and cast.get('entry_target_lost'):
+            context=_snapshot(r,dict(base_request,target=0),self_only=True)
+        else:context=_snapshot(r,base_request)
+    except ValueError:
+        if key[0]!=16400000:e.cancel('scope_unavailable');cast['hit']=True;return []
+        try:context=_snapshot(r,dict(base_request,target=0),self_only=True)
+        except ValueError:e.cancel('scope_unavailable');cast['hit']=True;return []
+        cast['entry_target_lost']=True
     actual=dict(actor=e.actor,map_id=context['scope'][1],scene=context['scope'][2],instance=context['scope'][3],boss=context['target'])
-    if actual!=cast['entry_scope']:e.cancel('scope_changed');cast['hit']=True;return []
+    expected=cast['entry_scope']
+    same_place=actual['actor']==expected['actor']and actual['map_id']==expected['map_id']and actual['scene']==expected['scene']and actual['instance']==expected['instance']
+    if actual!=expected:
+        if key[0]==16400000 and same_place:
+            # 剑履山河释放后目标死亡或离场，不截断余下段，改为仅自身作用域继续。
+            if not cast.get('entry_target_lost'):
+                try:context=_snapshot(r,dict(base_request,target=0),self_only=True)
+                except ValueError:e.cancel('scope_unavailable');cast['hit']=True;return []
+                cast['entry_target_lost']=True
+            expected['boss']=None
+        else:e.cancel('scope_changed');cast['hit']=True;return []
+    elif cast.get('entry_target_lost'):expected['boss']=None
     if phase['kind']!='default':
         if phase['kind']=='open' and phase['root']==16106001:
             from native_taibai_current_source import feiyan_visual_phase
@@ -1129,7 +1148,10 @@ def _accept(r,packet,*,ground_hints=None):
                     result.append(build_unit_dead(b['actor'],timestamp=int(time.time())))
                 if b is r.boss:r.next_stage=r.clock()+3
                 from native_career_wudu_baohun import keep_roll_after_kill
-                if not context.get('story_training_cast')and not(key[0]==GUIXUAN and GUIXUAN_PULSE in row):
+                if key[0]==16400000:
+                    # 剑履山河为服务端驱动的7段杀意连段，目标首段死亡不截断后续段。
+                    cast['hit']=True
+                elif not context.get('story_training_cast')and not(key[0]==GUIXUAN and GUIXUAN_PULSE in row):
                     if not keep_roll_after_kill(r,e,phase):e.cancel('boss_defeated')
                     cast['hit']=True
         for hit in private_hits if shared is None else():

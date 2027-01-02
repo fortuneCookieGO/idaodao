@@ -6,6 +6,7 @@ existing Cultivation/PurchaseStore owner. No file or native writes occur here.
 from pathlib import Path
 from functools import lru_cache
 from random import SystemRandom
+from time import time as wall_time
 from types import SimpleNamespace
 import copy,json
 import fusion_protocol as wire
@@ -182,7 +183,7 @@ def quote(role,profile,progress,command,*,hotbar_payload=None,policy=POLICY,now=
             return dict(progress=progress,response=[wire.training_result(-7822708,node=node)])
         if role['level']<realm_levels()[realm]:
             return dict(progress=progress,response=[wire.training_result(-7822706,node=node)])
-        training=state.setdefault('training',empty())
+        training=state.setdefault('training',empty(now))
         old=training['nodes'].get(str(node),0)
         points=rule['step']*count
         cost=rule['cost']*count
@@ -231,17 +232,21 @@ def quote(role,profile,progress,command,*,hotbar_payload=None,policy=POLICY,now=
         effective=state['selected_serial']if role['level']>=155 else 0;r=binding(effective,role['career'])if effective else None
         training=state.get('training')
         from_buff=0
-        if training is None:wuxing=0;realms=None;refresh=0
+        from wenxin_training import accrual,extract_rules,has_extracted
+        if training is None:
+            wuxing=0;realms=None
+            pool,refresh=accrual(None,now)if role['level']>=extract_rules()['level']else(0,0)
         else:
             from wenxin_training import realm_records
             wuxing=training['wuxing'];realms=realm_records(training,role['level'])
-            refresh=training.get('pool_at',0)
+            pool,refresh=accrual(training,now)
             run=training.get('tree',{}).get('run')
             if run is not None:from_buff=run['gained']
         # Query must not turn the legacy/migrated empty{} into a persisted
         # canonical selection. Only an explicit mutation creates that state.
         return dict(progress=copy.deepcopy(progress),response=[wire.snapshot(effective,r['source_skills']if r else(),
-            state.get('loadout'),wuxing=wuxing,realms=realms,from_buff=from_buff,extract_refresh=refresh)])
+            state.get('loadout'),wuxing=wuxing,realms=realms,from_buff=from_buff,
+            extract_pool=pool,extract_refresh=refresh,extracted=has_extracted(training))])
     base=_base(profile)
     r=binding(command['serial'],role['career'])
     if action=='merge':
@@ -408,13 +413,13 @@ def fusion_entry_resources(profile):
         stages=plan['stages'],source_skills=r['source_skills'],fusion_serial=serial,policy=plan['policy'],functions_unknown=rows[r['target']]['functions_unknown'])}
     return dict(entries=entries,rows=rows,differences=catalog()['differences'])
 
-def adapter(role,*,profile_provider,hotbar_provider=lambda:None):
+def adapter(role,*,profile_provider,hotbar_provider=lambda:None,clock=wall_time):
     def initial(actor,progress):
         if actor!=role['actor_id']:raise ValueError('Foreign fusion snapshot actor')
-        return quote(role,profile_provider(),progress,dict(action='info',query=0))['response']
+        return quote(role,profile_provider(),progress,dict(action='info',query=0),now=clock())['response']
     def quotation(current_role,progress,command,now):
         return quote(current_role,profile_provider(),progress,command,hotbar_payload=hotbar_provider(),now=now)
-    def failure(command,error):
+    def failure(command,error,progress=None,*_):
         if command['action']=='info':return []
         if command['action']=='decompose':
             return [wire.decompose_result(-7822725 if error=='Bag is full' else -7822708)]
@@ -423,7 +428,9 @@ def adapter(role,*,profile_provider,hotbar_provider=lambda:None):
         if command['action']=='train':
             return [wire.training_result(-7822708,node=command['node'])]
         if command['action']=='extract':
-            return [wire.extract_result(-7822708)]
+            from wenxin_training import extract_status
+            balance,refresh=extract_status(progress or {},clock())
+            return [wire.extract_result(-7822708,balance=balance,refresh_time=refresh)]
         if command['action']=='breakthrough':
             return [wire.breakthrough_result(-7822708,node=command['node'])]
         if command['action']=='reset_training':

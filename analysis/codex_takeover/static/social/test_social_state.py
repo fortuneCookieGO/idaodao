@@ -2398,6 +2398,57 @@ class SocialStateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '旧版'):
             role_fields(self.root, self.roles[0])
 
+    def test_personal_mail_list_read_flag_tracks_unread_then_read_state(self):
+        import family_drunk_mail_protocol as wire
+        from native_family_drunk_mail import FamilyDrunkMail
+        import personal_mail
+
+        recipient = self.stores[1]
+        actor = self.roles[1]['actor_id']
+        first, second = (personal_mail.MAIL_PREFIX | 1, personal_mail.MAIL_PREFIX | 2)
+        draft = copy.deepcopy(recipient.state)
+        for index, mail_id in enumerate((first, second)):
+            draft.social['personal_mail']['inbox'][f'{mail_id:016x}'] = dict(
+                sender_id=self.actor, sender=self.roles[0]['name'], title=f'邮件{index + 1}', text='正文',
+                sent=1799999900 + index, read_at=0, kind=1, attachments=[], charge=0)
+        recipient._commit(draft)
+        mall = self.services[1].mall
+        mall._restore = lambda: None
+        mall.snapshot_packets = lambda state=None: []
+        mall.money = lambda: b''
+        mailbox = FamilyDrunkMail(SimpleNamespace(social=self.services[1]), mall, self.roles[1],
+                                  lambda *a, **kw: None)
+
+        def request(mid, body):
+            packet = struct.pack('>IIQQI', 28 + len(body), mid, 3, actor, mid) + body
+            packets = mailbox.handle_request(mid, packet)
+            reply = wire.LIST_RSP if mid == wire.LIST_REQ else wire.READ_RSP
+            return next(p for p in packets if struct.unpack_from('>I', p, 4)[0] == reply)
+
+        def list_flags(packet):
+            body = packet[12:]
+            error, count = struct.unpack_from('>Qi', body, 0)
+            self.assertEqual((error, count), (0, 2))
+            offset, flags = 12, {}
+            for _ in range(count):
+                mail_id, _, _, _, unread, _, _ = struct.unpack_from('>QiBiiiQ', body, offset)
+                offset += struct.calcsize('>QiBiiiQ')
+                for _ in range(2):
+                    length, = struct.unpack_from('>I', body, offset)
+                    offset += 4 + length
+                offset += 8
+                flags[mail_id] = unread
+            self.assertEqual(offset + 4, len(body))
+            return flags
+
+        self.assertEqual(list_flags(request(wire.LIST_REQ, bytes(20))), {first: 1, second: 1})
+        read = request(wire.READ_REQ, struct.pack('>iQQ', 2, 0, first))[12:]
+        error, mail_id, _, _, _, _, unread, _, _, read_at, _, _ = struct.unpack_from('>iQiB7iQ', read)
+        self.assertEqual((error, mail_id, unread), (0, first, 0))
+        self.assertEqual(read_at, recipient.state.social['personal_mail']['inbox'][f'{first:016x}']['read_at'])
+        self.assertGreater(read_at, 0)
+        self.assertEqual(list_flags(request(wire.LIST_REQ, bytes(20))), {first: 0, second: 1})
+
 
 if __name__ == '__main__':
     unittest.main()

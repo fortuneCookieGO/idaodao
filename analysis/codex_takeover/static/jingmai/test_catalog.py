@@ -75,4 +75,23 @@ class GateTests(unittest.TestCase):
   # Header12,error4,dual1,cur1,num1,name4+UTF8(9)+NUL1,recycle4,mist16.
   offset=12+5+2+4+len('经脉一'.encode())+1+4+16
   self.assertEqual(p[offset+24],128)
+ def test_new_character_gem_locks_are_derived_but_use_keeps_level_gate(self):
+  from jingmai_catalog import gem_slot_locks,initial_gem_unlocked_locks,require_gem_slot_unlocked
+  locks=initial_gem_unlocked_locks()
+  self.assertEqual(locks,tuple(sorted(gem_slot_locks().values())))
+  self.assertEqual(len(locks),36)
+  self.assertTrue(all(lock_id not in (200,201,202,203) for lock_id in locks))
+  progress={'unlocked_locks':list(locks)}
+  with self.assertRaisesRegex(ValueError,'角色等级须达到70级'):
+   require_gem_slot_unlocked({'level':1},progress,3,1)
+  require_gem_slot_unlocked({'level':70},progress,3,1)
+  packets=initial(17,progress);p=packets[0]
+  self.assertEqual([int.from_bytes(r[4:8],'big') for r in packets],[0x4589,0x1d79])
+  offset=12+5+2+4+len('经脉一'.encode())+1+4+16
+  mask=p[offset:offset+160]
+  for lock_id in locks:
+   bit=lock_id-1
+   self.assertTrue(mask[bit//8]&(1<<(bit%8)),lock_id)
+  bit=200-1
+  self.assertFalse(mask[bit//8]&(1<<(bit%8)))
 if __name__=='__main__':unittest.main()

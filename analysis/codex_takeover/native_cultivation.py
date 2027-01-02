@@ -307,7 +307,8 @@ class Cultivation:
         reply=packets(plan.get('response'));notifications=packets(plan.get('notifications'))
         costs=plan.get('costs',{});materials=plan.get('materials',[]);grants=plan.get('grants',[]);consumes=plan.get('consumes',[])
         wallet_grants=plan.get('wallet_grants',{})
-        if type(wallet_grants) is not dict or any(key not in ('bound_silver',) for key in wallet_grants):raise PurchaseError('Unsupported cultivation wallet reward')
+        allowed_wallet_rewards=('bound_silver','langwen_smelt_points')if key=='longzhu'else('bound_silver',)
+        if type(wallet_grants) is not dict or any(currency not in allowed_wallet_rewards for currency in wallet_grants):raise PurchaseError('Unsupported cultivation wallet reward')
         move=plan.get('equipment_move')
         equipment_updates=plan.get('equipment_updates',[])
         if type(equipment_updates) is not list or len(equipment_updates)>30:raise PurchaseError('Invalid equipment update list')
@@ -811,7 +812,7 @@ class Cultivation:
                 raise PurchaseError('悟性丹使用冷却')
             activate(source,store.wall_clock())
             updated=normalize(progress,role['career'])
-            training=updated.setdefault('training',empty())
+            training=updated.setdefault('training',empty(now))
             amount=rule['amount']*batch
             balance=training['wuxing']+amount
             if balance>MAX_MONEY:raise PurchaseError('文心悟性余额超出范围')

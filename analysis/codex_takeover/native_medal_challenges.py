@@ -35,40 +35,44 @@ class Challenge:
 @cache
 def catalogue():
     resource = native_medals.RESOURCE
+    seasons = native_medals.seasons()
     groups = {}
     for file, medal, suffix in ((1163998154, '37.0', 'S37'), (90134452, '1012.1001', 'F12'),
-                                (757459124, native_medals.YUNHAI_SEASON, 'S12')):
+                                (757459124, native_medals.YUNHAI_SEASON, 'S12'),
+                                (43316613, '38.0', 'S38'), (22669641, '1013.1001', 'F13'),
+                                (180497385, '39.0', 'S39'), (253836598, '1014.1001', 'F14')):
         source = resource / f'MedalChallengeGroupTable_{file}.xml'
         root = ElementTree.fromstring(source.read_text('utf-8-sig').replace('[XlsProp]', 'XlsProp'))
         if root.get('ObjName') != f'Data.Table.Medal.MedalChallengeGroupTable_{suffix}':
             raise ValueError('Unexpected medal challenge group table')
-        start_season, end_season = native_medals.seasons()[medal]['window']
+        start_season, end_season = seasons[medal]['window']
         for row in root.findall('.//m_Items[@iID]'):
             group = int(row.attrib['iID'])
             start, end = (datetime.fromisoformat(row.attrib[field]).replace(tzinfo=LOCAL_TIME).timestamp()
                           for field in ('szStartTime', 'szEndTime'))
-            if (group in groups or f"{row.attrib['iSeasonId']}.{row.attrib['iMedalId']}" != medal
+            if (group in groups or f"{row.attrib['iSeasonId']}.{row.attrib['iMedalId'] or '0'}" != medal
                     or not start_season <= start < end <= end_season):
                 raise ValueError('Invalid medal challenge group')
             groups[group] = medal, start, end
 
-    rows = json.loads((resource / 'MedalChallengeTable_93912756.xml.rows.json').read_bytes())['rows']
+    rows = json.loads((resource / 'MedalChallengeTable_180454217.xml.rows.json').read_bytes())['rows']
     challenges = {}
     for entry in rows:
         row = entry['attributes']
-        if row.get('iSeasonId') not in ('37', '1012', '12'):
+        medal = f"{row.get('iSeasonId')}.{row.get('iMedalId') or '0'}"
+        if medal not in seasons:
             continue
         group = int(row['iGroupID'])
-        medal, _, _ = groups[group]
+        if group not in groups or groups[group][0] != medal:
+            raise ValueError('Invalid medal challenge group reference')
         challenge = int(row['iID'])
         statistic, target = int(row['iRelatedStt']), int(row['iSttReqValue'])
         tickets, experience = int(row['iQuickCompleteItemNum']), int(row['iRewardMedalExp'])
-        if (challenge in challenges or f"{row['iSeasonId']}.{row['iMedalId']}" != medal
-                or statistic <= 0 or target <= 0 or int(row['iQuickCompleteItemId']) != TICKET
-                or tickets <= 0 or experience <= 0):
+        if (challenge in challenges or statistic <= 0 or target <= 0
+                or int(row['iQuickCompleteItemId']) != TICKET or tickets <= 0 or experience <= 0):
             raise ValueError('Invalid original medal challenge')
         challenges[challenge] = Challenge(medal, group, statistic, target, tickets, experience)
-    if len(groups) != 22 or len(challenges) != 162:
+    if len(groups) != 42 or len(challenges) != 318:
         raise ValueError('Incomplete ordinary medal challenge catalogue')
     return groups, challenges
 
@@ -120,7 +124,7 @@ def recover_signins(state, now):
     for stamp in sorted(dates):
         signed_at = datetime.strptime(stamp, '%Y%m%d').replace(tzinfo=LOCAL_TIME).timestamp()
         if signed_at <= now:
-            record_statistics(state, {8603: 1, 20374: 1}, signed_at)
+            record_statistics(state, {8603: 1, 20374: 1, 20413: 1, 20452: 1}, signed_at)
     return previous != state.medal_challenges
 
 

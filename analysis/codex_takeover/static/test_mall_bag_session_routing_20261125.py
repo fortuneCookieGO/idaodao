@@ -64,7 +64,7 @@ class MallBagSessionRoutingTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('>BiIi', result, 12),
                          (action, 0, BAG, callback))
         capacity, = (p for p in packets if career_fixture.op(p) == 0x6f5)
-        self.assertEqual(struct.unpack_from('>ii', capacity, 20), (350, 8))
+        self.assertEqual(struct.unpack_from('>ii', capacity, 20), (350, 10))
         self.assertLess(mids.index(0x6f5), mids.index(0x3e82))
         self.assertLess(mids.index(0x3e82), mids.index(0x3e81))
         self.check_installed_wire(packets, source)
@@ -189,7 +189,7 @@ class MallBagSessionRoutingTests(unittest.TestCase):
         self.assertEqual(reloaded.active[1].transfers.bag_slots, 50)
         capacities = [struct.unpack_from('>ii', p, 20) for p in packets if career_fixture.op(p) == 0x6f5]
         self.assertTrue(capacities)
-        self.assertEqual(set(capacities), {(350, 8)})
+        self.assertEqual(set(capacities), {(350, 10)})
         self.check_installed_wire(packets, source)
         print(json.dumps(dict(scenario='right_click' if right_click else 'historical_drag_2_to_3',
                               trace=self.trace), ensure_ascii=False))

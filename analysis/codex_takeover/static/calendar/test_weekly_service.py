@@ -62,7 +62,7 @@ class WeeklyService(unittest.TestCase):
         record_stat(proposed, 7500, amount, 150, NOW, self.service.catalog)
         self.store._commit(proposed)
 
-    def test_query_original_decoder_and_locked_bracket(self):
+    def test_query_original_decoder_and_current_level_bracket(self):
         packets = self.service.handle_request(wire.WEEKLY_REQ, request(wire.WEEKLY_REQ, 77))
         reply = next(p for p in packets if int.from_bytes(p[4:8], 'big') == wire.WEEKLY_RSP)
         cpu = CPU(reply[12:])
@@ -73,7 +73,11 @@ class WeeklyService(unittest.TestCase):
         self.assertTrue(self.path.exists())
         self.service.role['level'] = 151
         self.service.handle_request(wire.WEEKLY_REQ, request(wire.WEEKLY_REQ, 88))
-        self.assertEqual(self.store.state.weekly_calendar['level_min'], 146)
+        self.assertEqual(self.store.state.weekly_calendar['level_min'], 151)
+        self.assertEqual(self.store.state.weekly_calendar['level_max'], 155)
+        reloaded = PurchaseStore(self.path, ACTOR, self.policies, wall_clock=lambda: NOW)
+        self.assertEqual((reloaded.state.weekly_calendar['level_min'],
+                          reloaded.state.weekly_calendar['level_max']), (151, 155))
 
     def test_unassigned_guhong_goals_are_hidden_and_cannot_be_claimed(self):
         proposed = copy.deepcopy(self.store.state)

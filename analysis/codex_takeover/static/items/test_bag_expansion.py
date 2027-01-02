@@ -125,12 +125,13 @@ class ExpansionTests(unittest.TestCase):
     def test_full_installed_slots_never_silently_replace_or_consume(self):
         mall,h=self.mall([NormalItem(BAG,11,1,0)])
         proposed=copy.deepcopy(mall.store.state)
-        proposed.installed_bags=[NormalItem(LARGE,1000+i,1,i,container=3,flags=1) for i in range(8)]
-        proposed.bag_slots=352;mall.store._commit(proposed);mall._restore()
+        proposed.installed_bags=[NormalItem(LARGE,1000+i,1,i,container=3,flags=1) for i in range(10)]
+        proposed.bag_slots=432;mall.store._commit(proposed);mall._restore()
         before=copy.deepcopy(mall.store.state);saved=mall.store.path.read_bytes()
         result=h.handle_request(0x3e80,use(2,0))
         self.assertNotEqual(int.from_bytes(result[-1][13:17],'big',signed=True),0)
         self.assertEqual(mall.store.state,before);self.assertEqual(mall.store.path.read_bytes(),saved)
+        self.assertIn('10个扩展背包槽已满',self.events[-1][1]['reason'])
 
     def test_explicit_installed_slot_swap_and_same_slot_are_safe(self):
         mall,h=self.mall([NormalItem(BAG,11,1,0),NormalItem(LARGE,12,1,1)])
@@ -204,25 +205,46 @@ class ExpansionTests(unittest.TestCase):
         compact=sorted_bag(before.values(),self.policies,50)
         self.assertEqual({i.template_id:i.position for i in compact},{NORMAL:0,FOOD:50})
 
-    def test_max_capacity_full652_inventory_sync_uses_two_bounded_updates(self):
+    def test_max_capacity_full732_inventory_sync_uses_two_bounded_updates(self):
         mall,h=self.mall()
         proposed=copy.deepcopy(mall.store.state)
-        proposed.installed_bags=[NormalItem(LARGE,10000+i,1,i,container=3,flags=1) for i in range(8)]
-        proposed.bag_slots=352
-        proposed.items=[NormalItem(100,1000+i,1,i) for i in range(352)]
-        proposed.items.extend(NormalItem(FOOD,2000+i,9999,352+i) for i in range(300))
+        proposed.installed_bags=[NormalItem(LARGE,10000+i,1,i,container=3,flags=1) for i in range(10)]
+        proposed.bag_slots=432
+        proposed.items=[NormalItem(100,1000+i,1,i) for i in range(432)]
+        proposed.items.extend(NormalItem(FOOD,2000+i,9999,432+i) for i in range(300))
         mall.store._commit(proposed);mall._restore()
         packets=mall.snapshot_packets()
         self.assertEqual([int.from_bytes(p[4:8],'big') for p in packets],[0x6f5,0x3e82,0x3e82])
-        self.assertEqual([int.from_bytes(p[13:17],'big') for p in packets[1:]],[600,60])
-        self.assertEqual(struct.unpack_from('>i',packets[0],20)[0],652)
-        self.assertEqual(struct.unpack_from('>i',packets[0],24)[0],8)
+        self.assertEqual([int.from_bytes(p[13:17],'big') for p in packets[1:]],[600,142])
+        self.assertEqual(struct.unpack_from('>i',packets[0],20)[0],732)
+        self.assertEqual(struct.unpack_from('>i',packets[0],24)[0],10)
         sys.path.insert(0,str(CORE/'static/mall'))
         from emulate_empty_actor import CPU,OUTPUT
-        for packet,count in zip(packets[1:],(600,60)):
+        for packet,count in zip(packets[1:],(600,142)):
             cpu=CPU(packet[12:]);self.assertEqual(cpu.run(0x3b0c570),(0,len(packet)-12))
             self.assertEqual(cpu.read(OUTPUT+1,4),count)
-        self.assertEqual(len(self.mall()[0].store.state.items),652)
+        self.assertEqual(len(self.mall()[0].store.state.items),732)
+
+    def test_ninth_and_tenth_installed_slots_install_capacity_and_6f5(self):
+        mall,h=self.mall([NormalItem(LARGE,11,1,0),NormalItem(LARGE,12,1,1)])
+        proposed=copy.deepcopy(mall.store.state)
+        proposed.installed_bags=[NormalItem(LARGE,1000+i,1,i,container=3,flags=1) for i in range(8)]
+        proposed.bag_slots=352
+        mall.store._commit(proposed);mall._restore()
+        first=h.handle_request(0x3e80,transfer((2,0),(3,8),1))
+        self.assertEqual(int.from_bytes(first[-1][13:17],'big',signed=True),0)
+        self.assertEqual(mall.store.state.bag_slots,392)
+        self.assertEqual({i.position for i in mall.store.state.installed_bags},set(range(9)))
+        second=h.handle_request(0x3e80,transfer((2,1),(3,9),2))
+        self.assertEqual(int.from_bytes(second[-1][13:17],'big',signed=True),0)
+        self.assertEqual(mall.store.state.bag_slots,432)
+        self.assertEqual({i.position for i in mall.store.state.installed_bags},set(range(10)))
+        self.assertEqual(int.from_bytes(second[0][4:8],'big'),0x6f5)
+        self.assertEqual(struct.unpack_from('>ii',second[0],20),(732,10))
+        self.assertEqual(struct.unpack_from('>ii',second[0],240),(732,10))
+        loaded,_=self.mall([])
+        self.assertEqual(loaded.store.state.bag_slots,432)
+        self.assertEqual({i.position for i in loaded.store.state.installed_bags},set(range(10)))
 
     def test_real_version16_migrates_without_rewrite_and_cannot_smuggle_new_capacity(self):
         mall,h=self.mall([NormalItem(BAG,11,1,0)]);mall.store._commit(mall.store.state)
