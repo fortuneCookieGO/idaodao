@@ -391,24 +391,28 @@ class ReplaySession:
 
     def iter_replies(self):
         for handler in self.handlers:
-            elapsed_ms=0
+            elapsed_ms=0;cpu_ms=0.
             if hasattr(handler,'iter_replies'):
                 replies=handler.iter_replies()
             elif hasattr(handler,'poll_replies'):
-                started=time.perf_counter();replies=iter(handler.poll_replies())
+                started=time.perf_counter();cpu_started=time.thread_time()
+                replies=iter(handler.poll_replies())
                 elapsed_ms+=(time.perf_counter()-started)*1000
+                cpu_ms+=(time.thread_time()-cpu_started)*1000
             else:continue
             while True:
-                started=time.perf_counter()
+                started=time.perf_counter();cpu_started=time.thread_time()
                 try:response=next(replies)
                 except StopIteration:
                     elapsed_ms+=(time.perf_counter()-started)*1000
+                    cpu_ms+=(time.thread_time()-cpu_started)*1000
                     break
                 elapsed_ms+=(time.perf_counter()-started)*1000
+                cpu_ms+=(time.thread_time()-cpu_started)*1000
                 yield response
             if self.emit is not None and elapsed_ms>=100:
                 self.emit('native_handler_poll_slow',handler=f'{type(handler).__module__}.{type(handler).__qualname__}',
-                          elapsed_ms=round(elapsed_ms,1))
+                          elapsed_ms=round(elapsed_ms,1),cpu_ms=round(cpu_ms,1))
 
     def close(self):
         if self.closed:return []
@@ -617,7 +621,7 @@ class LocalServer:
                         self._controls(connection,session,reader,commands=commands,emit=emit)
                 poll_gc=gc.get_stats()[2]
                 upcoming=session.next_skill_poll_delay(maximum=None)
-                poll_started=time.perf_counter();poll_count=0
+                poll_started=time.perf_counter();poll_cpu_started=time.thread_time();poll_count=0
                 try:
                     for response in session.iter_replies():
                         self._send_response(connection,response,session,reader)
@@ -629,8 +633,10 @@ class LocalServer:
                 except Exception as error:
                     _record_runtime_error('handler_poll_error', error)
                 poll_ms=(time.perf_counter()-poll_started)*1000
+                poll_cpu_ms=(time.thread_time()-poll_cpu_started)*1000
                 if poll_ms>=100:
-                    emit('native_poll_slow',elapsed_ms=round(poll_ms,1),responses=poll_count,**_full_gc_fields(poll_gc))
+                    emit('native_poll_slow',elapsed_ms=round(poll_ms,1),cpu_ms=round(poll_cpu_ms,1),
+                         responses=poll_count,**_full_gc_fields(poll_gc))
                 try:
                     delay=session.next_skill_poll_delay()
                     # A future deadline can expire during this poll and stop
@@ -682,6 +688,7 @@ class LocalServer:
                             decode_to_route_ms=round((request_started - decoded_at) * 1000, 3),
                             decode_to_done_ms=round(decode_to_done_ms, 3),
                             preceding_poll_ms=round(poll_ms, 3),
+                            preceding_poll_cpu_ms=round(poll_cpu_ms, 3),
                         )
                         if first_response_at is not None:
                             timings['route_to_first_response_ms'] = round((first_response_at - request_started) * 1000, 3)

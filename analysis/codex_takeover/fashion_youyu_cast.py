@@ -177,7 +177,7 @@ class Owner:
     def send_owned_response(self,connection,packet):
         from fashion_youyu_group_cleanup import Packet as CleanupPacket
         if type(packet)is CleanupPacket:
-            from fashion_youyu_effects import _profile_hash
+            from fashion_youyu_effects import _profile_hash_cached
             from native_local_server import wire
             if packet.owner is not self or self.closed:return True
             with self.tx.manager.registry.lock:
@@ -186,7 +186,7 @@ class Owner:
                 row=self.tx.manager.groups.retirements.get(packet.group)
                 if(packet.sent or row is None or row.group.version!=packet.version
                    or self.tx.lease.token not in row.remaining
-                   or packet.binding!=(id(e),e.scope,e.generation,e.cancellation_serial,_profile_hash(e.profile))
+                   or packet.binding!=(id(e),e.scope,e.generation,e.cancellation_serial,_profile_hash_cached(e.profile))
                    or not self._reply_packets or self._reply_packets[0]is not packet):return True
                 connection.sendall(wire(packet));packet.sent=True
                 return True
@@ -345,7 +345,7 @@ class Owner:
         from native_career_speed_owner import _baseline,decode,encode,KEY,FIELDS
         from native_career_mechanic_state import profile_fingerprint
         from role_fashion_projection import project_role_fashion
-        from fashion_youyu_effects import _view_buffs,permissions,_profile_hash
+        from fashion_youyu_effects import _view_buffs,permissions,_profile_hash_cached
         from fashion_idle_slots import SAVE_KEY as IDLE_SLOTS
         with self.tx.manager.registry.lock:
             self.tx._own()
@@ -370,7 +370,7 @@ class Owner:
                 return False
             e=self.entry;h=self.host;scope=tuple(context['scope']);state=e.fresh_state(scope)
             buffs=_view_buffs(state,e.actor);groups=self.tx.manager.groups
-            if groups.current(self.tx.lease)is not None and groups.changed(self.tx.lease,id(e),scope,_profile_hash(e.profile),buffs):
+            if groups.current(self.tx.lease)is not None and groups.changed(self.tx.lease,id(e),scope,_profile_hash_cached(e.profile),buffs):
                 self.tx.manager.retire_group(self.tx.lease,'owner_pose_changed')
             baseline=_baseline(h,e,scope);speed=decode(baseline);marker=state.get('status',{}).get(KEY)
             effective=(speed['walk'],speed['back'])

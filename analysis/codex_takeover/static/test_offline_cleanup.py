@@ -118,6 +118,29 @@ class RecoveryTests(unittest.TestCase):
             m.cleanup(self.path)
         self.assertEqual(self.commands, [])
 
+    def test_completed_record_from_moved_checkout_does_not_block_scans(self):
+        old = m.ROOT / 'old-checkout'
+        self.record.update(state='complete', backup=str(old / (self.token + '.original.dat')),
+                           snapshot=str(old / (self.token + '.candidate.dat')),
+                           stop=str(old / (self.token + '.stop')))
+        m.save(self.path, self.record)
+        with self.assertRaisesRegex(RuntimeError, 'artifact path'):
+            m.load_record(self.path)
+        self.assertEqual(m.load_record(self.path, allow_relocated_complete=True)['state'], 'complete')
+        with mock.patch.object(m, 'owned_handle') as owned:
+            with self.assertRaisesRegex(RuntimeError, 'Expected exactly one live owned session'):
+                m.stop_session()
+            owned.assert_not_called()
+
+    def test_incomplete_record_from_moved_checkout_remains_strict(self):
+        old = m.ROOT / 'old-checkout'
+        self.record.update(backup=str(old / (self.token + '.original.dat')),
+                           snapshot=str(old / (self.token + '.candidate.dat')),
+                           stop=str(old / (self.token + '.stop')))
+        m.save(self.path, self.record)
+        with self.assertRaisesRegex(RuntimeError, 'artifact path'):
+            m.load_record(self.path, allow_relocated_complete=True)
+
     def test_finished_process_does_not_require_image_query(self):
         with mock.patch.object(m,'open_process',return_value=42), \
              mock.patch.object(m,'wait',return_value=0), \

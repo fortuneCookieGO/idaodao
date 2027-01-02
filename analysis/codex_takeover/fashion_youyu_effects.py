@@ -6,7 +6,7 @@ FollowLink明确输出为待提交关系，不能把behavior0的161当作已执�
 """
 from dataclasses import astuple,dataclass,field,replace
 from functools import lru_cache
-import copy,hashlib,json,marshal,pickle,math
+import copy,hashlib,json,marshal,pickle,math,os
 from native_entry_skills import EntrySkills,args,duration
 from native_career_speed_owner import _hash
 from fashion_youyu_peers import BOOK_DUETS,Buff,INVITATION_SKILLS,DIRECT_TARGET_SKILLS,JOIN,LAIYI,FRESH_SECONDS,TIE_BUFFS,PAIRED_RELEASES,sources
@@ -55,9 +55,35 @@ _SEAL=object()
 PERMISSION_SOURCE_SHA='5ce166300fd34f5f132061fec929a46bdb3e323b802d11f119244fbc83b25be7'
 
 
+_PROFILE_PACK_CACHE={}
+
+def _profile_pack(profile):
+    """Pickle a role profile once per replaced profile object.
+
+    The launcher's TD_DEFERRED_SAVE mode treats profiles as replaced snapshots
+    (native_entry_skills uses the same identity rule for row projections). The
+    full profile is ~3.8MB, so rebuilding this cache every Youyu poll cost
+    ~25ms plus a 3.8MB allocation. Keep the uncached path for normal tests and
+    for mutable state dictionaries.
+    """
+    if os.environ.get('TD_DEFERRED_SAVE')=='1':
+        hit=_PROFILE_PACK_CACHE.get(id(profile))
+        if hit is not None and hit[0] is profile:
+            return hit[1],hit[2]
+    raw=pickle.dumps(profile,protocol=5)
+    sha=hashlib.sha256(raw).hexdigest()
+    if os.environ.get('TD_DEFERRED_SAVE')=='1':
+        if len(_PROFILE_PACK_CACHE)>=4:_PROFILE_PACK_CACHE.clear()
+        _PROFILE_PACK_CACHE[id(profile)]=(profile,raw,sha)
+    return raw,sha
+
 def _profile_hash(profile):
     # 原成长profile的_rating_basis含Decimal；保留其精度，不转换为float。
+    # Mutable state dictionaries must keep this uncached form.
     return hashlib.sha256(pickle.dumps(profile,protocol=5)).hexdigest()
+
+def _profile_hash_cached(profile):
+    return _profile_pack(profile)[1]
 
 
 @lru_cache(maxsize=1)
@@ -434,9 +460,9 @@ def capture(service,lease,entry,context,*,battlefield=None):
             raise ValueError('Actual Youyu owner Entry/view/context required')
         if _view_buffs(state,entry.actor)!=tuple(sorted(view.buffs,key=lambda row:row.id)):
             raise ValueError('Youyu published Buffs changed before owner capture')
-        profile=pickle.dumps(entry.profile,protocol=5)
+        profile,profile_sha=_profile_pack(entry.profile)
         snapshot=Snapshot(_SEAL,service,lease,id(entry),entry.generation,entry.cancellation_serial,entry.serial,
-            profile,hashlib.sha256(profile).hexdigest(),tuple(sorted(view.learned)),entry.scope,copy.deepcopy(entry.state),state,
+            profile,profile_sha,tuple(sorted(view.learned)),entry.scope,copy.deepcopy(entry.state),state,
             {key:copy.deepcopy(context[key])for key in('scope','position','wire_position','powers','battle',
                 'native_status','native_grounded','native_height','original_native_is_air','equipment',
                 'original_native_facing_radians','native_position_sequence','original_native_follow_mode',
@@ -484,7 +510,7 @@ def validate_owner(snapshot,entry,context,*,allow_motion=False,life_only=False):
            or entry.scope!=snapshot.entry_scope
            or entry.generation!=snapshot.generation or entry.cancellation_serial!=snapshot.cancellation
            or entry.serial!=snapshot.serial or entry.state!=snapshot.before
-           or _profile_hash(entry.profile)!=snapshot.profile_sha
+           or _profile_hash_cached(entry.profile)!=snapshot.profile_sha
            or tuple(context['scope'])!=tuple(snapshot.context['scope'])
            or(not allow_motion and(tuple(context['position'])!=tuple(snapshot.context['position'])
                                    or tuple(context['wire_position'])!=tuple(snapshot.context['wire_position'])))

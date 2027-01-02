@@ -8,7 +8,7 @@
 """
 from dataclasses import dataclass,field,replace
 import uuid
-from fashion_youyu_effects import prepare_side,validate_effects,validate_source,validate_target_facts,_profile_hash,target_reads_only_life,allows_owner_motion
+from fashion_youyu_effects import prepare_side,validate_effects,validate_source,validate_target_facts,_profile_hash_cached,target_reads_only_life,allows_owner_motion
 from fashion_youyu_peers import FRESH_SECONDS
 from native_career_speed_owner import KEY as SPEED_KEY,prepare as prepare_speed,validate as validate_speed,validate_tentative,merge_state,encode as encode_speed
 
@@ -143,7 +143,7 @@ class Owner:
         snapshot=self.side.snapshot;e=self.entry
         if(e.state is not self.installed or e.state!=self.side.state or e.serial!=self.side.serial
            or e.scope!=snapshot.context['scope']or e.generation!=snapshot.generation
-           or e.cancellation_serial!=snapshot.cancellation or _profile_hash(e.profile)!=snapshot.profile_sha):
+           or e.cancellation_serial!=snapshot.cancellation or _profile_hash_cached(e.profile)!=snapshot.profile_sha):
             raise ValueError('Youyu owner changed while state reserved')
 
     def _unchanged_install(self,*,skill,recipient,life_only=False,allow_motion=False,stage=None):
