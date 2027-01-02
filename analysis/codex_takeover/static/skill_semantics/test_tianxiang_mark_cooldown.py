@@ -143,6 +143,39 @@ class MarkCooldownTests(unittest.TestCase):
     hits=[v for k,v in f.events if k=='dungeon_player_hit'and v['spell']==tx.MARK]
     self.assertEqual([v['resolved']for v in hits],[12114101,12114201,12114301])
     self.doCleanups()
+ def test_actual_blood_area_and_pojun_damage_follow_real_target_count(self):
+  for group,count,expected in((None,2,1.0),(12104301,2,1.5),(12104101,1,1.0),
+      (12104101,2,1.1),(12104101,6,1.5),(12104101,8,1.5)):
+   with self.subTest(group=group,count=count):
+    f,e,key,until,nodes=self.ready(count,group);f.route(tx.BLOOD,1431)
+    self.assertTrue(e.last_result['accepted'],e.last_result)
+    packets=None
+    for _ in range(100):
+     packets=f.skills.poll_replies()
+     if packets:break
+     f.clock.advance(.05)
+    self.assertTrue(packets)
+    quotes=self.accepted_blood(f,packets)
+    self.assertEqual(len(quotes),count)
+    self.assertTrue(all(abs(q['factor']-expected)<1e-9 for q in quotes),[q['factor']for q in quotes])
+    self.assertTrue(all(node['hp'][0]<node['hp'][1]for node in nodes))
+    self.doCleanups()
+ def test_actual_mark_pojun_all_original_phases_use_real_target_count_and_keep_cd(self):
+  for count,expected in((1,1.0),(2,1.1),(6,1.5),(8,1.5)):
+   with self.subTest(count=count):
+    f,e,key,until,nodes=self.ready(count,12114201);f.route(tx.MARK,1430)
+    self.assertTrue(e.last_result['accepted'],e.last_result)
+    factors=[];original=phase_bridge.resolved_hit
+    def capture(phase,primary,**kw):
+     if phase.controller is e and phase.issued['root']==tx.MARK:
+      factors.append((phase.issued['skill'],phase.math.damage_factor))
+     return original(phase,primary,**kw)
+    with patch.object(phase_bridge,'resolved_hit',side_effect=capture):self.pump(f)
+    self.assertEqual(sorted(set(skill for skill,_ in factors)),[12114101,12114201,12114301])
+    self.assertTrue(all(abs(factor-expected)<1e-9 for _,factor in factors),factors)
+    self.assertEqual(f.r.cooldowns[key],until-min(6,count-1))
+    self.assertTrue(all(node['hp'][0]<node['hp'][1]for node in nodes))
+    self.doCleanups()
  def test_failed_phase_store_keeps_cooldown_and_retry_or_replay_reduces_only_once(self):
   f,e,key,until,nodes=self.ready(2,12114201);self.cast(f,e);raw=f.skills.poll_replies()
   before=copy.deepcopy((e.state,e.serial,f.r.cooldowns,f.r.boss,f.r.dungeon_units,f.r.rng.getstate()));disk=f.store.path.read_bytes()

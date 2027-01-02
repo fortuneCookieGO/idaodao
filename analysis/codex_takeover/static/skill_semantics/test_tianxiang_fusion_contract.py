@@ -84,7 +84,7 @@ class TianxiangFusionTests(unittest.TestCase):
  def test_other_cast_low_incense_and_missing_peer_stop_follow(self):
   for mode in('cast','insufficient','leave','dead','layer','stale'):
    source,target=self.ready();self.cast(QISHA,900,target[2].actor);f,w,e=source
-   if mode=='cast':self.cast(12116001,901,target[2].actor)
+   if mode=='cast':self.advance(1);self.cast(12116001,901,target[2].actor)
    elif mode=='insufficient':f.effect.powers[9]=(1,f.effect.powers[9][1])
    elif mode=='leave':self.registry.leave(target[1].c.team.lease)
    elif mode=='dead':hp=target[0].effect.powers[0];self.powers(target,{0:(0,hp[1])})
@@ -95,7 +95,7 @@ class TianxiangFusionTests(unittest.TestCase):
   for serial,root in((8,QISHA),(21,POJUN)):
    for own in(False,True):
     source,target=self.ready(serial);actor=source[2].actor if own else target[2].actor
-    self.cast(12116001,801,actor);self.advance(.1)
+    self.advance(1);self.cast(12116001,801,actor);self.advance(.1)
     before=source[2].state['career_semantics']['7']['statuses']['hot:'+str(actor)]['end_at']
     self.cast(root,900,target[2].actor);self.advance(1);self.poll(source)
     statuses=source[2].state['career_semantics']['7']['statuses'];now=source[0].clock()

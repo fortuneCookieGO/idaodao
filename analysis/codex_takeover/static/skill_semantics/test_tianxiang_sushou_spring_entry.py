@@ -20,7 +20,7 @@ class SushouSpringEntryTests(unittest.TestCase):
         target_hp = target[1].store.state.powers[0]
         team.powers(target, {0: (1, target_hp[1])})
         team.cast(tx.STANCE)
-        team.advance(.1)
+        team.advance(1)
         team.cast(tx.RAIN, 2, target[2].actor)
         for _ in range(6):
             team.advance(.5)

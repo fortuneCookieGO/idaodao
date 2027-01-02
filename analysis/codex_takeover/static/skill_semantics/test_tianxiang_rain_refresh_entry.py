@@ -13,7 +13,7 @@ class RainRefreshEntryTests(unittest.TestCase):
  def live_hot_rain(self):
   team=team_tests.TianxiangTeamTests();source,target=team.ready();self.addCleanup(team.doCleanups)
   hp=target[1].store.state.powers[0];team.powers(target,{0:(hp[1]//10,hp[1])})
-  team.cast(tx.STANCE);team.advance(.1);team.cast(tx.HOT,2,target[2].actor)
+  team.cast(tx.STANCE);team.advance(1);team.cast(tx.HOT,2,target[2].actor)
   key='hot:'+str(target[2].actor);hot=source[2].state['career_semantics']['7']['statuses'][key]
   original_receipt=hot['receipt'];original_tick=hot['next_tick'];original_end=hot['end_at']
   team.advance(1);team.poll(source);team.poll(target)

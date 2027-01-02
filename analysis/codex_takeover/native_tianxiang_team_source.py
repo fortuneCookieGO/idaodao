@@ -41,11 +41,15 @@ def friend_target(owner,e,root,actor,flow):
  if not sample:return None
  position=tuple(sample[0])if getattr(owner,'context',None)else(*sample['physical_position'],sample['position'][3])
  scope=_scope(owner,e);team=getattr(owner.c,'team',None)
+ if actor==e.actor and root in(tx.HOT,tx.RAIN,tx.EMPOWER):
+  hp=tuple(owner.store.state.powers[0]);return dict(actor=actor,position=position,hp=hp,
+   generation=id(e),is_real_party=True,alive=hp[0]>0,source=POLICY)
  if type(team)is not RaidTeam or team.detached:return None
  team_id,team_type=team.own_membership()
  if not team_id or root==tx.REVIVE and team_type!=2:return None
  if actor==e.actor:
-  hp=tuple(owner.store.state.powers[0]);return dict(actor=actor,position=position,hp=hp,generation=id(e),is_real_party=True,alive=hp[0]>0,source=POLICY)
+  hp=tuple(owner.store.state.powers[0]);return dict(actor=actor,position=position,hp=hp,
+   generation=id(e),is_real_party=True,alive=hp[0]>0,source=POLICY)
  for p in peers(owner,e,scope,position):
   if p['scope'][0]==actor:return dict(actor=actor,position=tuple(p['position']),hp=tuple(p['hp']),generation=p['generation'],is_real_party=True,alive=p['hp'][0]>0,source=POLICY)
  return None

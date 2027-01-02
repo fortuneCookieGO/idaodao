@@ -423,7 +423,9 @@ class Tick:
     def __deepcopy__(self,memo):return self
 
 def _payload_fields(p):
-    return dict(snapshot=p.original_snapshot,context=p.context,batch=(p.batch.before_namespace,p.batch.after_namespace,p.batch.actions_blob),
+    # The native graph hash follows mapping insertion order; freeze the plain
+    # tick context so reordering its keys cannot invalidate the same seal.
+    return dict(snapshot=p.original_snapshot,context=_freeze(p.context),batch=(p.batch.before_namespace,p.batch.after_namespace,p.batch.actions_blob),
         action=p.action.payload_sha256,store=dict(powers=p.store.powers,travel=p.store.travel),changes=p.changes,
         deaths=p.death_receipts,views=None if p.views is None else p.views.payload_sha256,
         packets=tuple(x.hex()for x in p.packets),deferred=p.deferred,cursor=p.cursor_before,

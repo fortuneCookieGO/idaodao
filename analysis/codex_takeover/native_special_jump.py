@@ -9,6 +9,7 @@ import copy,hashlib,json,math,struct
 from functools import lru_cache
 from pathlib import Path
 from skill_book_state import SPECIAL
+from native_jump import TARGET_RAW
 
 ROOT=1200000;BUFF=19014
 RETURN=1200001
@@ -104,7 +105,7 @@ def project(request,inner,actor,profile):
     from native_common_skills import material
     verify(material()['rows'][ROOT])
     if(int.from_bytes(inner[16:24],'big')!=actor or result['sequence_id']!=0
-       or not ((result['target_type']==3 and not result['target_raw']) or (result['target_type']==0 and result['target_raw'] in ('33','34','39')))
+       or not ((result['target_type']==3 and not result['target_raw']) or (result['target_type']==0 and result['target_raw'] in TARGET_RAW))
        or result['interact_positions']or not math.isfinite(result['caster_direction'])):
         raise ValueError('Unproved self special-jump selector request')
     observed=result['selected_target_id']
@@ -119,7 +120,7 @@ def project_alternate(request,inner,actor,profile):
     children=ALTERNATE_STAGES if skill==ALTERNATE else ()
     if (not allowed or int.from_bytes(inner[16:24],'big')!=actor
         or result['sequence_id'] not in (0,skill,*children)
-        or result['target_type']!=0 or result['target_raw'] not in ('33','34','39')
+        or result['target_type']!=0 or result['target_raw'] not in TARGET_RAW
         or result['interact_positions'] or not math.isfinite(result['caster_direction'])):
         raise ValueError('Unproved alternate Qinggong self request')
     result.update(observed_selected_target_id=result['selected_target_id'],selected_target_id=0,

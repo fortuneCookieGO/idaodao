@@ -1,5 +1,5 @@
 """两个真实socketpair连接；每位队员只写自己的临时Store。"""
-import copy,unittest
+import copy,math,unittest
 from unittest.mock import patch
 from static.skill_semantics import test_career_team_effects as team_fixture
 from static.combat import audit_normal_skill_routes as fixture
@@ -29,6 +29,23 @@ class TianxiangTeamTests(unittest.TestCase):
   self.assertTrue(e.last_result['accepted'],e.last_result);self.assertEqual((e.last_result['spell'],e.last_result['flow']),(root,flow));w.c.team.refresh_effects();return result
  def poll(self,peer):
   f,w,e=peer;out=ticks.poll(e);w.c.team.refresh_effects();return out
+ def advance_peers(self,peers,seconds):
+  self.now+=seconds
+  for f,w,e in peers:f.clock.advance(seconds)
+  for f,w,e in peers:w.c.team.refresh_effects()
+ def join_extra(self,actor):
+  extra=self.peer(actor,career=1);ticks.bind(extra[1],extra[2])
+  invite=self.source[1].c.team.invite(extra[2].actor);extra[1].c.team.answer(invite,True)
+  for peer in(self.source,self.target,extra):peer[1].c.team.poll_replies()
+  return extra
+ def mark_team_setup(self,peers):
+  f,w,e=self.source;x,y,z,l=f.f.terrain.point
+  w.boss['physical']=(x+100,y,z,l);w.boss['wire']=(x+100,y,10,l)
+  for offset,peer in peers:
+   peer[0].f.terrain.point=(x+offset,y,z,l)
+  for peer in(self.source,self.target)+tuple(p for _,p in peers):peer[1].c.team.refresh_effects()
+  for _,peer in peers:
+   hp=peer[1].store.state.powers[0];self.powers(peer,{0:(hp[1]//10,hp[1])})
  def test_real_sushou_lowest_peer_heals_only_on_recipient_store_once(self):
   source,target=self.ready();hp=target[1].store.state.powers[0];self.powers(target,{0:(hp[1]//10,hp[1])})
   self.cast(tx.SUSHOU);self.assertEqual(target[1].store.state.powers[0][0],hp[1]//10)
@@ -41,6 +58,16 @@ class TianxiangTeamTests(unittest.TestCase):
   for _ in range(10):self.advance(1);self.poll(source);self.poll(target)
   self.assertEqual(target[1].store.state.powers[0][0],hp[1]//10+10*(hp[1]//100))
   self.advance(1);self.poll(source);self.poll(target);self.assertEqual(target[1].store.state.powers[0][0],hp[1]//10+10*(hp[1]//100))
+ def test_real_hot_group_heals_self_and_teammate_each_tick(self):
+  source,target=self.ready()
+  source_hp=source[1].store.state.powers[0];target_hp=target[1].store.state.powers[0]
+  self.powers(source,{0:(source_hp[1]//10,source_hp[1])});self.powers(target,{0:(target_hp[1]//10,target_hp[1])})
+  self.cast(tx.STANCE);self.advance(1);self.cast(tx.HOT,2,target[2].actor)
+  statuses=source[2].state['career_semantics']['7']['statuses']
+  self.assertIn('hot:'+str(source[2].actor),statuses);self.assertIn('hot:'+str(target[2].actor),statuses)
+  for _ in range(10):self.advance(1);self.poll(source);self.poll(target)
+  self.assertEqual(source[1].store.state.powers[0][0],source_hp[1]//10+10*(source_hp[1]//100))
+  self.assertEqual(target[1].store.state.powers[0][0],target_hp[1]//10+10*(target_hp[1]//100))
  def test_real_revive_requires_raid_and_restores_original_alive_packet(self):
   source,target=self.ready();self.registry.change_type(source[1].c.team.lease,2)
   hp=target[1].store.state.powers[0];self.powers(target,{0:(0,hp[1])});self.cast(tx.STANCE)
@@ -103,6 +130,40 @@ class TianxiangTeamTests(unittest.TestCase):
     self.advance(1);self.cast(tx.SPRING,2);self.advance(.1);self.cast(tx.EMPOWER,3);self.poll(target)
     self.assertEqual(target[1].store.state.powers[0][0],min(hp[1],1+hp[1]*30//100+(1400 if group else 0)))
     self.assertNotIn('channel',source[2].state['career_semantics']['7']['statuses']);self.doCleanups()
+ def test_real_empowered_mark_pojun_single_ally_uses_local_fifty_percent_bonus(self):
+  source,target=self.ready(12106201);self.mark_team_setup(((300,target),))
+  self.cast(tx.MARK);self.advance(.1);self.cast(tx.EMPOWER,2)
+  before=target[1].store.state.powers[0];self.poll(target);after=target[1].store.state.powers[0]
+  percent=tx.POLICY_VALUES['empower_pojun_heal_max_hp_percent']
+  multiplier=tx.POLICY_VALUES['empower_pojun_single_ally_multiplier']
+  self.assertEqual(after[0]-before[0],math.floor(before[1]*percent/100*multiplier))
+  self.assertGreater(after[0]-before[0],before[1]*percent//100)
+ def test_real_empowered_mark_pojun_outside_teammate_does_not_receive_or_remove_bonus(self):
+  source,target=self.ready(12106201);extra=self.join_extra(fixture.ACTOR+2)
+  self.mark_team_setup(((300,target),(550,extra)))
+  self.cast(tx.MARK);self.advance_peers((source,target,extra),.1);self.cast(tx.EMPOWER,2)
+  before=target[1].store.state.powers[0];extra_before=extra[1].store.state.powers[0]
+  self.poll(target);self.poll(extra)
+  after=target[1].store.state.powers[0];extra_after=extra[1].store.state.powers[0]
+  self.assertEqual(after[0]-before[0],before[1]*15//100)
+  self.assertEqual(extra_after,extra_before)
+ def test_real_empowered_mark_pojun_two_in_range_teammates_each_receive_base_heal(self):
+  source,target=self.ready(12106201);extra=self.join_extra(fixture.ACTOR+2)
+  self.mark_team_setup(((300,target),(350,extra)))
+  self.cast(tx.MARK);self.advance_peers((source,target,extra),.1);self.cast(tx.EMPOWER,2)
+  for peer in(target,extra):
+   before=peer[1].store.state.powers[0];self.poll(peer);after=peer[1].store.state.powers[0]
+   self.assertEqual(after[0]-before[0],before[1]//10)
+ def test_real_empowered_mark_pojun_receiver_store_failure_retries_once(self):
+  source,target=self.ready(12106201);self.mark_team_setup(((300,target),))
+  self.cast(tx.MARK);self.advance(.1);self.cast(tx.EMPOWER,2)
+  f,w,e=target;before=copy.deepcopy((w.store.state,e.state,f.effect.powers));disk=w.store.path.read_bytes()
+  hp=w.store.state.powers[0]
+  with patch.object(w.store,'_commit',side_effect=OSError('意决破军队友治疗接收Store')):
+   self.assertEqual(self.poll(target),[])
+  self.assertEqual((w.store.state,e.state,f.effect.powers),before);self.assertEqual(w.store.path.read_bytes(),disk)
+  self.poll(target)
+  self.assertEqual(w.store.state.powers[0],(hp[0]+hp[1]*15//100,hp[1]))
  def test_real_rain_empower_costs_thirty_and_heals_original_target(self):
   source,target=self.ready();hp=target[1].store.state.powers[0];self.powers(target,{0:(1,hp[1])});self.cast(tx.STANCE)
   self.advance(1);self.cast(tx.RAIN,2,target[2].actor);self.advance(.1);before=source[0].effect.powers[9][0]

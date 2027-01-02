@@ -9,17 +9,23 @@ from native_entry_skills import RESOURCE_INDEX,args
 
 
 def pools(profile,actions):
-    allowed={0:{9},3:{9,10},8:{9},12:{9}}.get(profile['id'],set());result=set()
-    for action in actions:
-        if action.get('kind')!='resource_owner_claim':continue
-        if action.get('suppress_duplicate_cost_extra')is not True:continue
-        values=action.get('pools')
-        if profile['id']==0 and action.get('source_root')!=18114001:
-            raise ValueError('Zhenwu hit gain claim requires Wuji')
-        if type(values)not in(list,tuple)or not set(values)<=allowed:
-            raise ValueError('Career custom resource claim outside reviewed owner')
-        result.update(values)
-    return result
+ allowed={0:{9},3:{9,10},8:{9},12:{9}}.get(profile['id'],set());result=set()
+ for action in actions:
+  if action.get('kind')!='resource_owner_claim':continue
+  if action.get('suppress_duplicate_cost_extra')is not True:continue
+  values=action.get('pools')
+  if profile['id']==7:
+    if(action.get('source_root')!=12101001
+       or 12102101 not in profile.get('_knack_deco_groups',())
+       or values!=[9]or action.get('original_pool_snapshot_required')is not True):
+      raise ValueError('Tianxiang Wuqu cost waiver requires the exact selected Sushou Wuqu owner')
+    allowed={9}
+  if profile['id']==0 and action.get('source_root')!=18114001:
+    raise ValueError('Zhenwu hit gain claim requires Wuji')
+  if type(values)not in(list,tuple)or not set(values)<=allowed:
+    raise ValueError('Career custom resource claim outside reviewed owner')
+  result.update(values)
+ return result
 
 
 def filter_costs(row,claimed):

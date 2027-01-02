@@ -183,6 +183,7 @@ def plan(profile,state,event,*,now,new_instance=None):
             categories=[],effective_categories=[],definition_captured=False,extra_categories_captured=False,native=False)
         row.update(source=actor,layers=grant,serial=instance,until=float(now+lifetime/1000),
             local_layer_policy=POLICY,layers_cap=CAP,lifetime_policy=life_policy,
+            categories_complete=True,
             local_buff_binding='Jianxiang125105-candidate;original-producer-definition-not-captured')
         if 'instance'in row:row['instance']=instance
         buffs[str(BUFF)]=row
